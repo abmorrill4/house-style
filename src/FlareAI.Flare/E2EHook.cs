@@ -27,7 +27,7 @@ namespace FlareAI.Flare
         /// <summary>Every verb Run accepts, in the switch's order. A test checks it against the switch.</summary>
         internal static readonly string[] Verbs =
         {
-            "state", "command", "open", "click", "caret", "bodyXml", "acceptedText", "insertVariable", "insertBlocks", "insertRaw", "rowMenu", "dialogClick", "dialogSelect", "dialogType", "dialogTab", "dialogBounds",
+            "state", "command", "open", "click", "caret", "bodyXml", "headXml", "acceptedText", "insertVariable", "insertBlocks", "insertRaw", "rowMenu", "dialogClick", "dialogSelect", "dialogType", "dialogTab", "dialogBounds",
             "paneFocus", "paneFocusTab", "paneRow", "paneType", "paneMenu", "paneSize", "paneFloat", "paneDrawer", "paneBusy", "bounds", "replace", "select", "save", "saveAs", "toast", "toastClick", "toastClose", "reset"
         };
 
@@ -79,6 +79,12 @@ namespace FlareAI.Flare
             new object[] { typeof(FlareAI.Core.Llm.Usage), "Lines", Emptied },            // "AI this session"
             new object[] { typeof(FlareAI.Core.Llm.Usage), "_saved", 0 },
             new object[] { typeof(FlareAI.Core.Actions.Team), "_email", null },           // the writer's git email
+            new object[] { typeof(FlareAI.Core.Llm.GatewayDefault), "Known", Emptied },          // each gateway's default model
+            new object[] { typeof(FlareAI.Core.Llm.GatewayDefault), "Guessed", Emptied },
+            new object[] { typeof(FlareAI.Core.Llm.GatewayDefault), "RefusedModels", Emptied },
+            new object[] { typeof(FlareAI.Core.Actions.FixIgnored), "List", Emptied },           // fixes ignored this session
+            // Internal to Core, so by name: the words each project's files write.
+            new object[] { typeof(FlareAI.Core.Actions.Team).Assembly.GetType("FlareAI.Core.Actions.ProjectVocabulary", true), "Read", Emptied },
         };
 
         private static System.Reflection.FieldInfo MemoryField(object[] m)
@@ -229,6 +235,7 @@ namespace FlareAI.Flare
                 case "acceptedText": return new { text = AcceptedText(Active(), arg) };   // the text of the body block containing "arg", as the writer reads it with every tracked change accepted
                 case "insertVariable": { string err; var ok = Active().TryInsertVariable(arg, out err); return new { ok, error = err }; }
                 case "bodyXml": return new { xml = FlareAI.Core.Editing.BlockSelector.FindBody(Active().Document).InnerXml };   // the live body, to compare before and after undo and redo
+                case "headXml": return new { xml = FlareAI.Core.Editing.TopicDescription.Head(Active().Document).InnerXml };   // the live head, to see a description before it is saved
                 case "insertBlocks": return InsertBlocks(Active(), arg, (string)c["after"], false, c["first"] != null);   // new blocks after the body block holding "after"; one tracked operation
                 case "insertRaw": return InsertBlocks(Active(), arg, (string)c["after"], true, c["first"] != null);       // the same without the refusal: only for the control that proves a crash is seen
                 case "replace": Replace(Active(), arg, (string)c["text"]); return null;
@@ -483,7 +490,9 @@ namespace FlareAI.Flare
         /// <summary>Clicks the visible, enabled button whose text (without "&amp;" or "…") starts with <paramref name="text"/>.</summary>
         internal static void Click(Control root, string text)
         {
-            var b = All(root).OfType<ButtonBase>().FirstOrDefault(x => x.Visible && x.Enabled && Label(x).StartsWith(text, StringComparison.Ordinal));
+            var usable = All(root).OfType<ButtonBase>().Where(x => x.Visible && x.Enabled).ToList();
+            // A whole accessible name picks one of several buttons with the same label.
+            var b = usable.FirstOrDefault(x => x.AccessibleName == text) ?? usable.FirstOrDefault(x => Label(x).StartsWith(text, StringComparison.Ordinal));
             if (b == null) throw new InvalidOperationException("No enabled button " + text +
                 Valid(All(root).OfType<ButtonBase>().Where(x => x.Visible && x.Enabled).Select(Label)));
             var button = b as Button;
@@ -561,6 +570,8 @@ namespace FlareAI.Flare
                     text = All(f).OfType<Label>().Where(l => l.Visible && l.Text.Length > 0).Select(l => l.Text).ToList(),
                     items = All(f).OfType<ListBox>().SelectMany(l => l.Items.Cast<object>().Select(i => i.ToString())).ToList(),
                     rows = All(f).OfType<ListView>().SelectMany(l => l.Items.Cast<ListViewItem>().Select(i => new { text = i.Text, tip = i.ToolTipText, selected = i.Selected })).ToList(),
+                    // Text shown with marks, such as a suggestion's sentence: deleted and inserted words both read.
+                    marked = All(f).OfType<RichTextBox>().Where(x => x.Visible).Select(x => x.Text).ToList(),
                     // Never a password box: an API key must not reach the results.
                     boxes = All(f).Where(x => x.Visible && (x is TextBox || x is ComboBox) && !string.IsNullOrEmpty(x.AccessibleName) &&
                                               !(x is TextBox && (((TextBox)x).UseSystemPasswordChar || ((TextBox)x).PasswordChar != '\0')))

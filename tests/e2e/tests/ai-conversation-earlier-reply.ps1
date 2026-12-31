@@ -1,9 +1,20 @@
-# Ask AI as a conversation, three turns with the real AI. The EARLIEST reply is applied first, though it is not the one selected for
+# Ask AI as a conversation, three turns. The answers are written by hand in ai-conversation-earlier-reply.recording and
+# come back in order, because the test is about applying replies: a live model's wording can be one House Style holds back.
+# ConversationRepliesTests (FlareAI.Integration.Tests) checks the same answers without Flare. The EARLIEST reply is applied first, though it is not the one selected for
 # Apply (the latest is): the paragraph then reads exactly as that reply wrote it. A later reply is then refused with a clear message, not
 # placed over the pending tracked changes (real Flare garbled the sentence when it was), and the topic is left as it was. One Undo takes
 # the applied reply out and restores the original sentence.
+# Replay-only: its answers are written by hand, because a live model's wording can be one House Style holds back.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Recording (Join-Path $PSScriptRoot "ai-conversation-earlier-reply.recording")
+$saved = Join-Path $PSScriptRoot "ai-conversation-earlier-reply.recording"
+$served = Join-Path $env:HOUSESTYLE_E2E_OUT "conversation"   # a copy, so the request log stays out of the checkout
+Remove-Item $served -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item $saved $served -Recurse
+if (-not ("ReplayGateway" -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot "..\media\ReplayGateway.cs") -ReferencedAssemblies System, System.Web.Extensions }
+[ReplayGateway]::Stop()
+[ReplayGateway]::Start(18081, "script", $served, "")
+$model = "openai/gpt-6-luna"
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ Provider = 1; BaseUrl = "http://127.0.0.1:18081"; Model = $model; FastModel = $model; DeepModel = $model }
 $topic = Join-Path $run.Project "Content\billpay\change-a-payee.htm"
 Send-E2E open $topic | Out-Null
 Wait-Until { $e = (Get-E2EState).editor; $e -and $e.path -eq $topic } 30 "the topic to be open" | Out-Null
@@ -60,3 +71,6 @@ Wait-Until { -not (Dialog) } 15 "the conversation to close" | Out-Null
 Keys "^z"
 Assert-E2E ((Paragraph) -eq $original) "one Undo took reply 1 out and restored the original sentence"
 $null = Get-E2EState
+$asked = [ReplayGateway]::Requests
+[ReplayGateway]::Stop()
+Assert-E2E ($asked -eq 3) "each reply was one request ($asked requests)"

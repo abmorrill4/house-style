@@ -17,6 +17,10 @@ to `history.log` in the guest's `HouseStyle\e2e` folder. On this PC, read `run.l
 results folder that `vm.ps1 test` names.
 
 To write a test, copy `tests\lint-menu.ps1`, then prove it with `vm.ps1 test -Test <name>`.
+- Assert on the outcome, such as the topic text, the issues listed and any dialog that opened. A screenshot alone tests
+  nothing.
+- Cover the obvious cases, the empty topic and no open topic included.
+- Follow "Tests and claims" and the VM rules under "The loop" in the root `CLAUDE.md`.
 
 Each failure is a **VM failure** or a **test failure**:
 - **VM failure:** Flare itself never came up (no main window, or the licensing wizard stuck), or it hung before the
@@ -28,7 +32,7 @@ Each failure is a **VM failure** or a **test failure**:
 
 Each `results.json` row also has `installSeconds` (empty without `-Install`), `flareStartSeconds`, `queueSeconds`
 (empty when unknown), `resolution`, `windowState`, `paneWidth` and `paneHeight`. Flare is maximized at the start of
-every run. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
+every run, in the window layout of `flare-layout.panelayoutwpf` (no Dynamic Help), which replaces the VM's saved one. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
 Flare started. The pane size is empty when the test never opened the House Style pane.
 
 `timing` says where a row's `seconds` went: `launches` (Flare starts), `readySeconds` (start of Flare.exe to the plugin
@@ -143,12 +147,16 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
-Some tests check what the plugin does with an answer, not what a live model says, so they replay recorded answers from
-`tests/<name>.recording` (`Start-FlareE2E -Recording`). `vm.ps1 test -Test <names> -Record` records them through the
-gateway and, for each test that passes, puts the recording in the checkout. Read the new files and commit them. Record
-again after the prompt, the Google rules or the topic changes. A request with no recorded answer fails the test, and so
-does a recording that is missing or has answers nobody asked for. `ai-twin-rewrite` replays its own recording, and its first
-lines say how to record it again. Every other `ai-*` test calls the AI.
+Some tests check what the plugin does with an answer, not what a live model says, so they replay saved answers.
+Most keep theirs in `tests/<name>.recording` and pass it to `Start-FlareE2E -Recording`. `vm.ps1 test -Test <names> -Record`
+records those through the gateway and, for each test that passes, puts the recording in the checkout. Read the new files and
+commit them. Record again after the prompt, the Google rules or the topic changes. A request with no recorded answer fails
+the test, and so does a recording that is missing or has answers nobody asked for. `ai-twin-rewrite`,
+`ai-fix-grammar-suggestions`, `ai-fix-grammar-learning` and `ai-conversation-earlier-reply` start the replay gateway
+themselves, and their first lines say how their answers were made. `ai-empty-topic` turns AI on so its commands get as far
+as reading the topic, and sends nothing. Every other `ai-*` test calls the AI.
+The integration tests `RecordedAiTests` and `ConversationRepliesTests` replay some of these answers without Flare, so a change
+to a prompt, the Google rules or the linter that changes a request fails the pull request.
 
 **Release checks ask the live model.** Recordings are for the development loop: `test` and `test -Changed` replay them,
 and `test -Live` asks the model instead. `release.ps1` (and `-CheckOnly`) always passes `-Live`. A test that the live model
@@ -157,7 +165,8 @@ release output. `look` uses no AI answers.
 
 Through the gateway, the AI tests run on `openai/gpt-6-luna` in all three tiers, so the key has to allow it. A test
 that checks something particular to a Claude model names it in `-Settings`, for example
-`@{ Model = "anthropic/claude-sonnet-5-5" }` (and `FastModel`, `DeepModel`). With `ANTHROPIC_API_KEY` in the shell or
+`@{ Model = "anthropic/claude-sonnet-5-5" }` (and `FastModel`, `DeepModel`). `ai-default-model` leaves the three names blank, so
+House Style picks the model from the gateway's list. With `ANTHROPIC_API_KEY` in the shell or
 `.env` in use, the tests run on Claude.
 
 A test can send the gateway key to another provider on the same gateway, such as Custom (OpenAI-compatible), by naming it in
@@ -254,6 +263,8 @@ A `tests\*.ps1` file takes `-Fixture` and throws on failure. Use the module's fu
 A verb that fails answers `ok = false` with the message shown, so `Send-E2E` throws it. Verbs named `dialog*` answer at
 once. The rest run on Flare's UI thread and answer when they return.
 
+- **`open`** (`arg` a full path) opens a topic or snippet. `Send-E2E` returns once it is Flare's active one, so the next verb
+  works on it.
 - **`paneFocus`** brings the pane's window forward and puts the focus in the issues list, selecting the first row when
   none is. It returns `focused`, false while a modal dialog is open. Then send keys yourself with SendKeys, so they go
   through Flare's dock as a writer's do.

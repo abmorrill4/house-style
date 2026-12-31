@@ -115,7 +115,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>The instruction of a one-click rewrite: the team's file when there is one, else the built-in wording. No rules, no guide.</summary>
-        public string BuildPreset(RewritePreset p) { return Embedded(p.Template).Trim(); }
+        public string BuildPreset(RewritePreset p) { return p.Template == null ? "" : Embedded(p.Template).Trim(); }
 
         /// <summary>A question about the text: answered in words, nothing rewritten.</summary>
         public string BuildQuestion(string fragment, string question)
@@ -224,14 +224,17 @@ namespace FlareAI.Core.Actions
             return BuiltIn(name);
         }
 
-        /// <summary>The template shipped with the plugin (used to seed an override file).</summary>
+        /// <summary>
+        /// The template shipped with the plugin (used to seed an override file). Its lines end CRLF whatever the checkout that
+        /// built it had, so every build sends the same request.
+        /// </summary>
         public static string BuiltIn(string name)
         {
             var asm = Assembly.GetExecutingAssembly();
             using (var s = asm.GetManifestResourceStream("FlareAI.Core.Prompts." + name))
             {
                 if (s == null) throw new InvalidOperationException("Missing embedded prompt: " + name);
-                using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd();
+                using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd().Replace("\r\n", "\n").Replace("\n", "\r\n");
             }
         }
     }

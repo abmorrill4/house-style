@@ -79,6 +79,14 @@ namespace FlareAI.RuleFixtures.Tests
                 Assert.Contains(needed, manifest.Contexts);
         }
 
+        // A check the suite couldn't judge is not a pass. These many were there when it began to be counted, the lint
+        // fixtures having no case files yet. The number may only fall.
+        [Fact]
+        public void No_more_checks_are_left_undecided()
+        {
+            Assert.True(Suite.Result.Inconclusive <= 241, Suite.Result.Inconclusive + " checks could not be judged, 241 at most");
+        }
+
         [Fact]
         public void StructureChecks_AreAllCovered()
         {

@@ -121,6 +121,12 @@ $names = @(foreach ($r in $failed) {
     if ($bad) { $bad | ForEach-Object { "$($_.testName) ($where)" } }
     else { "no failed test reported, see its output above ($where)" }
 })
+# A test that didn't run proves nothing.
+foreach ($r in $results) {
+    if (-not (Test-Path $r.Report)) { continue }
+    $skipped = @(([xml](Get-Content $r.Report -Raw)).TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'NotExecuted' })
+    if ($skipped) { $skipped | ForEach-Object { $names += "skipped: $($_.testName) ($($r.Run.Name), shard $($r.Run.Shard))" }; $failed += 'skipped tests' }
+}
 # Tests redirect the writer's folders. A developer's PC can't be checked, because Flare and other runs write them.
 if ($env:GITHUB_ACTIONS) {
     $real = @(

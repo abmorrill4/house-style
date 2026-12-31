@@ -7,7 +7,7 @@
       "api": "anthropic",
       "baseUrl": "https://api.anthropic.com",
       "pdf": "native",
-      "models": { "fast": "claude-haiku-5-5", "standard": "claude-sonnet-5-5", "deep": "claude-opus-5-5" },
+      "models": { "fast": "claude-haiku-5-5", "standard": "claude-haiku-5-5", "deep": "claude-haiku-5-5" },
       "catalog": {
         "claude-haiku-5-5": { "context": 1000000, "price": [0.10, 0.50, 0.01] },
         "claude-sonnet-5-5": { "context": 1000000, "price": [2.00, 10.00, 0.20] },
@@ -22,12 +22,12 @@
       "auth": "bearer",
       "maxTokensField": "max_completion_tokens",
       "pdf": "file",
-      "models": { "fast": "gpt-6-luna", "standard": "gpt-6.2-sol", "deep": "gpt-6.3-astra" },
+      "models": { "fast": "gpt-6-luna", "standard": "gpt-6-luna", "deep": "gpt-6-luna" },
       "catalog": {
-        "gpt-6-luna": { "context": 1050000, "price": [0.10, 0.50, 0.01], "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        "gpt-6.1-terra": { "context": 1050000, "price": [1.00, 5.00, 0.05], "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        "gpt-6.2-sol": { "context": 1050000, "price": [2.00, 10.00, 0.10], "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        "gpt-6.3-astra": { "context": 1050000, "price": [8.00, 40.00, 0.40], "efforts": ["low", "medium", "high", "xhigh", "max"] }
+        "gpt-6-luna": { "context": 1050000, "price": [0.10, 0.50, 0.01], "efforts": ["low", "medium", "high", "xhigh", "max"], "cacheBreakpoints": true },
+        "gpt-6.1-terra": { "context": 1050000, "price": [1.00, 5.00, 0.05], "efforts": ["low", "medium", "high", "xhigh", "max"], "cacheBreakpoints": true },
+        "gpt-6.2-sol": { "context": 1050000, "price": [2.00, 10.00, 0.10], "efforts": ["low", "medium", "high", "xhigh", "max"], "cacheBreakpoints": true },
+        "gpt-6.3-astra": { "context": 1050000, "price": [8.00, 40.00, 0.40], "efforts": ["low", "medium", "high", "xhigh", "max"], "cacheBreakpoints": true }
       }
     },
     {
@@ -57,7 +57,7 @@
       "maxTokensField": "max_completion_tokens",
       "pdf": "none",
       "modelHint": "Use the deployment names from your Azure resource.",
-      "effortsFrom": "openai"
+      "featuresFrom": "openai"
     },
     {
       "id": "bedrock",
@@ -68,7 +68,7 @@
       "urlHint": "Change us-east-1 to your AWS region. Use an Amazon Bedrock API key.",
       "defaultPath": "/anthropic",
       "pdf": "native",
-      "models": { "fast": "anthropic.claude-haiku-5-5", "standard": "anthropic.claude-sonnet-5-5", "deep": "anthropic.claude-opus-5-5" }
+      "models": { "fast": "anthropic.claude-haiku-5-5", "standard": "anthropic.claude-haiku-5-5", "deep": "anthropic.claude-haiku-5-5" }
     },
     {
       "id": "mistral",

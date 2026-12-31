@@ -207,6 +207,32 @@ namespace FlareAI.Flare
             }
         }
 
+        /// <summary>
+        /// Untracked on purpose: Flare's Next Change, Accept All and Reject All don't see a tracked change in the head, and
+        /// Properties hides it, so a later add would write a second tag (flare-api-notes.md, "Topic descriptions").
+        /// </summary>
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change)
+        {
+            TextViews.RequireWritable(this);
+            if (TopicDescription.Head(Document) == null) throw new InvalidOperationException("The topic has no head element.");
+            _doc.StartOperation(operationName);
+            try { change(new HeadNodes(_doc)); }
+            finally
+            {
+                _doc.EndOperation();
+                try { _doc.UpdateView(); } catch (Exception) { }
+            }
+        }
+
+        private sealed class HeadNodes : IHeadNodes
+        {
+            private readonly IDocument _editor;
+            public HeadNodes(IDocument editor) { _editor = editor; }
+            public void Remove(XmlElement node) { _editor.RemoveDocumentNode(node, false); }
+            public void Replace(XmlElement old, XmlElement node) { _editor.ReplaceDocumentNode(old, node, false); }
+            public void Insert(XmlElement head, XmlElement node, int index) { _editor.InsertDocumentNode(head, node, index, false); }
+        }
+
         /// <summary>For the E2E hook only: the same tracked insert without the refusal, to show that a refused insert really does crash Flare.</summary>
         internal void E2EInsertRaw(XmlNode parent, int index, IList<XmlNode> newNodes)
         {
@@ -235,8 +261,11 @@ namespace FlareAI.Flare
                 // Put the caret at the start of the run's own element, then search until the selection is the wanted match
                 // inside this run. Select(element) selects the whole element and Select(string) goes on from the end of a
                 // selection, so the selection is collapsed first. If that misses, TextSearch starts again from the top (#550).
+                // A paragraph that starts with a variable and holds a tracked change gives no selection to collapse (Flare 22
+                // throws): the search then starts at the top of the topic.
                 _doc.Select(run.ParentNode);
-                _doc.Selection.SetSelectionLength(0);
+                try { _doc.Selection.SetSelectionLength(0); }
+                catch (NullReferenceException) { _doc.SetCursorPosition(0); }
                 var found = TextSearch.Select(() =>
                 {
                     _doc.Select(target);
@@ -366,6 +395,11 @@ namespace FlareAI.Flare
             int s = start, l = length;
             TextSearch.Occurrence(text, ref s, ref l);
             replacement = text.Substring(s, start - s) + replacement + text.Substring(start + length, s + l - start - length);
+            if (s == 0 && TextRuns.SplitsBlockAtStart(run))
+            {
+                Diagnostics.Log("ReplaceSpan: not made, Flare would split the paragraph at this place");
+                return false;
+            }
             if (!SelectText(run, start, length)) return false;
             var sel = _doc.Selection;
             var wasTracking = sel.TrackChange;

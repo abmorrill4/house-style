@@ -117,6 +117,18 @@ function Get-FlareWindow([string]$Name) {
     return @($wins | Where-Object { $_.Name -like "* - MadCap Flare*" })[0]
 }
 
+<# Flare starts from the window layout in flare-layout.panelayoutwpf (the explorers on the left, documents in the middle,
+   no Dynamic Help), whatever layout the last session left. Only while Flare is closed: it reads the layout as it starts.
+   The folder is Flare 22's. #>
+function Set-FlareLayout {
+    $dir = Join-Path $env:APPDATA "MadCap Software\Flare\CatapultMdiEditor\PaneLayoutsWpf v.9\Flare"
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot "flare-layout.panelayoutwpf") (Join-Path $dir "Default.panelayoutwpf") -Force
+    $ui = "HKCU:\Software\MadCap Software\Flare\CatapultMdiEditor\UI"
+    if (-not (Test-Path $ui)) { New-Item $ui -Force | Out-Null }
+    Set-ItemProperty $ui -Name PaneConfiguration -Value Default   # not a named layout someone saved
+}
+
 <#
 .SYNOPSIS Starts Flare on a fresh copy of a fixture project, with the plugin isolated in its own settings folder.
 .PARAMETER Fixture  A Flare project folder (copied; the original is never touched).
@@ -158,7 +170,7 @@ function Start-FlareE2E {
         if (-not $Settings.ContainsKey('Provider')) {
             $Settings.Provider = 1   # LlmProvider.Bifrost
             if (-not $Settings.ContainsKey('BaseUrl')) { $Settings.BaseUrl = $env:HOUSESTYLE_TEST_BIFROST_URL }
-            # The tests run on Luna. One that asserts something about a Claude model names it in -Settings.
+            # The tests run on Luna. One that asserts something about a Claude model names it in -Settings, and one about the default model leaves the names blank.
             foreach ($k in 'Model', 'FastModel', 'DeepModel') { if (-not $Settings.ContainsKey($k)) { $Settings[$k] = 'openai/gpt-6-luna' } }
         }
     }
@@ -189,7 +201,10 @@ function Start-FlareE2E {
 
     # Setup already done and the tour already offered, so no first-run dialogs; AI per -Ai.
     $base = @{ AiOff = (-not $Ai); WriteDiagnostics = $true; LiveCheck = $false }
-    if ($protectedKey) { $base.ProtectedApiKey = $protectedKey }
+    if ($protectedKey) {
+        $base.ProtectedApiKey = $protectedKey
+        if (-not $Bifrost) { $base.Provider = 0; $base.BaseUrl = "https://api.anthropic.com" }   # LlmProvider.AnthropicDirect: a new install starts on OpenAI
+    }
     foreach ($k in $Settings.Keys) { $base[$k] = $Settings[$k] }   # -Settings wins, so a run can turn AI or linting as you type back on
     $onboarding = @{ FirstStart = (Get-Date).ToUniversalTime().ToString("o"); TourOffered = $true; ChecklistHidden = $true; ProjectLinted = $true }
     if ($HideFirstTimeNotes) { $onboarding.NotesShown = @(0, 1) }   # docs captures: no tip over a recording
@@ -235,6 +250,7 @@ function Start-FlareE2E {
     # A fresh install asks for its UI language at start until this is set (its OK button can't be automated).
     New-ItemProperty "HKCU:\Software\MadCap Software\Flare" -Name RunSelectLanguageUIOnStartup -Value False -PropertyType String -Force | Out-Null
 
+    Set-FlareLayout
     $env:HOUSESTYLE_E2E_DIR = $hook
     $launched = Get-Date
     try { $proc = Start-Process $flare -ArgumentList "`"$($flprj.FullName)`"" -PassThru }
@@ -484,6 +500,11 @@ function Send-E2E {
     # UTF-8 (the hook writes it without a BOM, which Windows PowerShell would read as ANSI, garbling check marks and severity signs).
     $r = Get-Content $res -Raw -Encoding UTF8 | ConvertFrom-Json
     if (-not $r.ok) { throw "$Verb $Arg failed: $($r.error)" }
+    # Flare can answer a first open while the topic it is leaving is still the active one. Every later verb works on the
+    # active topic, so return only once that is the file asked for.
+    if ($Verb -eq "open") {
+        $r.state = Wait-Until { $s = Get-E2EState; if ($s.editor -and $s.editor.path -ieq $Arg) { $s } } $Seconds "$Arg to be the active topic"
+    }
     return $r
 }
 

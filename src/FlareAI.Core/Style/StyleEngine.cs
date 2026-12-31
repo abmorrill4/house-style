@@ -857,6 +857,8 @@ namespace FlareAI.Core.Style
                             if (joins != null && !joins.Confirms(swap.Key, m)) continue;
                             if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
                             if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
+                            // A name in code is written as the code has it.
+                            if (r.IsTerm && ((line.Context | line.Overlapping(m.Index, m.Index + m.Length)) & TextContext.Code) != 0) continue;
                             // The "!" in "!=" is an operator, not punctuation.
                             if (StartsAnOperator(text, m)) continue;
                             // Text inside a term written correctly gets no flag from a word row, and a name's part ("Ledger") inside its
@@ -960,7 +962,7 @@ namespace FlareAI.Core.Style
         /// and can't hold a variable: a slash or backslash is directly before it, and further back on the line is where the
         /// address or path starts. A web address has no spaces. A path's folder names can, but it ends where a clause does.
         /// </summary>
-        private static bool InUrlOrPath(string text, int start)
+        internal static bool InUrlOrPath(string text, int start)
         {
             if (start == 0 || !IsSeparator(text[start - 1])) return false;
             var spaced = false;
@@ -977,9 +979,18 @@ namespace FlareAI.Core.Style
             return false;
         }
 
-        /// <summary>True when the words at [start, end) are part of a host name, file name, email address, slash path or hyphenated identifier.</summary>
-        private static bool InAddress(string text, int start, int end)
+        /// <summary>
+        /// True when the words at [start, end) are part of a host name, file name, email address, slash path, hyphenated
+        /// identifier, address scheme or dot folder, or name a command that options follow.
+        /// </summary>
+        internal static bool InAddress(string text, int start, int end)
         {
+            // "javascript:void(0)".
+            if (end + 1 < text.Length && text[end] == ':' && !char.IsWhiteSpace(text[end + 1])) return true;
+            // ".github".
+            if (start >= 1 && text[start - 1] == '.' && (start == 1 || char.IsWhiteSpace(text[start - 2]) || BeforeAToken.IndexOf(text[start - 2]) >= 0)) return true;
+            // "powershell -NoProfile".
+            if (end > start && text.Substring(start, end - start).All(char.IsLower) && Option.Match(text, end).Success) return true;
             Func<char, bool> joins = c => c == '.' || c == '@';
             if (start >= 2 && joins(text[start - 1]) && char.IsLetterOrDigit(text[start - 2])) return true;
             if (end + 1 < text.Length && joins(text[end]) && char.IsLetterOrDigit(text[end + 1])) return true;
@@ -994,6 +1005,8 @@ namespace FlareAI.Core.Style
             if (start == 0 || text[start - 1] != '/') return false;
             return text.IndexOf('.', from, start - from) >= 0;   // "contoso.com/sharepoint"
         }
+
+        private static readonly Regex Option = new Regex(@"\G +--?\p{L}", RegexOptions.Compiled);
 
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
 

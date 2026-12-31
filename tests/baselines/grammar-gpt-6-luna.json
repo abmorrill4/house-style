@@ -1,0 +1,218 @@
+{
+  "model": "openai/gpt-6-luna",
+  "variant": "product",
+  "passages": 562,
+  "planted": 519,
+  "recall": 87.5,
+  "recallOffered": 84.4,
+  "recallChangeAll": 40.7,
+  "editPrecision": 95.6,
+  "editRecall": 84.4,
+  "f05": 93.2,
+  "words": 10338,
+  "errorsPer1000Words": 50.2,
+  "wrongPer1000Words": 1.93,
+  "harmPer1000Words": 1.45,
+  "tastePer1000Words": 0.1,
+  "unjudgedPer1000Words": 0.39,
+  "wrongPer1000WordsChangeAll": 0.0,
+  "topics": [],
+  "natural": {
+    "errors": 15,
+    "recall": 60.0,
+    "recallOffered": 40.0,
+    "recallChangeAll": 0.0
+  },
+  "plantedOnly": {
+    "errors": 504,
+    "recall": 88.3,
+    "recallOffered": 85.7,
+    "recallChangeAll": 41.9
+  },
+  "shown": 464,
+  "worthShowing": 94.2,
+  "shownPer40": 33.0,
+  "rowsPer40": 18.0,
+  "proposed": {
+    "changes": 496,
+    "precision": 96.1,
+    "unasked": 2,
+    "unaskedPer100": 0.4,
+    "optionalPer100": 1.8,
+    "harmfulCount": 17,
+    "harmfulConfirmed": 14,
+    "harmfulUnjudged": 3,
+    "harmfulPassages": 16,
+    "harmfulPassagesUpper95": 4.25,
+    "harmfulPer100": 3.0,
+    "harmful": {
+      "judged": 2,
+      "replaced": 1,
+      "wrong-correction": 14
+    }
+  },
+  "offered": {
+    "changes": 479,
+    "precision": 95.7,
+    "unasked": 2,
+    "unaskedPer100": 0.4,
+    "optionalPer100": 1.6,
+    "harmfulCount": 18,
+    "harmfulConfirmed": 15,
+    "harmfulUnjudged": 3,
+    "harmfulPassages": 17,
+    "harmfulPassagesUpper95": 4.46,
+    "harmfulPer100": 3.2,
+    "harmful": {
+      "judged": 2,
+      "replaced": 1,
+      "wrong-correction": 15
+    }
+  },
+  "changeAll": {
+    "changes": 211,
+    "precision": 100.0,
+    "unasked": 0,
+    "unaskedPer100": 0.0,
+    "optionalPer100": 0.0,
+    "harmfulCount": 0,
+    "harmfulConfirmed": 0,
+    "harmfulUnjudged": 0,
+    "harmfulPassages": 0,
+    "harmfulPassagesUpper95": 0.53,
+    "harmfulPer100": 0.0,
+    "harmful": {}
+  },
+  "cleanPassages": 210,
+  "cleanUntouched": 208,
+  "cleanUnchangedOffered": 208,
+  "changedPassages": 330,
+  "falsePer100Clean": 1.0,
+  "falsePer100Technical": 3.1,
+  "changeAllAlone": 34.5,
+  "rowsPerPassage": 0.45,
+  "calls": 1598,
+  "callsPerPassage": 2.843,
+  "inputTokens": 729,
+  "cachedTokens": 0,
+  "outputTokens": 286,
+  "msPerPassage": 6965,
+  "medianCallMs": 2375,
+  "usdPerPassage": 0.000216,
+  "byKind": {
+    "a-an": {
+      "planted": 43,
+      "proposed": 39,
+      "offered": 39,
+      "changeAll": 25
+    },
+    "agreement": {
+      "planted": 89,
+      "proposed": 76,
+      "offered": 76,
+      "changeAll": 46
+    },
+    "apostrophe": {
+      "planted": 25,
+      "proposed": 23,
+      "offered": 23,
+      "changeAll": 12
+    },
+    "capital": {
+      "planted": 21,
+      "proposed": 16,
+      "offered": 14,
+      "changeAll": 0
+    },
+    "comma-splice": {
+      "planted": 26,
+      "proposed": 23,
+      "offered": 21,
+      "changeAll": 0
+    },
+    "confusable": {
+      "planted": 47,
+      "proposed": 45,
+      "offered": 45,
+      "changeAll": 33
+    },
+    "doubled-word": {
+      "planted": 23,
+      "proposed": 23,
+      "offered": 23,
+      "changeAll": 18
+    },
+    "end-mark": {
+      "planted": 30,
+      "proposed": 25,
+      "offered": 24,
+      "changeAll": 0
+    },
+    "extra-article": {
+      "planted": 1,
+      "proposed": 0,
+      "offered": 0,
+      "changeAll": 0
+    },
+    "fragment": {
+      "planted": 18,
+      "proposed": 6,
+      "offered": 6,
+      "changeAll": 0
+    },
+    "missing-article": {
+      "planted": 42,
+      "proposed": 31,
+      "offered": 30,
+      "changeAll": 0
+    },
+    "missing-word": {
+      "planted": 3,
+      "proposed": 2,
+      "offered": 2,
+      "changeAll": 0
+    },
+    "misspelling": {
+      "planted": 65,
+      "proposed": 65,
+      "offered": 64,
+      "changeAll": 53
+    },
+    "noun-number": {
+      "planted": 5,
+      "proposed": 4,
+      "offered": 4,
+      "changeAll": 3
+    },
+    "run-on": {
+      "planted": 21,
+      "proposed": 18,
+      "offered": 17,
+      "changeAll": 0
+    },
+    "spacing": {
+      "planted": 28,
+      "proposed": 26,
+      "offered": 18,
+      "changeAll": 0
+    },
+    "verb-form": {
+      "planted": 32,
+      "proposed": 32,
+      "offered": 32,
+      "changeAll": 21
+    }
+  },
+  "retries": 0,
+  "unresolvedCalls": 0,
+  "stamp": {
+    "commit": "c71c547744+49dcb604f1639df1",
+    "variant": "product",
+    "config": "4b03f339b65e2dd6",
+    "labels": "73d8bffb169b2fd5",
+    "scorer": 4,
+    "part": "all",
+    "run": 1,
+    "time": "2026-12-29T20:21:54Z"
+  }
+}

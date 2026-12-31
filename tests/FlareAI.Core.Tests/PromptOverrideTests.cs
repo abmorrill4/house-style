@@ -61,6 +61,7 @@ namespace FlareAI.Core.Tests
                 var builder = new PromptBuilder(null) { OverrideFolder = dir };
                 Assert.Contains("plainer words", builder.BuildPreset(RewritePresets.Simplify));
                 Assert.Contains("fewer words", builder.BuildPreset(RewritePresets.Shorten));
+                Assert.Equal("", builder.BuildPreset(RewritePresets.FixGrammar));
             }
             finally { Directory.Delete(dir, true); }
         }

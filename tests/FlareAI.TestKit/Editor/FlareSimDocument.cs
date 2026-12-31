@@ -132,6 +132,11 @@ namespace FlareAI.TestKit.Editor
                 TextSearch.Occurrence(text, ref s, ref l);
                 replacement = text.Substring(s, start - s) + replacement + text.Substring(start + length, s + l - start - length);
             }
+            // Real Flare would put a paragraph inside the paragraph here, so the adapter doesn't write it.
+            var at = start;
+            var span = length;
+            TextSearch.Occurrence(text, ref at, ref span);
+            if (at == 0 && TextRuns.SplitsBlockAtStart(run)) return false;
             if (!SelectText(run, start, length)) return false;
             ReplaceSelection(replacement);
             return true;
@@ -265,6 +270,15 @@ namespace FlareAI.TestKit.Editor
                     after = n;
                 }
             }
+            finally { if (!joined) End(); }
+        }
+
+        /// <summary>The untracked head write: no change markup, one undo step.</summary>
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change)
+        {
+            var joined = _current != null;
+            if (!joined) Begin(operationName);
+            try { Internal(() => change(new DomHeadNodes())); }
             finally { if (!joined) End(); }
         }
 

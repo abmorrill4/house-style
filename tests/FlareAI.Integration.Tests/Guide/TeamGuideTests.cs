@@ -62,9 +62,9 @@ namespace FlareAI.Integration.Tests.Guide
         private const string Utilize = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<html><head><title>Help</title></head><body><h1>Help</h1><p>We utilize this page.</p></body></html>";
 
         /// <summary>Lint Project over one topic that uses a starter word (utilize, from the starter Plain language rules).</summary>
-        private static List<StyleFinding> LintProject(FakeWorkspace ws, Install i, out ActionRunner runner)
+        private static List<StyleFinding> LintProject(FakeWorkspace ws, Install i, out ActionRunner runner, string topic = Utilize)
         {
-            ws.WriteFile(Topic, Utilize);
+            ws.WriteFile(Topic, topic);
             runner = new ActionRunner(ScriptedLlmClient.NoFindings(), PromptBuilder.For(i.Engine, ws.PathOf(Topic)), 16000, i.Engine, ws.PathOf(Topic));
             return runner.LintFiles(new[] { ws.PathOf(Topic) });
         }
@@ -76,11 +76,12 @@ namespace FlareAI.Integration.Tests.Guide
             {
                 var i = Installed(ws);
                 ActionRunner runner;
-                var found = LintProject(ws, i, out runner);
+                var found = LintProject(ws, i, out runner, Utilize.Replace("</p>", " Send it via e-mail, e.g. today.</p>"));   // and words only Google's guide flags
                 var team = found.Where(f => f.Layer == "company").ToList();
                 Assert.NotEmpty(team);
                 Assert.All(team, f => Assert.Equal("TeamGuide", runner.SourceName(f)));
                 Assert.DoesNotContain(found, f => runner.SourceName(f) == StyleEngine.StarterRules);
+                Assert.Contains(found, f => f.Layer == "google");
                 Assert.All(found.Where(f => f.Layer == "google"), f => Assert.Equal("Google", runner.SourceName(f)));
                 Assert.Null(runner.GuideNotice);
                 // #348: the status names the guide and counts its rules, with the folder name only.

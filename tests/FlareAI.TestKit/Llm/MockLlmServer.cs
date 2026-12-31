@@ -13,7 +13,7 @@ namespace FlareAI.TestKit.Llm
     /// <summary>What the mock server does with one request.</summary>
     public sealed class MockReply
     {
-        public enum Kinds { Ok, Error, Malformed, TruncatedBody, Hang, Redirect, Raw }
+        public enum Kinds { Ok, Error, Malformed, TruncatedBody, Hang, Redirect, Raw, Stall, Trickle }
 
         public Kinds Kind { get; private set; }
         public int Status { get; private set; }
@@ -55,10 +55,19 @@ namespace FlareAI.TestKit.Llm
         /// <summary>Never answers until the server stops (exercises client timeouts).</summary>
         public static MockReply Hang() { return new MockReply { Kind = Kinds.Hang }; }
 
+        /// <summary>HTTP 200 with its headers and the first byte of the body, then nothing until the server stops.</summary>
+        public static MockReply Stall() { return new MockReply { Kind = Kinds.Stall, Status = 200 }; }
+
+        /// <summary>HTTP 200 whose body arrives a byte at a time, <paramref name="everyMs"/> apart, and never ends.</summary>
+        public static MockReply Trickle(int everyMs = 100) { return new MockReply { Kind = Kinds.Trickle, Status = 200, IntervalMs = everyMs }; }
+
+        /// <summary>Between the bytes of a trickled body.</summary>
+        public int IntervalMs { get; private set; }
+
         /// <summary>The same reply after <paramref name="ms"/> milliseconds.</summary>
         public MockReply After(int ms)
         {
-            return new MockReply { Kind = Kind, Status = Status, Text = Text, StopReason = StopReason, ErrorType = ErrorType, Message = Message, Location = Location, RetryAfter = RetryAfter, DelayMs = ms };
+            return new MockReply { Kind = Kind, Status = Status, Text = Text, StopReason = StopReason, ErrorType = ErrorType, Message = Message, Location = Location, RetryAfter = RetryAfter, IntervalMs = IntervalMs, DelayMs = ms };
         }
     }
 
@@ -108,6 +117,21 @@ namespace FlareAI.TestKit.Llm
         /// <summary>Base URL for AnthropicClient (it appends /v1/messages) or BifrostClient (it appends /v1/chat/completions).</summary>
         public string BaseUrl { get; private set; }
         public MockReply Default { get; set; }
+        /// <summary>
+        /// What a gateway's model list (GET /v1/models) holds. Null answers 404, as a gateway without one does. A request
+        /// for the list is counted in <see cref="ListRequests"/> and is not in <see cref="Received"/>.
+        /// </summary>
+        public string[] Models { get; set; }
+        /// <summary>The list starts to arrive and then the connection is dropped, or (true) goes on a byte at a time without an end.</summary>
+        public bool? ListNeverEnds { get; set; }
+        /// <summary>When set, a request for a gateway's list is answered with this reply, as any other request would be.</summary>
+        public MockReply ListReply { get; set; }
+        private int _listRequests;
+        public int ListRequests { get { return Thread.VolatileRead(ref _listRequests); } }
+        /// <summary>Bytes a stalled or trickled reply has sent so far.</summary>
+        public volatile int TrickledBytes;
+        /// <summary>The longest wait between two trickled bytes. A busy computer can stretch it past a client's timeout.</summary>
+        public long TrickleLongestGapMs;
 
         public IList<MockRequest> Received { get { lock (_gate) return _received.ToArray(); } }
 
@@ -143,11 +167,31 @@ namespace FlareAI.TestKit.Llm
                 var req = new MockRequest { Path = ctx.Request.Url.AbsolutePath, Method = ctx.Request.HttpMethod, Headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) };
                 foreach (string h in ctx.Request.Headers) req.Headers[h] = ctx.Request.Headers[h];
                 using (var r = new StreamReader(ctx.Request.InputStream, Encoding.UTF8)) req.Body = r.ReadToEnd();
+                var isList = req.Method == "GET" && req.Path == "/v1/models" && req.Headers.ContainsKey("x-bf-vk");
+                if (isList) Interlocked.Increment(ref _listRequests);
+                if (isList && ListReply == null)
+                {
+                    if (ListNeverEnds != null)
+                    {
+                        ctx.Response.SendChunked = true;
+                        do { ctx.Response.OutputStream.WriteByte((byte)' '); ctx.Response.OutputStream.Flush(); } while (ListNeverEnds == true && !_stopping.WaitOne(100));
+                        ctx.Response.Abort();
+                        return;
+                    }
+                    var models = Models;
+                    var list = Encoding.UTF8.GetBytes(models == null ? "{}" : new JObject { ["data"] = new JArray(Array.ConvertAll(models, m => (object)new JObject { ["id"] = m })) }.ToString(Formatting.None));
+                    ctx.Response.StatusCode = models == null ? 404 : 200;
+                    ctx.Response.ContentType = "application/json";
+                    ctx.Response.ContentLength64 = list.Length;
+                    ctx.Response.OutputStream.Write(list, 0, list.Length);
+                    ctx.Response.Close();
+                    return;
+                }
                 MockReply reply;
                 lock (_gate)
                 {
-                    _received.Add(req);
-                    reply = _queue.Count > 0 ? _queue.Dequeue() : Default;
+                    if (!isList) _received.Add(req);
+                    reply = isList ? ListReply : _queue.Count > 0 ? _queue.Dequeue() : Default;
                 }
                 if (reply.Kind == MockReply.Kinds.Hang) { _stopping.WaitOne(); ctx.Response.Abort(); return; }
                 if (reply.DelayMs > 0 && _stopping.WaitOne(reply.DelayMs)) { ctx.Response.Abort(); return; }
@@ -157,6 +201,25 @@ namespace FlareAI.TestKit.Llm
                     ctx.Response.StatusCode = reply.Status;
                     ctx.Response.RedirectLocation = reply.Location;
                     ctx.Response.Close();
+                    return;
+                }
+
+                if (reply.Kind == MockReply.Kinds.Stall || reply.Kind == MockReply.Kinds.Trickle)
+                {
+                    ctx.Response.ContentType = "application/json";
+                    ctx.Response.SendChunked = true;
+                    var sinceLast = System.Diagnostics.Stopwatch.StartNew();
+                    do
+                    {
+                        ctx.Response.OutputStream.WriteByte((byte)' ');
+                        ctx.Response.OutputStream.Flush();
+                        if (TrickledBytes > 0) TrickleLongestGapMs = Math.Max(TrickleLongestGapMs, sinceLast.ElapsedMilliseconds);
+                        sinceLast.Restart();
+                        TrickledBytes++;
+                    }
+                    while (reply.Kind == MockReply.Kinds.Trickle && !_stopping.WaitOne(reply.IntervalMs));
+                    _stopping.WaitOne();
+                    ctx.Response.Abort();
                     return;
                 }
 

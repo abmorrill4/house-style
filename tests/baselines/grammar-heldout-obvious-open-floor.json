@@ -1,0 +1,13 @@
+{
+  "runs": 1,
+  "atLeast": {
+    "recallOffered": 90.3,
+    "recallChangeAll": 44.3,
+    "offered.precision": 94.1,
+    "changeAll.precision": 99.3
+  },
+  "atMost": {
+    "wrongPer1000Words": 5.48,
+    "wrongPer1000WordsChangeAll": 0.32
+  }
+}

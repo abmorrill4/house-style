@@ -15,5 +15,10 @@
 - **Prove a UI or editor change in real Flare on a test VM** (`tests\e2e\vm.ps1`, see "Live check in real Flare" in
   the root CLAUDE.md) before calling it done. Unit tests use `TestKit`'s fake editor, which can't catch Flare's own
   quirks.
+- **UI tests** (`tests/FlareAI.Flare.Tests`).
+  - Run with visual styles on, as Flare does. `UiThread.Run` turns them on for every UI test, so run each test's body
+    through it. Some layout bugs show only with them on.
+  - Put all setup inside the `try` that reports the failure, so a test can't pass without running its body.
+  - For a pane change, render the pane at short heights and look at the picture.
 - **`whats-new.md`** is shown after an update. Don't add to it: each PR adds a `changes/<name>.md` note, and the
   release builds the version's section from them (`changes/README.md`).

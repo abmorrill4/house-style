@@ -87,11 +87,36 @@ namespace FlareAI.Core.Style
         {
             var lines = new List<TextLine>();
             var removed = TrackedChanges.RemoveIds(blocks.Count > 0 ? blocks[0].OwnerDocument : null);
-            foreach (var b in blocks) Walk(b, null, lines, removed, variableValue);
+            // Text typed straight into the body and the inline markup beside it show as one line, spaces included.
+            TextLine run = null;
+            XmlNode last = null;
+            foreach (var b in blocks)
+            {
+                if (b.ParentNode == null || b.ParentNode.LocalName != "body" || BlockSelector.IsBlock(b))
+                {
+                    run = null;
+                    Walk(b, null, lines, removed, variableValue);
+                    continue;
+                }
+                // Spaces and comments between two pieces aren't blocks, so they are read from the body itself.
+                var between = new Stack<XmlNode>();
+                var previous = b.PreviousSibling;
+                while (previous != null && previous != last && IsBetweenWords(previous)) { between.Push(previous); previous = previous.PreviousSibling; }
+                if (run == null || previous != last) { run = NewLine(b.ParentNode, false); lines.Add(run); }
+                else foreach (var gap in between) Walk(gap, run, lines, removed, variableValue);
+                Walk(b, run, lines, removed, variableValue);
+                last = b;
+            }
             lines.ForEach(Settle);
             lines.RemoveAll(l => l.Text.Trim().Length == 0);
             foreach (var l in lines) if (NoteStart.IsMatch(l.Text)) l.Context |= TextContext.Notes;
             return lines;
+        }
+
+        private static bool IsBetweenWords(XmlNode n)
+        {
+            return n.NodeType == XmlNodeType.Whitespace || n.NodeType == XmlNodeType.SignificantWhitespace || n.NodeType == XmlNodeType.Comment ||
+                   (n.NodeType == XmlNodeType.Text && n.Value.Trim().Length == 0);   // a typed non-breaking space
         }
 
         private static void Walk(XmlNode n, TextLine line, List<TextLine> lines, HashSet<string> removed, Func<string, string> variableValue)
@@ -338,6 +363,7 @@ namespace FlareAI.Core.Style
                     case "a": if (e.HasAttribute("href")) c |= TextContext.Link; break;
                     case "i": case "em": case "cite": c |= TextContext.Emphasis; break;
                     case "q": c |= TextContext.Quote; break;
+                    case "code": case "kbd": case "samp": case "var": c |= TextContext.Code; break;
                 }
                 if (UiClass.IsMatch(e.GetAttribute("class"))) c |= TextContext.UI;
             }

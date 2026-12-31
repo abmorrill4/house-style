@@ -229,6 +229,7 @@ namespace FlareAI.Core.Tests
             var result = TopicLinks.Repoint(Sources(), new[] { new LinkMove(Full("Content/old.htm"), Full("Content/new.htm")) });
             Assert.Empty(result.Changed);
             Assert.Equal(new[] { "data-see", "data-from-content" }, result.NotHandled.Select(l => l.Attribute).ToArray());
+            Assert.NotEmpty(TopicLinks.Find(Sources(), Full("Content/old.htm")));
             Assert.All(TopicLinks.Find(Sources(), Full("Content/old.htm")), l => Assert.False(l.Handled));
         }
 

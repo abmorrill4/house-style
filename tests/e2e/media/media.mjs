@@ -6,6 +6,7 @@
 //   node tests/e2e/media/media.mjs finish-shots <capture folder>
 //   node tests/e2e/media/media.mjs finish-clip <capture folder> --name <clip> --out <folder>
 //   node tests/e2e/media/media.mjs stale [--json] [--only a,b]   (exit 1 when something is stale, 0 with --json)
+//     With DOCS_CHECKS=warn (set in build.yml) stale items are warnings and it exits 0.
 //   node tests/e2e/media/media.mjs accept <name>...             (keep the current take of a shot or clip)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -383,13 +384,16 @@ export function finishClip(media, name, captureDir, outDir, repo = REPO) {
 
 // ---- command line
 
-/** What `stale` prints and its exit code. Frame staleness fails only with strict. */
-export function staleOutput(media, stale, { strict = false, ci = false } = {}) {
+/** What `stale` prints and its exit code. Frame staleness fails only with strict. warnOnly (DOCS_CHECKS=warn) fails
+ *  nothing and names the file each warning is about: the screenshot, or the clip's script. strict overrides it. */
+export function staleOutput(media, stale, { strict = false, ci = false, warnOnly = false } = {}) {
   const lines = [];
   const later = strict ? [] : stale.filter((s) => s.frameOnly);
   const due = stale.filter((s) => !later.includes(s));
-  const say = (level, s, text) => lines.push(ci ? `::${level} title=Stale ${s.kind}::${text}` : text);
-  for (const s of due) say('error', s, `Retake ${s.kind} ${s.name}. ${s.reasons.join(', ')}.`);
+  const warn = warnOnly && !strict;
+  const file = (s) => (s.kind === 'shot' ? media.shots.find((i) => i.name === s.name).asset : `tests/e2e/media/clips/${s.name}.json`);
+  const say = (level, s, text) => lines.push(ci ? `::${level} ${warn ? `file=${file(s)},` : ''}title=Stale ${s.kind}::${text}` : text);
+  for (const s of due) say(warn ? 'warning' : 'error', s, `Retake ${s.kind} ${s.name}. ${s.reasons.join(', ')}.`);
   for (const s of later) say('warning', s, `Retake on main after merge: ${s.kind} ${s.name}. Only its frame is stale: ${s.reasons.join(', ')}.`);
   lines.push(`${stale.length} of ${media.shots.length + media.clips.length} shots and clips need retaking${later.length ? `, ${later.length} of them on main after merge` : ''}.`);
   const summary = ci && later.length
@@ -405,12 +409,12 @@ export function staleOutput(media, stale, { strict = false, ci = false } = {}) {
       `  node tests/e2e/media/media.mjs accept ${names}`,
     ] : []),
   ];
-  lines.push(ci ? `::error title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
-  return { code: 1, lines, summary };
+  lines.push(ci ? `::${warn ? 'warning' : 'error'} title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
+  return { code: warn ? 0 : 1, lines, summary };
 }
 
 function report(media, only, strict) {
-  const out = staleOutput(media, selectStale(media, readManifest(), only), { strict, ci: !!process.env.GITHUB_ACTIONS });
+  const out = staleOutput(media, selectStale(media, readManifest(), only), { strict, ci: !!process.env.GITHUB_ACTIONS, warnOnly: process.env.DOCS_CHECKS === 'warn' });
   out.lines.forEach((l) => console.log(l));
   if (out.summary && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.summary);
   return out.code;

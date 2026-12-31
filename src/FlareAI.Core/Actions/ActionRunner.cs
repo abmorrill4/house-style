@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using System.Xml;
 using Newtonsoft.Json.Linq;
 using FlareAI.Core.Editing;
@@ -43,6 +44,68 @@ namespace FlareAI.Core.Actions
         public string ApplyBlocked { get; set; }
         /// <summary>Changes the model proposed but that only the author may make (a modal verb, a code term): left out, with the reason.</summary>
         public List<string> Held { get; set; } = new List<string>();
+        /// <summary>What to tell the writer about changes that couldn't be used, by run ("block/r3").</summary>
+        public Dictionary<string, string> LeftOut { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>The runs ("block/r3") the proposal changes, with each run's text before.</summary>
+        public Dictionary<string, string> Changed { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>Fix Grammar's changes that the writer decides on, one at a time.</summary>
+        public List<Suggestion> Suggestions { get; set; } = new List<Suggestion>();
+        /// <summary>The corrections as rows of the Fix Grammar list (<see cref="FixList"/>).</summary>
+        internal List<Suggestion> Proven { get; } = new List<Suggestion>();
+        internal Dictionary<TextEdit, Actions.Suggestions.Origin> Origins { get; } = new Dictionary<TextEdit, Actions.Suggestions.Origin>();
+
+        /// <summary>Takes a line of Fix Grammar's list away for good, with the corrections only it would have made.</summary>
+        public void Ignore(Suggestion line)
+        {
+            Suggestions.Remove(line);
+            Proven.Remove(line);
+            var others = new HashSet<TextEdit>(Suggestions.SelectMany(s => s.Edits.Concat(s.Corrections)));
+            foreach (var edit in line.Edits.Concat(line.Corrections).Where(e => !others.Contains(e)).ToList()) Corrections.Remove(edit);
+        }
+        /// <summary>The rows written to the topic, whole or in part.</summary>
+        public HashSet<Suggestion> Taken { get; } = new HashSet<Suggestion>();
+        /// <summary>The changes in <see cref="WordPlan"/>, placed so they can still be made after a suggestion is applied.</summary>
+        internal List<TextEdit> Corrections { get; } = new List<TextEdit>();
+        /// <summary>Those already in the topic.</summary>
+        internal HashSet<TextEdit> Made { get; } = new HashSet<TextEdit>();
+        /// <summary>Fix Grammar has corrections that aren't in the topic yet.</summary>
+        public bool CorrectionsLeft { get { return !Corrections.All(Made.Contains); } }
+        internal bool SuggestionApplied { get; set; }
+
+        /// <summary>The window's line over the corrections and suggestions.</summary>
+        public string Summary
+        {
+            get
+            {
+                var found = new List<string>();
+                if (WordPlan != null && WordPlan.Count > 0) found.Add(Plural.Of(WordPlan.Count, "correction"));
+                if (Suggestions.Count > 0) found.Add(Plural.Of(Suggestions.Count, "suggestion"));
+                return "House Style found " + string.Join(" and ", found.ToArray()) + ".";
+            }
+        }
+
+        /// <summary>Set by Apply when only some of the changes could be made: what to tell the writer.</summary>
+        public string Shortfall { get; set; }
+        /// <summary>The model proposed at least one change, used or not.</summary>
+        public bool Suggested { get; set; }
+
+        /// <summary>
+        /// The window's line when there is nothing to apply. It says there was nothing to do only when the model changed
+        /// nothing and said nothing.
+        /// </summary>
+        public string NothingToApply(bool correctsOnly)
+        {
+            if (NoChange != null) return NoChange;
+            var said = new List<string>();
+            if (NeedsRestructure)
+                said.Add("The AI says this needs a structural change" + (string.IsNullOrEmpty(RestructureNote) ? "." : " (" + RestructureNote.TrimEnd('.') + ")."));
+            else if (!string.IsNullOrEmpty(RestructureNote)) said.Add("The AI left a note for you. " + RestructureNote);
+            said.AddRange(Held);
+            said.AddRange(LeftOut.Values.Distinct());
+            if (said.Count == 0 && Suggested) said.Add("The AI suggested changes to spacing only.");
+            if (said.Count > 0) return "No wording changes. " + string.Join("  ", said.ToArray());
+            return correctsOnly ? "House Style found no grammar, spelling, or punctuation errors." : "This text already follows the style guide.";
+        }
     }
 
     /// <summary>One unit of AI review: its blocks, their numbered runs, and the prompt.</summary>
@@ -64,6 +127,10 @@ namespace FlareAI.Core.Actions
         /// that could apply to it and the model. A review carries over applied fixes only when this hasn't changed.
         /// </summary>
         public string Context { get; set; }
+        /// <summary>Works out both hashes again, for when the model asked for has changed since the unit was prepared.</summary>
+        internal Action Identify { get; set; }
+        /// <summary>The model both hashes were made with.</summary>
+        internal string Model { get; set; }
         /// <summary>The topic title and section heading named in the prompt that are not part of the unit's own text.</summary>
         public List<UnitHeading> Above { get; set; }
         /// <summary>The title and headings in the unit's text that other units' prompts may name.</summary>
@@ -142,6 +209,15 @@ namespace FlareAI.Core.Actions
 
         public Routing Routing { get; private set; }
 
+        /// <summary>The dictionary Fix Grammar tells a misspelling from another word with.</summary>
+        public ISpelling Spelling { get; set; } = WindowsSpelling.Instance;
+
+        /// <summary>Where Fix Grammar's answers are saved, so the same text gets the same answer and no second call. Null saves none.</summary>
+        public ReviewCache Answers { get; set; }
+
+        /// <summary>Told a paragraph's text after each step of Fix Grammar. The grammar bench reads it.</summary>
+        internal Action<string, RunMap, IDictionary<string, string>> GrammarTrace;
+
         /// <summary>How many model calls run at once for per-block work.</summary>
         public int Parallelism { get; set; } = 6;
 
@@ -151,16 +227,16 @@ namespace FlareAI.Core.Actions
         private LlmRequest Request(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
         {
             var route = Routing.For(task);
-            // The cached prefix is (model, output schema, system prompt): the schema sits ahead of the system prompt, and
-            // caches are per model. So tasks share a cache entry only when all three match: review, rewrite and restructure
-            // do (Sonnet, Contracts.EditSchema, the same always-on block); refine (Haiku), draft (Opus) and extract (its own
-            // schema) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
+            // The cached prefix is (model, effort, output schema, system prompt): the schema sits ahead of the system prompt, and
+            // caches are per model and, at OpenAI, per effort. So tasks share a cache entry only when all four match: review,
+            // rewrite and restructure do (Contracts.EditSchema, the same always-on block); refine and extract (their own schema)
+            // and draft (a higher effort) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
             scope = scope ?? new GuideScope();
             if (scope.Always.Count == 0) scope.Always = new HashSet<string>(Routing.AlwaysPacks ?? new List<string>());
             var system = guide ? _prompts.BuildSystemParts(scope) : new[] { _prompts.BuildPlainSystem(), null, null };
             return new LlmRequest
             {
-                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, Effort = route.Effort,
+                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, DefaultModel = route.IsDefault, Effort = route.Effort,
                 CacheTtl = Routing.CacheFor(task), TimeoutSeconds = task == NewTopicTask ? NewTopicTimeoutSeconds : 0,
                 Images = images, Documents = documents, History = history, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens)
             };
@@ -173,10 +249,29 @@ namespace FlareAI.Core.Actions
         /// One model call for a task (<see cref="Request"/>). The token ceiling is a safety net only; a cut-off answer is
         /// retried once with more room.
         /// </summary>
-        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null, System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken))
+        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null, System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken), string system = null, string effort = null)
         {
-            var req = Request(task, user, schema, images, scope, guide, history, documents);
+            var req = Request(task, user, schema, images, scope, guide && system == null, history, documents);
+            // A task with its own whole prompt sends nothing else ahead of its text.
+            if (system != null) { req.System = system; req.SystemPacks = null; req.SystemTerms = null; }
+            if (effort != null) req.Effort = effort;
             req.Cancel = cancel;
+            return Ask(req);
+        }
+
+        /// <param name="asked">The model that answered: a gateway's default can change while it is asked.</param>
+        private LlmResponse Ask(string task, string user, JObject schema, out string asked, GuideScope scope)
+        {
+            var req = Request(task, user, schema, null, scope);
+            var resp = Ask(req);
+            asked = req.Model;
+            return resp;
+        }
+
+        private LlmResponse Ask(LlmRequest req)
+        {
+            var task = req.Task;
+            var schema = req.Schema;
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;
@@ -195,21 +290,21 @@ namespace FlareAI.Core.Actions
                 try
                 {
                     var le = ex as LlmException;
-                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(route.Model) : route.Model;
-                    Logging.Log.Current.Warn("ai_call", "task", task, "model", route.Model, "ms", sw.ElapsedMilliseconds,
+                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(req.Model) : req.Model;
+                    Logging.Log.Current.Warn("ai_call", "task", task, "model", req.Model, "ms", sw.ElapsedMilliseconds,
                         "result", le != null ? le.Failure.ToString() : "error", "error_type", ex.GetType().Name);
                 }
                 catch (Exception) { }
                 throw;
             }
-            Usage.Record(task, route.Model, resp, sw.Elapsed.TotalSeconds);
+            Usage.Record(task, req.Model, resp, sw.Elapsed.TotalSeconds);
             try
             {
-                Logging.Log.Current.Info("ai_call", "task", task, "model", route.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
+                Logging.Log.Current.Info("ai_call", "task", task, "model", req.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
                     "output_tokens", resp.OutputTokens, "cached_tokens", resp.CacheReadTokens, "ms", sw.ElapsedMilliseconds, "result", "ok");
             }
             catch (Exception) { }
-            Diagnostics.Log(task + ": " + route.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
+            Diagnostics.Log(task + ": " + req.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
                             " out=" + resp.OutputTokens + " stop=" + resp.StopReason + " " + sw.ElapsedMilliseconds + "ms");
             if (schema != null && resp.Json == null)
             {
@@ -244,24 +339,85 @@ namespace FlareAI.Core.Actions
             catch (AggregateException ae) { throw ae.Flatten().InnerExceptions[0]; }
         }
 
+        /// <summary>What a command that needs text says about a topic that has none.</summary>
+        public const string EmptyTopic = "This topic is empty. Add some text, then try again.";
+        public const string LooseText = "This text isn't in a paragraph. Put it in a paragraph, then try again.";
+        public const string NoTextHere = "Click in the topic's text, then try again.";
+        /// <summary>What a rewrite says when it passed over text it can't change.</summary>
+        public const string LeftAsItIs = "Text that isn't in a paragraph was left as it is.";
+
+        /// <summary>
+        /// The blocks a command that needs text works on (rewrite, ask): elements only, since it can't work on text outside
+        /// a paragraph. Throws when there are none: ask <see cref="TextRefusal"/> first.
+        /// </summary>
         public IList<XmlNode> PickBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, doc == null ? null : doc.SelectionNodes);
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes).Where(IsChangeable).ToList();
+            if (blocks.Count == 0) throw new InvalidOperationException(TextRefusal(doc));
+            return blocks;
         }
 
-        /// <summary>Flare always has a caret; a caret with no selected text means "check the whole topic".</summary>
+        /// <summary>A rewrite replaces whole elements, and never one piece of a sentence that sits straight in the body.</summary>
+        private static bool IsChangeable(XmlNode b) { return b.NodeType == XmlNodeType.Element && !BlockSelector.InLooseText(b); }
+
+        /// <summary>
+        /// Why a command that changes the text at the cursor or selection (rewrite, ask for a change) has nothing to work on,
+        /// or null when it has.
+        /// </summary>
+        public string TextRefusal(IDocumentAdapter doc)
+        {
+            var selected = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (selected.Any(IsChangeable)) return null;
+            return selected.Count > 0 ? LooseText : TopicRefusal(doc) ?? NoTextHere;
+        }
+
+        /// <summary>A question only reads, so text outside a paragraph will do.</summary>
+        public string QuestionRefusal(IDocumentAdapter doc)
+        {
+            return Blocks(doc, doc == null ? null : doc.SelectionNodes).Count > 0 ? null : TopicRefusal(doc) ?? NoTextHere;
+        }
+
+        public IList<XmlNode> PickQuestionBlocks(IDocumentAdapter doc)
+        {
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (blocks.Count == 0) throw new InvalidOperationException(QuestionRefusal(doc));
+            return blocks;
+        }
+
+        /// <summary>Why a command that reads the whole topic has nothing to read. The cursor makes no difference.</summary>
+        public string TopicRefusal(IDocumentAdapter doc)
+        {
+            if (PickAllBlocks(doc).Count > 0) return null;
+            var body = BlockSelector.FindBody(doc.Document);
+            // A CDATA section shows as text but is no block: the topic isn't empty.
+            return body != null && body.InnerText.Trim().Length > 0 ? LooseText : EmptyTopic;
+        }
+
+        /// <summary><see cref="LeftAsItIs"/> when the selection holds text outside a paragraph beside the blocks being changed.</summary>
+        private string LeftOut(IDocumentAdapter doc, IList<XmlNode> blocks)
+        {
+            var selected = Blocks(doc, doc.SelectionNodes);
+            return selected.Any(BlockSelector.InLooseText) && selected.Where(IsChangeable).SequenceEqual(blocks) ? LeftAsItIs : null;
+        }
+
+        /// <summary>
+        /// What a check looks at. Flare always has a caret; a caret with no selected text means "check the whole topic".
+        /// None for an empty topic: a check of nothing finds nothing.
+        /// </summary>
         public IList<XmlNode> PickCheckBlocks(IDocumentAdapter doc)
         {
-            return string.IsNullOrEmpty(doc == null ? null : doc.SelectionText) ? PickBlocks(doc, new List<XmlNode>()) : PickBlocks(doc);
+            if (string.IsNullOrEmpty(doc == null ? null : doc.SelectionText)) return PickAllBlocks(doc);
+            var selected = Blocks(doc, doc.SelectionNodes);
+            return selected.Count > 0 ? selected : PickAllBlocks(doc);   // a selection outside the text checks the topic
         }
 
-        /// <summary>Every block of the topic, regardless of selection.</summary>
+        /// <summary>Every block of the topic, regardless of selection. None for an empty topic.</summary>
         public IList<XmlNode> PickAllBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, new List<XmlNode>());
+            return Blocks(doc, new List<XmlNode>());
         }
 
-        private IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
+        private IList<XmlNode> Blocks(IDocumentAdapter doc, IList<XmlNode> selection)
         {
             if (doc == null || !doc.IsEditableTopic)
                 throw new InvalidOperationException("Open a topic in the XML Editor first.");
@@ -270,9 +426,7 @@ namespace FlareAI.Core.Actions
             // Only reading gets this far with such a copy, because every write is refused for a file open as text.
             var typed = doc.TextView == TextView.None ? null : TypedCopy(doc.SourcePath);
             if (typed != null) { xml = typed; selection = new List<XmlNode>(); }
-            var blocks = BlockSelector.SelectBlocks(xml, selection);
-            if (blocks.Count == 0) throw new InvalidOperationException("Nothing to work on — the topic body is empty.");
-            return blocks;
+            return BlockSelector.SelectBlocks(xml, selection);
         }
 
         /// <summary>An open file as saving it now would write it, or null when the editor can't give it (half-typed XML).</summary>
@@ -355,8 +509,7 @@ namespace FlareAI.Core.Actions
                 catch (Exception ex) { Diagnostics.Log("snippet " + Diagnostics.Path(path), ex); continue; }
                 var body = BlockSelector.FindBody(snippet);
                 if (body == null) continue;
-                var inner = new List<XmlNode>();
-                foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) inner.Add(c);
+                var inner = BlockSelector.BodyBlocks(body);
                 foreach (var f in Lint(inner))
                 {
                     f.DocumentPath = path;
@@ -533,8 +686,7 @@ namespace FlareAI.Core.Actions
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);
-                    var blocks = new List<XmlNode>();
-                    foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) blocks.Add(c);
+                    var blocks = BlockSelector.BodyBlocks(body);
                     foreach (var l in TextLines.Of(blocks, VariableValue)) { lines.Add(l); owners.Add(path); }
                     foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; if (s.Place != null) s.Place.Detach(); findings.Add(s); }
                 }
@@ -638,8 +790,15 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
             {
                 var u = units[i];
-                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text, Tags = u.Scope.Tags }));
-                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true, Tags = u.Scope.Tags }));
+                var content = own[i];
+                u.Identify = () =>
+                {
+                    var request = Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = content, Text = u.Scope.Text, Tags = u.Scope.Tags });
+                    u.Identity = Identity(request);
+                    u.Model = request.Model;   // a gateway's default is filled in when the request is written
+                    u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = content, AllWords = true, Tags = u.Scope.Tags }));
+                };
+                u.Identify();
             }
             return units;
         }
@@ -689,7 +848,10 @@ namespace FlareAI.Core.Actions
         /// <summary>Step 2 (no DOM access; runs off the UI thread, several at once): the model's findings for one unit.</summary>
         public List<StyleFinding> CallReview(ReviewUnit unit)
         {
-            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, null, unit.Scope);
+            string asked;
+            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, out asked, unit.Scope);
+            // The gateway refused the default the unit was prepared with: save the review under the model that wrote it.
+            if (Routing.For("review").IsDefault && unit.Identify != null && asked != unit.Model) unit.Identify();
             int dropped;
             var raw = Contracts.ReadReview(resp.Json, unit.Runs, out dropped);
             if (dropped > 0) Diagnostics.Log("Review: dropped " + Plural.Of(dropped, "finding") + " that broke the contract");
@@ -743,18 +905,35 @@ namespace FlareAI.Core.Actions
                                 Action<ReviewUnit, List<StyleFinding>, ReviewOutcome> found)
         {
             var send = new List<ReviewUnit>();
-            foreach (var unit in units)
+            Action<IEnumerable<ReviewUnit>> answer = these =>
             {
-                var saved = fresh ? null : SavedReview(cache, unit);
-                if (saved != null) found(unit, saved, ReviewOutcome.Saved);
-                else send.Add(unit);
-            }
+                foreach (var unit in these)
+                {
+                    var saved = fresh ? null : SavedReview(cache, unit);
+                    if (saved != null) found(unit, saved, ReviewOutcome.Saved);
+                    else send.Add(unit);
+                }
+            };
+            answer(units);
             if (!call) return;
+            // Until a gateway has said which models it allows, its default is a guess, and a review is saved under the model
+            // that wrote it. So the units left are looked up again once the default is known.
+            var gateway = _llm as BifrostClient;
+            var byDefault = gateway != null && Routing.For("review").IsDefault;
+            if (byDefault && send.Count > 0)
+            {
+                var model = FindDefault(gateway, stopped);
+                var changed = send.Where(u => model != null && u.Model != model).ToList();
+                foreach (var unit in changed) unit.Identify();
+                if (changed.Count > 0) { var left = send.ToList(); send.Clear(); answer(left); }
+            }
             var sent = new bool[send.Count];
             WarmThenParallel(send.Count, Parallelism, i =>
             {
                 if (stopped()) return;
                 sent[i] = true;
+                // The gateway may have refused the default for the first unit: the rest can have a review saved under the next one.
+                if (byDefault && gateway.FindDefault(System.Threading.CancellationToken.None) != send[i].Model) send[i].Identify();
                 bool reused;
                 var raw = ReviewWith(cache, send[i], fresh, out reused);
                 found(send[i], raw, reused ? ReviewOutcome.Saved : ReviewOutcome.Reviewed);
@@ -767,6 +946,15 @@ namespace FlareAI.Core.Actions
                 send[i].Allowed = Citable(send[i]);
                 found(send[i], earlier, ReviewOutcome.Earlier);
             }
+        }
+
+        /// <summary>The gateway's default model, or null when the writer stopped the check before the gateway answered.</summary>
+        private static string FindDefault(BifrostClient gateway, Func<bool> stopped)
+        {
+            var cancel = new System.Threading.CancellationTokenSource();   // not disposed: the timer can still be calling it
+            using (new System.Threading.Timer(_ => { if (stopped()) cancel.Cancel(); }, null, 0, 100))
+                try { return gateway.FindDefault(cancel.Token); }
+                catch (OperationCanceledException) { return null; }
         }
 
         private void Reused(ReviewUnit unit, List<StyleFinding> raw)
@@ -992,7 +1180,8 @@ namespace FlareAI.Core.Actions
                            GuideScope.Of(known ? rule.Applies : null, context)).Json;
             var r = json["replacement"];
             var replacement = r == null || r.Type == JTokenType.Null ? null : (string)r;
-            if (replacement != null && replacement.IndexOf('<') >= 0) replacement = null;
+            if (replacement != null) replacement = RunText.Unescape(replacement, f.Excerpt);
+            if (replacement != null && RunText.AddsMarkup(replacement, f.Excerpt)) replacement = null;
             var why = (string)json["why"];
             // A word the rule and the text don't contain is the writer's to choose, not the model's to invent.
             var outside = known && replacement != null
@@ -1050,22 +1239,58 @@ namespace FlareAI.Core.Actions
         /// Meta description, index keywords, search synonyms, micro content and glossary candidates for the blocks: three
         /// small calls, each with its own contract, run at once.
         /// </summary>
-        public TopicAssist Assist(IList<XmlNode> blocks)
+        /// <param name="topicPath">The open topic, so the text of the snippets it includes is read too.</param>
+        public TopicAssist Assist(IList<XmlNode> blocks, string topicPath = null) { return Assist(ReadForAssist(blocks, topicPath)); }
+
+        /// <summary>
+        /// What <see cref="Assist(AssistText)"/> drafts from. It reads the topic and looks up its variables, which Flare
+        /// only allows on the UI thread, so it runs there before the calls start.
+        /// </summary>
+        public AssistText ReadForAssist(IList<XmlNode> blocks, string topicPath)
+        {
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            return new AssistText { Named = XhtmlFragment.Serialize(AssistSource(blocks, topicPath, values)), Values = values };
+        }
+
+        public TopicAssist Assist(AssistText source)
         {
             var glossary = "";
             if (_style is StyleEngine)
                 try { foreach (var g in ((StyleEngine)_style).GlossaryTerms(_project)) glossary += g + "\n"; } catch (Exception ex) { Diagnostics.Log("assist: glossary", ex); }
-            var fragment = XhtmlFragment.Serialize(TrackedChanges.WithoutDeletions(blocks));
+            // The description keeps variables as Flare stores them in it. Everything else reads their values.
+            var values = source.Values;
+            var named = source.Named;
+            Func<string, string> value = name => { string v; return values.TryGetValue(name, out v) ? v : null; };
+            var fragment = TopicDescription.Resolved(named, value);
+            var typed = TypedText(named);
+            var meta = "Write its meta description and its index keywords (3-8; 'Parent:Child' for a subentry).";
+            if (named.Contains("[%="))
+                meta += " Text like [%=Set.Name%] is a variable. In the description, write it exactly like that wherever you mean it. In the keywords, use plain words.";
             var parts = new[]
             {
-                new KeyValuePair<string, JObject>("Write its meta description and its index keywords (3-8; 'Parent:Child' for a subentry).", Contracts.AssistMeta()),
+                new KeyValuePair<string, JObject>(meta, Contracts.AssistMeta()),
                 new KeyValuePair<string, JObject>("List search synonym groups: up to 5 terms the topic uses, each with the words readers might search for instead.", Contracts.AssistSynonyms()),
                 new KeyValuePair<string, JObject>("Write up to 5 micro content entries (a question or phrase readers search for, and a 1-2 sentence answer from the topic) and up to 5 glossary candidates (terms the topic uses but doesn't define).", Contracts.AssistAnswers()),
             };
             var answers = new JObject[parts.Length];
-            Each(parts.Length, i => answers[i] = Ask("assist", _prompts.BuildAssist(fragment, glossary.Trim(), parts[i].Key), parts[i].Value, null, null, false).Json);
-            var t = new TopicAssist { Description = (string)answers[0]["description"] };
-            foreach (var k in answers[0]["keywords"] ?? new JArray()) t.Keywords.Add((string)k);
+            Each(parts.Length, i => answers[i] = Ask("assist", _prompts.BuildAssist(i == 0 ? named : fragment, glossary.Trim(), parts[i].Key), parts[i].Value, null, null, false).Json);
+            var t = new TopicAssist { Description = TopicDescription.UseVariables(TopicDescription.Clean((string)answers[0]["description"]), values, typed) };
+            var length = TopicDescription.Length(t.Description, value);
+            if (length > TopicDescription.Limit)
+            {
+                Diagnostics.Log("assist: description is " + length + " characters; asking for a shorter one");
+                var ask = meta + " Your first description was " + length + " characters: \"" + t.Description + "\". Say the same in at most " +
+                          TopicDescription.Limit + " characters, counting each variable as its value.";
+                try
+                {
+                    var retry = Ask("assist", _prompts.BuildAssist(named, glossary.Trim(), ask), Contracts.AssistDescription(), null, null, false).Json;
+                    var shorter = TopicDescription.UseVariables(TopicDescription.Clean((string)retry["description"]), values, typed);
+                    if (shorter.Length > 0 && TopicDescription.Length(shorter, value) < length) t.Description = shorter;
+                }
+                // The long one is kept with the other drafts, and the window says how far over it is.
+                catch (LlmException ex) { Diagnostics.Log("assist: no shorter description", ex); }
+            }
+            foreach (var k in answers[0]["keywords"] ?? new JArray()) t.Keywords.Add(TopicDescription.Resolved((string)k, value));
             foreach (var g in answers[1]["groups"] ?? new JArray())
             {
                 var group = new List<string> { (string)g["term"] };
@@ -1075,6 +1300,63 @@ namespace FlareAI.Core.Actions
             foreach (var m in answers[2]["micro_content"] ?? new JArray()) t.MicroContent.Add(new KeyValuePair<string, string>((string)m["phrase"], (string)m["response"]));
             foreach (var g in answers[2]["glossary"] ?? new JArray()) t.Glossary.Add(new KeyValuePair<string, string>((string)g["term"], (string)g["definition"]));
             return t;
+        }
+
+        /// <summary>The words of a fragment that were typed: its text without markup or variable tokens.</summary>
+        private static string TypedText(string fragment)
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(fragment, @"\[%=[^%\]]+%\]|<[^>]*>", " ");
+            return text.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&amp;", "&");
+        }
+
+        /// <summary>
+        /// A copy of the blocks as the description is drafted from them: deletions left out, each variable written as
+        /// <c>[%=Set.Name%]</c> (its value goes into <paramref name="values"/>), and each included snippet's text in its place.
+        /// </summary>
+        private IList<XmlNode> AssistSource(IList<XmlNode> blocks, string topicPath, IDictionary<string, string> values)
+        {
+            var copy = TrackedChanges.WithoutDeletions(blocks);
+            if (copy.Count == 0) return copy;
+            var holder = copy[0].OwnerDocument.CreateElement("body");
+            foreach (var b in copy) holder.AppendChild(b.CloneNode(true));
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            Expand(holder, topicPath, values, seen, 0);
+            return holder.ChildNodes.Cast<XmlNode>().ToList();
+        }
+
+        private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
+        {
+            var doc = holder.OwnerDocument;
+            var ns = new XmlNamespaceManager(doc.NameTable);
+            ns.AddNamespace("MadCap", BlockSelector.MadCapNs);
+            foreach (var v in holder.SelectNodes(".//MadCap:variable", ns).Cast<XmlElement>().ToList())
+            {
+                var name = v.GetAttribute("name");
+                if (name.Length == 0) continue;
+                if (TopicDescription.IsHeading(name)) { v.ParentNode.RemoveChild(v); continue; }   // a description can't hold one
+                var value = VariableValue == null ? null : VariableValue(name);
+                if (value != null) values[name] = value;
+                v.ParentNode.ReplaceChild(doc.CreateTextNode(TopicDescription.Token(name)), v);
+            }
+            if (depth > 4 || string.IsNullOrEmpty(hostPath)) return;
+            foreach (var s in holder.SelectNodes(".//MadCap:snippetBlock | .//MadCap:snippetText", ns).Cast<XmlElement>().ToList())
+            {
+                // Only the project's own snippets are read, and checked before the file system is touched.
+                var path = SafePath.Resolve(SafePath.ProjectRoot(hostPath), System.IO.Path.GetDirectoryName(hostPath) ?? "", s.GetAttribute("src"));
+                if (path == null || !System.IO.File.Exists(path) || !seen.Add(path)) continue;
+                try
+                {
+                    var body = BlockSelector.FindBody(FlareAI.Core.Editing.SafeXml.Load(path, true));
+                    if (body == null) continue;
+                    var inner = doc.CreateElement("div");
+                    foreach (var c in TrackedChanges.WithoutDeletions(body.ChildNodes.Cast<XmlNode>().ToList())) inner.AppendChild(doc.ImportNode(c, true));
+                    Expand(inner, path, values, seen, depth + 1);
+                    while (inner.FirstChild != null) s.ParentNode.InsertBefore(inner.FirstChild, s);
+                    s.ParentNode.RemoveChild(s);
+                }
+                catch (Exception ex) { Diagnostics.Log("snippet " + Diagnostics.Path(path), ex); }
+                finally { seen.Remove(path); }   // one snippet can be included twice
+            }
         }
 
         /// <summary>
@@ -1453,7 +1735,11 @@ namespace FlareAI.Core.Actions
         /// </summary>
         /// <param name="lint">False for style-guide topics: they quote the very words their rules ban.</param>
         /// <param name="task">Route: "rewrite", or "draft" for owner edits to the style guide.</param>
-        public RewriteProposal Rewrite(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction, bool lint, string task = "rewrite")
+        /// <param name="correctsOnly">
+        /// The instruction only corrects errors (<see cref="RewritePreset.CorrectsOnly"/>): the model isn't told to fix lint findings,
+        /// and each paragraph goes through <see cref="GrammarPass"/> in place of the rewrite request.
+        /// </param>
+        public RewriteProposal Rewrite(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction, bool lint, string task = "rewrite", bool correctsOnly = false)
         {
             TextViews.RequireWritable(doc);   // no AI call for a change that couldn't be made
             foreach (var b in blocks)
@@ -1461,20 +1747,62 @@ namespace FlareAI.Core.Actions
                     throw new InvalidOperationException("The selection includes a " + b.Name + ", which cannot be rewritten in place. Select text inside a paragraph instead.");
             var notes = new List<string>();
             var found = lint ? SafeLint(blocks, notes) : new List<StyleFinding>();
-            var proposal = RewriteRuns(blocks, instruction, found, task);
+            var forModel = correctsOnly ? new List<StyleFinding>() : found;
+            var proposal = RewriteRuns(blocks, instruction, forModel, task, correctsOnly);
             proposal.Notes = notes;
-            if (!lint || _style == null || notes.Count > 0) return WithHeld(proposal);
+            var skipped = LeftOut(doc, blocks);
+            if (!lint || _style == null || notes.Count > 0) return WithNote(WithHeld(proposal), skipped);
 
             // Self-check: lint our own result and give the model one chance to fix what it left behind.
             var left = Significant(SafeLint(proposal.ProposedBlocks, notes, blocks));
-            if (left.Count > 0)
+            var had = correctsOnly ? Significant(found) : new List<StyleFinding>();
+            var fix = Beyond(left, had, proposal.ProposedBlocks, blocks);
+            // Fix Grammar asks the model nothing about style, so a second try would be the first one again.
+            if (fix.Count > 0 && !correctsOnly)
             {
-                var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + "Also fix these, which your first version left in:\n" + Summarize(left), found, task);
+                var ask = "Also fix these, which your first version left in:\n";
+                var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + ask + Summarize(fix), forModel, task, correctsOnly);
                 var leftAfter = Significant(SafeLint(repaired.ProposedBlocks, notes, blocks));
-                if (leftAfter.Count < left.Count) { repaired.Notes = notes; proposal = repaired; left = leftAfter; }
+                var dropped = proposal.Changed.Where(kv => !repaired.Changed.ContainsKey(kv.Key)).ToList();
+                if (Beyond(leftAfter, had, repaired.ProposedBlocks, blocks).Count < fix.Count)
+                {
+                    foreach (var kv in proposal.LeftOut) if (!repaired.Changed.ContainsKey(kv.Key)) repaired.LeftOut[kv.Key] = kv.Value;
+                    // Said when the writer would otherwise read that there was nothing to change.
+                    if (repaired.WordPlan.Count == 0) foreach (var kv in dropped) repaired.LeftOut[kv.Key] = NotMade(kv.Value);
+                    if (string.IsNullOrEmpty(repaired.RestructureNote)) repaired.RestructureNote = proposal.RestructureNote;
+                    repaired.Suggested |= proposal.Suggested;
+                    repaired.Notes = notes; proposal = repaired; left = leftAfter;
+                }
             }
             proposal.RemainingLint = left;
-            return WithHeld(proposal);
+            return WithNote(WithHeld(proposal), skipped);
+        }
+
+        private static RewriteProposal WithNote(RewriteProposal proposal, string note)
+        {
+            if (note != null) proposal.Notes.Add(note);
+            return proposal;
+        }
+
+        /// <summary>
+        /// The findings in <paramref name="after"/> that weren't there before. A finding was there when the same rule flagged
+        /// the same words, or a corrected spelling of them, in the same block; counting per rule would miss one fixed and one added.
+        /// </summary>
+        private static List<StyleFinding> Beyond(List<StyleFinding> after, List<StyleFinding> before, IList<XmlNode> afterBlocks, IList<XmlNode> beforeBlocks)
+        {
+            var added = after.ToList();
+            var was = before.ToList();
+            Func<StyleFinding, IList<XmlNode>, int> place = (f, blocks) => blocks.ToList().FindIndex(b => Contains(b, f));
+            foreach (var same in new Func<string, string, bool>[] { (a, b) => a == b, RunText.Similar })
+                for (var i = 0; i < added.Count; i++)
+                {
+                    var f = added[i];
+                    var at = was.FindIndex(o => o.Rule == f.Rule && same(o.Excerpt ?? "", f.Excerpt ?? "") && place(o, beforeBlocks) == place(f, afterBlocks));
+                    if (at < 0) continue;
+                    was.RemoveAt(at);
+                    added.RemoveAt(i--);
+                }
+            return added;
         }
 
         /// <summary>
@@ -1492,11 +1820,239 @@ namespace FlareAI.Core.Actions
         /// <summary>The proposal's notes plus why any change was held back for the author.</summary>
         private static RewriteProposal WithHeld(RewriteProposal p)
         {
-            if (p.Held.Count > 0) p.Notes = (p.Notes ?? new List<string>()).Concat(p.Held).ToList();
+            if (p.Held.Count > 0 || p.LeftOut.Count > 0) p.Notes = (p.Notes ?? new List<string>()).Concat(p.Held).Concat(p.LeftOut.Values.Distinct()).ToList();
             return p;
         }
 
-        private RewriteProposal RewriteRuns(IList<XmlNode> blocks, string instruction, List<StyleFinding> lint, string task)
+        /// <summary>How the reason starts when a sentence is left as it was (<see cref="MeaningGuard.Check"/>).</summary>
+        internal const string KeptLead = "House Style kept some text as it was because the suggested wording";
+
+        /// <summary>How the reason starts when the rest of a sentence is still corrected.</summary>
+        internal const string LeftOutLead = "House Style left out one change because the suggested wording";
+
+        /// <summary>
+        /// Takes out of <paramref name="changes"/> what Flare can't write, a change at the start of text that follows inline
+        /// markup, so it isn't offered, and says so in <paramref name="held"/>. A rewording loses the run's whole change.
+        /// Returns the runs left with no change.
+        /// </summary>
+        private List<string> LeaveOutUnwritable(RunMap map, Dictionary<string, string> changes, List<string> held, bool correctsOnly, List<string> terms,
+                                                CorrectionContext judged = null)
+        {
+            var dropped = new List<string>();
+            foreach (var id in changes.Keys.ToList())
+            {
+                var before = TextRuns.SplitsBlockAfter(map.Runs[id]);
+                if (before == null) continue;
+                var old = map.Texts[id];
+                string was, now;
+                var rest = WordDiff.WithoutStartChange(old, changes[id], out was, out now);
+                if (rest == changes[id]) continue;
+                // A rewording is written whole or not at all: part of it would be text nobody wrote. Fix Grammar's changes
+                // are separate corrections, so the others can go ahead.
+                if (!correctsOnly)
+                {
+                    held.Add(NotAfter(before, old, changes[id]));
+                    changes.Remove(id);
+                    dropped.Add(id);
+                    continue;
+                }
+                held.Add(NotAfter(before, was, now));
+                // What is left must still pass on its own.
+                if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms, judged == null ? null : judged.For(InLinkOrBold(map.Runs[id]), EndsBlock(map.Runs[id]))) == null) changes[id] = rest;
+                else { changes.Remove(id); dropped.Add(id); }
+            }
+            return dropped;
+        }
+
+        private void SortSuggestions(List<RunMap> maps, Dictionary<string, string>[] asked, Dictionary<string, string>[] changes,
+                                     List<string> terms, CorrectionContext judged, GrammarPass.Result[] passed, GrammarPass grammar,
+                                     Dictionary<string, string>[] routes, RewriteProposal proposal)
+        {
+            var runs = new List<Actions.Suggestions.Run>();
+            for (var i = 0; i < maps.Count; i++)
+                foreach (var kv in asked[i])
+                {
+                    var node = maps[i].Runs[kv.Key];
+                    if (MeaningGuard.InCode(node)) continue;
+                    var old = maps[i].Texts[kv.Key];
+                    string made;
+                    runs.Add(new Actions.Suggestions.Run
+                    {
+                        Node = node, Id = kv.Key, Unpassed = passed[i] == null ? null : passed[i].Unpassed, Routes = routes[i],Old = old, Asked = kv.Value, Final = changes[i].TryGetValue(kv.Key, out made) ? made : old,
+                        Context = judged == null ? null : judged.For(InLinkOrBold(node), EndsBlock(node)),
+                        Checks = passed[i] == null ? null : passed[i].Checks.Where(f => f.Item1 == kv.Key).Select(f => f.Item2).ToList()
+                    });
+                }
+            Actions.Suggestions.Sort(runs, terms, grammar?.Spelling, proposal, (node, old, now) =>
+            {
+                var before = TextRuns.SplitsBlockAfter(node);
+                if (before == null) return null;
+                string was, wouldBe;
+                return WordDiff.WithoutStartChange(old, now, out was, out wouldBe) == now ? null : NotAfter(before, was, wouldBe);
+            });
+        }
+
+        /// <summary>Fix Grammar's pass, over this runner's guide, glossary, dictionary and model.</summary>
+        private GrammarPass Grammar(string task, List<string> terms, CorrectionContext judged, int parallelism)
+        {
+            var route = Routing.For(task);
+            return new GrammarPass
+            {
+                Model = route.Model, Effort = route.Effort, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens), Parallelism = parallelism,
+                Glossary = terms, Names = VariableValues(), Spelling = judged.HasDictionary ? Spelling : null, Language = judged.Language, InProject = judged.InProject, Trace = GrammarTrace,
+                Ask = request => Saved(task, request)
+            };
+        }
+
+        /// <summary>A request's answer as JSON: the saved one, or a call's. Null when the answer isn't in the format asked for.</summary>
+        private JObject Saved(string task, LlmRequest request)
+        {
+            var key = Answers == null ? null : Identity(request);
+            var saved = key == null ? null : Answers.GetAnswer(key);
+            if (saved != null)
+                try { return JObject.Parse(saved); }
+                catch (Newtonsoft.Json.JsonException) { }
+            LlmResponse response;
+            try { request.Task = task; response = Ask(request); }
+            catch (LlmException ex) when (ex.Failure == LlmFailure.Contract) { return null; }
+            // An answer without what was asked for is not saved, so that running again asks again.
+            var whole = response.Json != null && (request.Schema?["required"] ?? new JArray()).All(name => response.Json[(string)name] != null);
+            if (key != null && whole) Answers.PutAnswer(key, response.Json.ToString(Newtonsoft.Json.Formatting.None));
+            return response.Json;
+        }
+
+        /// <summary>The values of the guide's and the project's variables.</summary>
+        private List<string> VariableValues()
+        {
+            var engine = _style as StyleEngine;
+            if (engine == null) return new List<string>();
+            try { return engine.Compose(_project).Layers.SelectMany(l => l.Variables).Select(v => v.Value).ToList(); }
+            catch (Exception ex) { Diagnostics.Log("variables", ex); return new List<string>(); }
+        }
+
+        /// <summary>What Fix Grammar's changes are judged against: the guide's words, the glossary and the topic.</summary>
+        private CorrectionContext Judge(XmlNode block, List<string> terms)
+        {
+            var body = block.OwnerDocument == null ? null : BlockSelector.FindBody(block.OwnerDocument);
+            var root = block.OwnerDocument == null ? null : block.OwnerDocument.DocumentElement;
+            var language = root == null ? "" : root.GetAttribute("xml:lang");
+            if (language.Length == 0 && root != null) language = root.GetAttribute("lang");
+            // Variables filled in, so that a name they hold counts.
+            var topic = TextLines.Of(new List<XmlNode> { body ?? block }, VariableValue).Select(l => l.Text).ToArray();
+            var context = new CorrectionContext(terms, string.Join("\u2029", topic), false, Spelling, language);
+            foreach (XmlNode bold in (body ?? block).SelectNodes(".//*[local-name()='b' or local-name()='strong']"))
+                foreach (Match m in Regex.Matches(bold.InnerText, @"\p{L}+")) context.Bold.Add(m.Value);
+            context.InProject = ProjectVocabulary.ElsewhereThan(_project);
+            return context;
+        }
+
+        /// <summary>No text follows the run in its paragraph.</summary>
+        private static bool EndsBlock(XmlNode run)
+        {
+            var block = TextRuns.BlockOf(run);
+            for (var n = run; n != null && n != block; n = n.ParentNode)
+                for (var next = n.NextSibling; next != null; next = next.NextSibling)
+                    if (next.InnerText.Trim().Length > 0 || next.LocalName == "variable") return false;
+            return true;
+        }
+
+        private static bool InLinkOrBold(XmlNode run)
+        {
+            for (var n = run.ParentNode; n != null && n.NodeType == XmlNodeType.Element; n = n.ParentNode)
+                if (n.LocalName == "a" || n.LocalName == "xref" || n.LocalName == "b" || n.LocalName == "strong") return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Paired punctuation (the commas around a clause, brackets, quotes) is changed together or not at all. Takes out
+        /// of <paramref name="changes"/> the marks whose other half isn't being made, and returns the runs left with no change.
+        /// </summary>
+        private static List<string> KeepPairsTogether(RunMap map, Dictionary<string, string> asked, Dictionary<string, string> changes, List<string> held)
+        {
+            var missing = new HashSet<char>();
+            foreach (var kv in asked)
+            {
+                string made;
+                var old = map.Texts[kv.Key];
+                var wanted = Corrections.MarkChanges(old, kv.Value);
+                var got = Corrections.MarkChanges(old, changes.TryGetValue(kv.Key, out made) ? made : old);
+                foreach (var mark in wanted.Keys.Where(k => !got.ContainsKey(k) || got[k] != wanted[k]))
+                    foreach (var c in Corrections.WithPartner(mark)) missing.Add(c);
+            }
+            // A bracket or a quote the answer itself leaves open.
+            Func<bool, string> all = changed => string.Concat(map.Ids.Select(id => changed && changes.ContainsKey(id) ? changes[id] : map.Texts[id]).ToArray());
+            var was = Corrections.Unpaired(all(false));
+            foreach (var mark in Corrections.Unpaired(all(true)).Where(c => was.IndexOf(c) < 0)) missing.Add(mark);
+
+            var dropped = new List<string>();
+            if (missing.Count == 0) return dropped;
+            var said = false;
+            foreach (var id in changes.Keys.ToList())
+            {
+                var old = map.Texts[id];
+                if (!Corrections.MarkChanges(old, changes[id]).Keys.Any(missing.Contains)) continue;
+                said = true;
+                var rest = MeaningGuard.WithoutMarks(old, changes[id], missing);
+                if (rest != old) changes[id] = rest;
+                else { changes.Remove(id); dropped.Add(id); }
+            }
+            if (said) held.Add(Actions.Suggestions.PairNotOffered);
+            return dropped;
+        }
+
+        /// <summary>Tells the writer a paragraph was left alone because only part of its rewording could be made.</summary>
+        private static string NotPartly(XmlNode block)
+        {
+            var text = block.InnerText.Trim();
+            return "House Style left \"" + (text.Length > 40 ? text.Substring(0, 37) + "…" : text) +
+                   "\" as it was because only part of the suggested change could be made.";
+        }
+
+        /// <summary>Why a change right after <paramref name="element"/> is left to the writer.</summary>
+        private static string NotAfter(XmlNode element, string was, string now)
+        {
+            string what;
+            switch (element.NodeType == XmlNodeType.Comment ? "comment" : element.LocalName)
+            {
+                case "a": case "xref": what = "a link"; break;
+                case "variable": what = "a variable"; break;
+                case "img": what = "an image"; break;
+                case "br": what = "a line break"; break;
+                case "comment": what = "a comment"; break;
+                case "change": what = "a tracked change"; break;
+                case "b": case "i": case "u": case "em": case "strong": case "span": case "code": case "sub": case "sup": what = "formatted text"; break;
+                default: what = "other markup"; break;
+            }
+            var word = was.Trim();
+            var spaceOnly = now.Length > 0 && char.IsWhiteSpace(now[0]) && now.Trim() == word;
+            return "House Style left out a change" + (word.Length == 0 ? "" : " at \"" + (word.Length > 40 ? word.Substring(0, 37) + "…" : word) + "\"") +
+                   " because Flare can't make a tracked change directly after " + what + ". " + (spaceOnly ? "Add the space yourself." : "Make that change yourself.");
+        }
+
+        /// <summary>The terms the guide's glossaries define, with their abbreviations.</summary>
+        private List<string> GlossaryWords()
+        {
+            var engine = _style as StyleEngine;
+            if (engine == null) return new List<string>();
+            try { return engine.Glossary(_project).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList(); }
+            catch (Exception ex) { Diagnostics.Log("glossary", ex); return new List<string>(); }
+        }
+
+        /// <summary>What to tell the writer about a refused change to run <paramref name="id"/>, which the answer may have made up.</summary>
+        private static string NotMade(RunMap map, string id)
+        {
+            string old;
+            return map.Texts.TryGetValue(id, out old) ? NotMade(old) : "House Style didn't make one of the suggested changes. Check the text yourself.";
+        }
+
+        /// <summary>Tells the writer about one change left out, quoting enough of the run to find it.</summary>
+        private static string NotMade(string old)
+        {
+            old = old.Trim();
+            return "House Style didn't make a suggested change to \"" + (old.Length > 60 ? old.Substring(0, 57) + "…" : old) + "\". Check that text yourself.";
+        }
+
+        private RewriteProposal RewriteRuns(IList<XmlNode> blocks, string instruction, List<StyleFinding> lint, string task, bool correctsOnly)
         {
             var proposal = new RewriteProposal
             {
@@ -1510,34 +2066,147 @@ namespace FlareAI.Core.Actions
             var changes = new Dictionary<string, string>[units.Count];
             var restructure = new bool[units.Count];
             var restructureNotes = new string[units.Count];
+            var rejected = new HashSet<string>[units.Count];
+            var terms = correctsOnly ? GlossaryWords() : null;
+            var judged = correctsOnly ? Judge(units[0].Block, terms) : null;
+            var grammar = correctsOnly ? Grammar(task, terms, judged, units.Count == 1 ? Parallelism : 1) : null;
+            var passed = new GrammarPass.Result[units.Count];
             Each(units.Count, i =>
             {
+                rejected[i] = new HashSet<string>(StringComparer.Ordinal);
                 if (units[i].Map.Ids.Count == 0) { changes[i] = new Dictionary<string, string>(); return; }
-                var schema = Contracts.RewriteSchema;
                 var errors = new List<string>();
-                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i]);
+                if (correctsOnly)
+                {
+                    passed[i] = grammar.Run((XmlElement)units[i].Block);
+                    changes[i] = Contracts.ReadRewrite(passed[i].Answer, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], true);
+                    GrammarTrace?.Invoke("spacing", units[i].Map, changes[i]);
+                    return;
+                }
+                var schema = Contracts.RewriteSchema;
+                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                 if (errors.Count > 0)
                 {
                     // One retry with the contract breaches spelled out; then keep what was valid.
                     Diagnostics.Log(task + ": " + errors.Count + " contract breach(es), retrying");
                     Diagnostics.LogContent(task + ": contract breaches: " + string.Join(" ", errors.ToArray()));   // they quote the text
                     var retryErrors = new List<string>();
+                    var firstNote = restructureNotes[i];
                     var retry = Contracts.ReadRewrite(Ask(task, prompts[i] + "\n\nYour previous answer broke the format: " + string.Join(" ", errors.ToArray()) + " Answer again.", schema, null, units[i].Scope).Json,
-                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i]);
+                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
+                    if (string.IsNullOrEmpty(restructureNotes[i])) restructureNotes[i] = firstNote;
                     if (retryErrors.Count <= errors.Count) changes[i] = retry;
                     if (retryErrors.Count > 0) Diagnostics.Log(task + ": still " + retryErrors.Count + " breach(es); kept the valid changes");
                 }
             });
 
+            // A change that couldn't be used, in either answer, and isn't made some other way: the writer is told.
+            for (var i = 0; i < units.Count; i++)
+            {
+                proposal.Suggested |= changes[i].Count > 0 || rejected[i].Count > 0 || passed[i] != null && passed[i].Refused.Count > 0;
+                foreach (var id in rejected[i].Where(r => !changes[i].ContainsKey(r)))
+                {
+                    proposal.LeftOut[i + "/" + id] = NotMade(units[i].Map, id);
+                }
+            }
+
             // Changes only the author may make (a modal verb, a code term, text inside code) are held back, with the reason.
+            var asked =changes.Select(c => new Dictionary<string, string>(c)).ToArray();
+            var refused = new bool[units.Count];
             for (var i = 0; i < units.Count; i++)
                 foreach (var id in changes[i].Keys.ToList())
                 {
-                    var held = MeaningGuard.Check(units[i].Map.Texts[id], changes[i][id], MeaningGuard.InCode(units[i].Map.Runs[id]), "Kept a sentence as it was: the suggested wording");
-                    if (held == null) continue;
+                    var context = judged == null ? null : judged.For(InLinkOrBold(units[i].Map.Runs[id]), EndsBlock(units[i].Map.Runs[id]));
+                    var old = units[i].Map.Texts[id];
+                    var inCode = MeaningGuard.InCode(units[i].Map.Runs[id]);
+                    var held = MeaningGuard.Check(old, changes[i][id], inCode, KeptLead, correctsOnly, terms, context);
+                    if (held == null) { proposal.Changed[i + "/" + id] = old; continue; }
+                    // Corrections stand on their own, so only the one that needs the author is left out.
+                    // Corrections stand on their own, and each change held back is offered or named when they are sorted.
+                    if (correctsOnly && !inCode)
+                    {
+                        List<string> reasons;
+                        var rest = MeaningGuard.WithoutHeld(old, changes[i][id], LeftOutLead, terms, out reasons, context);
+                        if (rest != old)
+                        {
+                            changes[i][id] = rest;
+                            proposal.Changed[i + "/" + id] = old;
+                        }
+                        else changes[i].Remove(id);
+                        continue;
+                    }
                     changes[i].Remove(id);
+                    refused[i] = true;
                     proposal.Held.Add(held);
                 }
+
+            // A sentence the answer split is one the guard can't judge by rule, so one narrow question does.
+            if (correctsOnly)
+            {
+                var split = PromptBuilder.BuiltIn("action-fix-grammar-split.md");
+                for (var i = 0; i < units.Count; i++)
+                    foreach (var id in asked[i].Keys.Where(k => !MeaningGuard.InCode(units[i].Map.Runs[k])).ToList())
+                    {
+                        var old = units[i].Map.Texts[id];
+                        string made;
+                        if (!changes[i].TryGetValue(id, out made)) made = old;
+                        var now = SentenceSplit.Apply(units[i].Map, units[i].Block, id, made, asked[i][id], user =>
+                        {
+                            var request = Request(task, user, SentenceSplit.Schema, guide: false);
+                            request.System = split;
+                            request.SystemPacks = request.SystemTerms = null;
+                            request.Effort = "low";
+                            return Saved(task, request);
+                        });
+                        if (now == null || now == made) continue;
+                        changes[i][id] = now;
+                        proposal.Changed[i + "/" + id] = old;
+                    }
+            }
+
+            // What isn't proven to be a correction goes back to being the writer's call. What the second check refused is said.
+            var routes = new Dictionary<string, string>[units.Count];
+            if (correctsOnly)
+                for (var i = 0; i < units.Count; i++)
+                {
+                    if (passed[i] == null) continue;
+                    var evidence = new GrammarEvidence(grammar, passed[i].Unpassed);
+                    foreach (var id in changes[i].Keys.ToList())
+                    {
+                        var old = units[i].Map.Texts[id];
+                        changes[i][id] = evidence.Keep(units[i].Map, units[i].Block, id, old, changes[i][id]);
+                        if (changes[i][id] != old) continue;
+                        changes[i].Remove(id);
+                        proposal.Changed.Remove(i + "/" + id);
+                    }
+                    routes[i] = evidence.Routes;
+                    proposal.Held.AddRange(passed[i].Refused);
+                }
+
+            for (var i = 0; i < units.Count; i++)
+            {
+                var said = proposal.Held.Count;
+                foreach (var id in LeaveOutUnwritable(units[i].Map, changes[i], proposal.Held, correctsOnly, terms, judged))
+                    proposal.Changed.Remove(i + "/" + id);
+                refused[i] |= proposal.Held.Count > said || rejected[i].Any(r => !changes[i].ContainsKey(r));
+                if (correctsOnly)
+                {
+                    foreach (var id in KeepPairsTogether(units[i].Map, asked[i], changes[i], proposal.Held))
+                        proposal.Changed.Remove(i + "/" + id);
+                }
+                else if (refused[i] && changes[i].Count > 0)
+                {
+                    // A rewording moves words between the runs, so part of it would be text nobody wrote.
+                    proposal.Held.Add(NotPartly(units[i].Block));
+                    foreach (var id in changes[i].Keys) proposal.Changed.Remove(i + "/" + id);
+                    changes[i].Clear();
+                }
+            }
+
+            if (correctsOnly) SortSuggestions(units.Select(u => u.Map).ToList(), asked, changes, terms, judged, passed, grammar, routes, proposal);
+
+            if (judged != null && !judged.HasDictionary && (proposal.Held.Count > 0 || proposal.Suggestions.Count > 0))
+                proposal.Held.Add("Your PC has no spell checker for this topic's language, so House Style left spelling corrections for you to make.");
 
             var proposed = new List<XmlNode>();
             for (var i = 0; i < units.Count; i++)
@@ -1552,11 +2221,14 @@ namespace FlareAI.Core.Actions
                     cloneRuns[k].Value = text;
                     var run = map.Runs[map.Ids[k]];
                     var block = TextRuns.BlockOf(run) ?? units[i].Block;
-                    if (!WordDiff.PlanRun(run, text, block, proposal.WordPlan))
+                    if (!WordDiff.PlanRun(run, text, block, proposal.WordPlan, correctsOnly))
                         proposal.WordPlan.Add(FindingLocator.ForSpan(run, 0, run.Value.Length, text, block));
                 }
                 proposed.Add(clone);
-                if (restructure[i]) proposal.NeedsRestructure = true;
+                // Correcting never changes the structure, but the writer still hears that the model saw a need.
+                if (restructure[i] && !correctsOnly) proposal.NeedsRestructure = true;
+                else if (restructure[i] && string.IsNullOrEmpty(restructureNotes[i]))
+                    proposal.LeftOut[i + "/structure"] = "The AI says this text also needs a change that Fix Grammar doesn't make. Check it yourself.";
                 // The note says what restructuring is needed, or what only the author can supply.
                 if (!string.IsNullOrEmpty(restructureNotes[i])) proposal.RestructureNote = (proposal.RestructureNote == null ? "" : proposal.RestructureNote + " ") + restructureNotes[i];
             }
@@ -1603,7 +2275,7 @@ namespace FlareAI.Core.Actions
                 proposal.NoChange = "House Style couldn't restructure this text. Try describing the new paragraphs or list you want.";
             proposal.Notes = notes;
             proposal.RemainingLint = proposal.Validation.IsValid ? Significant(SafeLint(proposal.ProposedBlocks, notes, blocks)) : new List<StyleFinding>();
-            return proposal;
+            return WithNote(proposal, LeftOut(doc, blocks));
         }
 
         /// <summary>The suggestion has the original's structure and words, so there is nothing to apply.</summary>
@@ -1621,7 +2293,7 @@ namespace FlareAI.Core.Actions
                 proposal.Validation = XhtmlValidator.Validate(view, proposal.ProposedBlocks);
                 if (proposal.Validation.IsValid)
                 {
-                    var held = MeaningGuard.Check(string.Join(" ", view.Select(b => b.InnerText).ToArray()), string.Join(" ", proposal.ProposedBlocks.Select(b => b.InnerText).ToArray()), false, "Check this edit: it");
+                    var held = MeaningGuard.Check(string.Join(" ", view.Select(b => b.InnerText).ToArray()), string.Join(" ", proposal.ProposedBlocks.Select(b => b.InnerText).ToArray()), false, "Check this edit, because it");
                     if (held != null) proposal.Validation.Warnings.Add(held.Replace(" Edit it yourself if that is meant.", ""));
                     proposal.WordPlan = WordDiff.Plan(view, proposal.ProposedBlocks, blocks);
                     if (proposal.WordPlan == null && TrackedChanges.HasPending(blocks))
@@ -1654,6 +2326,8 @@ namespace FlareAI.Core.Actions
             if (proposal.ApplyBlocked != null) throw new ChangeNotMadeException(proposal.ApplyBlocked);
 
             var plan = proposal.WordPlan;
+            // A suggestion already made has changed the text around the corrections, so they are placed again.
+            if (proposal.SuggestionApplied) return ApplyAfterSuggestion(doc, proposal, operationName);
             if (plan != null)
             {
                 if (plan.Count == 0) return "No wording changes to apply.";
@@ -1662,10 +2336,10 @@ namespace FlareAI.Core.Actions
                 if (locatable)
                 {
                     var n = ApplyFixes(doc, plan, operationName);
-                    if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
+                    if (n == plan.Count) { Written(proposal, proposal.Corrections); return "Applied as " + Plural.Of(n, "word-level tracked change") + "."; }
                     Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
                     if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
-                    return "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+                    return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
                 }
                 Diagnostics.Log(operationName + ": word plan not locatable, falling back to block replacement");
             }
@@ -1676,6 +2350,69 @@ namespace FlareAI.Core.Actions
             WriteTracked(doc.SourcePath, () => doc.ReplaceBlocks(operationName, proposal.OriginalBlocks, proposal.ProposedBlocks));
             Diagnostics.Log("Applied " + operationName + ": " + proposal.OriginalBlocks.Count + " → " + proposal.ProposedBlocks.Count + " blocks");
             return "Applied as a paragraph-level tracked change (the edit restructures the text).";
+        }
+
+        private string ApplyAfterSuggestion(IDocumentAdapter doc, RewriteProposal proposal, string operationName)
+        {
+            var left = proposal.Corrections.Where(c => !proposal.Made.Contains(c)).ToList();
+            var plan = Actions.Suggestions.Plan(doc.Document, left);
+            var n = plan == null ? 0 : ApplyFixes(doc, plan, operationName);
+            if (n == 0) throw new ChangeNotMadeException("The text has changed since House Style checked it, so nothing was changed. Run Fix Grammar again.");
+            if (n < plan.Count) return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+            Written(proposal, left);
+            return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
+        }
+
+        /// <summary>
+        /// Makes one of Fix Grammar's suggestions, with any correction still to be made in its sentence, as one tracked
+        /// change and takes it off the list. Nothing is written when the text it changes is no longer there.
+        /// </summary>
+        public void Apply(IDocumentAdapter doc, RewriteProposal proposal, Suggestion suggestion, string operationName)
+        {
+            TextViews.RequireWritable(doc);
+            var edits = suggestion.Edits.Concat(suggestion.Corrections.Where(c => !proposal.Made.Contains(c))).ToList();
+            var plan = Actions.Suggestions.Plan(doc.Document, edits);
+            if (plan == null) throw new ChangeNotMadeException("The text has changed since House Style checked it, so nothing was changed. Run Fix Grammar again.");
+            foreach (var f in plan)
+            {
+                XmlText run; int start;
+                if (!FindingLocator.TryLocate(doc.Document, f, out run, out start)) continue;
+                var before = TextRuns.SplitsBlockAfter(run);
+                if (before != null && start == 0) throw new ChangeNotMadeException(NotAfter(before, f.Excerpt, f.Replacement));
+            }
+            var n = ApplyFixes(doc, plan, operationName);
+            if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
+            proposal.SuggestionApplied = true;
+            proposal.Suggestions.Remove(suggestion);
+            proposal.Taken.Add(suggestion);
+            if (n < plan.Count) throw new ChangeNotMadeException("Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.");
+            Written(proposal, edits.Where(proposal.Corrections.Contains));
+        }
+
+        /// <summary>
+        /// Makes every listed fix as one tracked operation, so one Ctrl+Z takes them all back. Nothing is written when
+        /// the text they change is no longer there.
+        /// </summary>
+        public string ApplyAll(IDocumentAdapter doc, RewriteProposal proposal, IList<Suggestion> listed, string operationName)
+        {
+            TextViews.RequireWritable(doc);
+            var edits = listed.SelectMany(s => s.Edits.Concat(s.Corrections)).Distinct().Where(e => !proposal.Made.Contains(e)).ToList();
+            var plan = Actions.Suggestions.Plan(doc.Document, edits);
+            if (plan == null) throw new ChangeNotMadeException("The text has changed since House Style checked it, so nothing was changed. Run Fix Grammar again.");
+            var n = ApplyFixes(doc, plan, operationName);
+            if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make these changes in the topic yourself.");
+            proposal.SuggestionApplied = true;
+            foreach (var s in listed.ToList()) proposal.Suggestions.Remove(s);
+            if (n < plan.Count) return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+            Written(proposal, edits.Where(proposal.Corrections.Contains));
+            return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
+        }
+
+        /// <summary>Records corrections now in the topic and shows the rows that are left as their sentences read.</summary>
+        private static void Written(RewriteProposal proposal, IEnumerable<TextEdit> corrections)
+        {
+            foreach (var c in corrections.ToList()) proposal.Made.Add(c);
+            foreach (var s in proposal.Suggestions.Concat(proposal.Proven)) s.Context = Actions.Suggestions.Context(s, proposal.Made);
         }
 
         // ---- helpers -----------------------------------------------------------------------------

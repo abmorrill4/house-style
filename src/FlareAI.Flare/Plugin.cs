@@ -426,6 +426,7 @@ namespace FlareAI.Flare
             if (c == Commands.Rewrite) return OnRewrite;
             if (c == Commands.Simplify) return () => OnPreset(Commands.Simplify, RewritePresets.Simplify);
             if (c == Commands.Shorten) return () => OnPreset(Commands.Shorten, RewritePresets.Shorten);
+            if (c == Commands.FixGrammar) return () => OnPreset(Commands.FixGrammar, RewritePresets.FixGrammar);
             if (c == Commands.Ask) return OnAsk;
             if (c == Commands.AiToggle) return OnToggleAi;
             if (c == Commands.LintProject) return OnLintProject;
@@ -649,7 +650,7 @@ namespace FlareAI.Flare
             Diagnostics.Log("AI label: no way to set it");
         }
 
-        /// <summary>A one-click rewrite (Simplify, Shorten): Rewrite's path with the preset's instruction.</summary>
+        /// <summary>A one-click rewrite (Simplify, Shorten, Fix Grammar): Rewrite's path with the preset's instruction.</summary>
         private void OnPreset(CommandInfo c, RewritePreset p) { RunAction(c.Label, ActionKind.Rewrite, null, false, p); }
 
         /// <summary>The right-click preset items: the same handler as the ribbon's, with first-run setup offered once.</summary>
@@ -678,6 +679,7 @@ namespace FlareAI.Flare
                 if (adapter == null) return;
                 var runner = NewRunner(adapter, true, false);
                 if (runner == null) return;
+                if (Refused(runner.TextRefusal(adapter), title)) return;
                 runner.LogChecks = "rules+ai";
                 var blocks = runner.PickBlocks(adapter);
                 using (var f = new ConversationForm(title, runner, adapter, blocks, firstMessage)) f.ShowDialog();
@@ -1028,6 +1030,7 @@ namespace FlareAI.Flare
                 team.SeedFrom = settings.ReadOnlyGuide(PluginDirectory);
                 settings.GuideRoots(PluginDirectory);   // upgrades a writer's guide in the old layout (a full copy) before first use
                 Team.Current = team;
+                GatewayDefault.Warm(settings);
                 PromptBuilder.DefaultOverrideFolder = team.GuideRoot == null ? null : Path.Combine(team.GuideRoot, Path.Combine("FlareAI", "prompts"));
                 Diagnostics.Log("Team: writer " + (string.IsNullOrEmpty(team.Writer) ? "not set" : "set") + " guide=" + team.GuideRoot + " strict=" + team.IsStrict + " owner=" + team.IsOwner + " feedback=" + (team.FeedbackFolder ?? "(personal)"));
                 System.Threading.ThreadPool.QueueUserWorkItem(_ =>
@@ -1049,7 +1052,7 @@ namespace FlareAI.Flare
                 var adapter = TopicToChange(Commands.TopicMetadata.Label);
                 if (adapter == null) return;
                 var runner = NewRunner(adapter);
-                if (runner == null) return;
+                if (runner == null || Refused(runner.TopicRefusal(adapter), Commands.TopicMetadata.Label)) return;
                 using (var f = new AssistForm(runner, adapter)) f.ShowDialog(_nav.GetParentForm());
             }
             catch (Exception ex)
@@ -1333,6 +1336,13 @@ namespace FlareAI.Flare
             return null;
         }
 
+        /// <summary>Says why a command that needs text can't start, and returns true.</summary>
+        private bool Refused(string refusal, string title)
+        {
+            if (refusal != null) Notify.Info(Owner, refusal, title);
+            return refusal != null;
+        }
+
         private void RunAction(string title, ActionKind kind, string instruction, bool rulesOnly = false, RewritePreset preset = null, bool fresh = false)
         {
             try
@@ -1348,6 +1358,7 @@ namespace FlareAI.Flare
                 if (adapter == null) return;
                 var runner = NewRunner(adapter, true, kind == ActionKind.CheckStyle);
                 if (runner == null) return;
+                if (kind != ActionKind.CheckStyle && Refused(kind == ActionKind.Question ? runner.QuestionRefusal(adapter) : runner.TextRefusal(adapter), title)) return;
                 if (preset != null) instruction = runner.PresetInstruction(preset);
                 runner.LogChecks = rulesOnly ? "rules" : "rules+ai";
                 if (kind == ActionKind.CheckStyle)
@@ -1356,11 +1367,16 @@ namespace FlareAI.Flare
                     ShowFindings(adapter, runner, true, rulesOnly, fresh: fresh);
                     return;
                 }
-                using (var f = new ResultForm(title, runner, adapter, kind, instruction))
+                using (var f = new ResultForm(title, runner, adapter, kind, instruction) { CorrectsOnly = preset != null && preset.CorrectsOnly })
                 {
                     var result = f.ShowDialog();
                     if (kind == ActionKind.Question) return;   // an answer changes nothing, so there is nothing to mark or note
                     if (result != DialogResult.OK) return;
+                    if (f.Shortfall != null)
+                    {
+                        Notify.Info(Owner, f.Shortfall, title);
+                        return;
+                    }
                 }
                 GettingStarted.Mark(ChecklistItem.AiRewrite);
                 GettingStarted.Note(_nav.GetParentForm(), FirstTimeNote.FirstAiRewrite);
@@ -1408,6 +1424,7 @@ namespace FlareAI.Flare
             {
                 Parallelism = settings.Parallelism > 0 ? settings.Parallelism : 6,
                 VariableValue = adapter.VariableValue,
+                Answers = Reviews,
                 OpenTopics = OpenTopics()
             };
         }

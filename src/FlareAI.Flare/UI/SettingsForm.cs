@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using FlareAI.Core.Actions;
 using FlareAI.Core.Llm;
 using FlareAI.Core.Settings;
 
@@ -26,7 +27,8 @@ namespace FlareAI.Flare.UI
         private readonly PluginSettings _draft;
         /// <summary>Providers whose stored key is removed on Save.</summary>
         private readonly HashSet<string> _removedKeys = new HashSet<string>();
-        private readonly CheckBox _projectLayer, _llmExport, _markers, _live, _onSave, _beforeBuild, _diag, _debugLog, _autoUpdate, _autoReports;
+        private readonly CheckBox _projectLayer, _llmExport, _markers, _live, _onSave, _beforeBuild, _diag, _debugLog, _autoUpdate, _autoReports, _tellHidden;
+        private readonly ComboBox _show, _changeAll, _learn;
         private readonly Label _updateStatus;
         private readonly StackLayout _guide, _adv;
         private readonly string _pluginDir;
@@ -46,6 +48,14 @@ namespace FlareAI.Flare.UI
         public bool TourRequested { get; private set; }
 
         private const string GatewayHint = "The address your admin gave you, e.g. https://gateway.example.com";
+
+        private static ComboBox Picker(int chosen, params string[] choices)
+        {
+            var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
+            box.Items.AddRange(choices);
+            box.SelectedIndex = chosen;
+            return box;
+        }
 
         /// <param name="pluginDir">The plugin folder (the folder House Style runs from), or null.</param>
         /// <param name="whyUpdatesOff">Why automatic updates are off now (<c>UpdateFlow.WhyOff</c>), null when they are on.</param>
@@ -193,6 +203,11 @@ namespace FlareAI.Flare.UI
             _onSave = c.Check("Check the topic when saving", _settings.CheckOnSave, true);
             _beforeBuild = c.Check("Check the project before building", _settings.ReportBeforeBuild, true);
             _markers = c.Check("Mark paragraphs that have issues with a bar in the margin", _settings.ShowMarkers, true);
+            c.Heading("Fix Grammar");
+            _show = c.Row(FixCopy.ShowSetting, Picker(Math.Max(0, Array.IndexOf(FixCopy.ShowValues, _settings.FixShow ?? "")), FixCopy.ShowChoices));
+            _changeAll = c.Row(FixCopy.ChangeAllSetting, Picker(Math.Max(0, Array.IndexOf(FixCopy.ChangeAllValues, _settings.FixChangeAll ?? "")), FixCopy.ChangeAllChoices));
+            _learn = c.Row("Learn from my choices", Picker(_settings.FixLearning == "off" ? 0 : _settings.FixLearning == "team" ? 2 : 1, "Off", "On this computer", "With my team"));
+            _tellHidden = c.Check("Tell me when a kind of fix is no longer shown", !_settings.FixQuietWhenHidden, true);
             c.Reflow();
             _lintGuideStatus.TextChanged += (s, e) => c.FitHeight(_lintGuideStatus);
 
@@ -363,7 +378,7 @@ namespace FlareAI.Flare.UI
             _testResult.Text = "";
             _ai.Reflow();
             RefreshKeyStatus();
-            _refreshModels.Visible = own && _shownProvider == Providers.Anthropic;
+            _refreshModels.Visible = Lists;
         }
 
         /// <summary>Puts what was typed for the shown provider aside and fills the tab with another's.</summary>
@@ -382,7 +397,7 @@ namespace FlareAI.Flare.UI
             _loadSeq++;   // a list still loading is another provider's
             _models = new ModelInfo[0];
             _modelStatus.Text = "";
-            var def = ModelCombo.Models(id);
+            var def = ModelCombo.Models(id, GatewayDefault.Current(_draft.BaseUrl, _draft.ResolveApiKey()));
             if (def == null) return;
             ShowModels(def, _draft.Model, _draft.FastModel, _draft.DeepModel);
             if (IsHandleCreated) LoadModels();
@@ -390,7 +405,7 @@ namespace FlareAI.Flare.UI
 
         private void ShowModels(ProviderDef def, string standard, string fast, string deep)
         {
-            var listed = def.Id == Providers.Anthropic ? _models : null;
+            var listed = _models.Count > 0 ? _models : null;
             ModelCombo.Fill(_model, def, Routing.Standard, standard, listed);
             ModelCombo.Fill(_fastModel, def, Routing.Fast, fast, listed);
             ModelCombo.Fill(_deepModel, def, Routing.Deep, deep, listed);
@@ -492,8 +507,8 @@ namespace FlareAI.Flare.UI
 
         private string NewAddressMessage() { return "Enter your " + (Gateway ? "gateway key" : "API key") + " for the new address."; }
 
-        /// <summary>Only Anthropic's list comes from the key.</summary>
-        private bool Lists { get { return AiChoices.UsesModelPickers(Choice) && _shownProvider == Providers.Anthropic; } }
+        /// <summary>Anthropic and a gateway say which models the key can use.</summary>
+        private bool Lists { get { return AiChoices.UsesModelPickers(Choice) && (_shownProvider == Providers.Anthropic || _shownProvider == Providers.Gateway); } }
 
         private void LoadModels()
         {
@@ -506,7 +521,8 @@ namespace FlareAI.Flare.UI
             _modelStatus.Text = "Loading models…";
             _refreshModels.Enabled = false;
             var w = new BackgroundWorker();
-            w.DoWork += (s, e) => e.Result = AnthropicModels.List(baseUrl, key, timeout);
+            var provider = _shownProvider;
+            w.DoWork += (s, e) => e.Result = provider == Providers.Gateway ? GatewayDefault.List(baseUrl, key, timeout) : AnthropicModels.List(baseUrl, key, timeout);
             w.RunWorkerCompleted += (s, e) =>
             {
                 if (_closed || seq != _loadSeq) return;
@@ -521,7 +537,7 @@ namespace FlareAI.Flare.UI
                 var list = (IList<ModelInfo>)e.Result;
                 string standard = ModelCombo.Value(_model), fast = ModelCombo.Value(_fastModel), deep = ModelCombo.Value(_deepModel);
                 _models = list;
-                ShowModels(Providers.Find(Providers.Anthropic), standard, fast, deep);
+                ShowModels(ModelCombo.Models(provider, GatewayDefault.Current(baseUrl, key)), standard, fast, deep);
                 _modelStatus.Text = list.Count + (list.Count == 1 ? " model" : " models") + " available to this key";
             };
             w.RunWorkerAsync();
@@ -660,7 +676,6 @@ namespace FlareAI.Flare.UI
             {
                 _settings.SetAddress(cleanUrl);
                 KeepModels(_settings);
-                if (_settings.Provider == LlmProvider.AnthropicDirect && _settings.Model == null) _settings.Model = PluginSettings.DefaultModel;
             }
             _settings.TimeoutSeconds = timeout;
             _settings.WriteDiagnostics = _diag.Checked;
@@ -675,6 +690,10 @@ namespace FlareAI.Flare.UI
             _settings.ShowMarkers = _markers.Checked;
             _settings.LiveCheck = _live.Checked;
             _settings.CheckOnSave = _onSave.Checked;
+            _settings.FixShow = FixCopy.ShowValues[_show.SelectedIndex];
+            _settings.FixChangeAll = FixCopy.ChangeAllValues[_changeAll.SelectedIndex];
+            _settings.FixLearning = _learn.SelectedIndex == 0 ? "off" : _learn.SelectedIndex == 2 ? "team" : "";
+            _settings.FixQuietWhenHidden = !_tellHidden.Checked;
             _settings.ReportBeforeBuild = _beforeBuild.Checked;
             _settings.AutoUpdate = _autoUpdate.Checked;
             if (choice != AiChoice.None && _key.Text.Trim().Length > 0) _settings.SetApiKey(_key.Text.Trim());

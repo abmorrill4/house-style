@@ -56,6 +56,7 @@ namespace FlareAI.Integration.Tests.Guide
         public void OppositeGuidelines_AreBothKeptAndReported()
         {
             var r = Csv("Guideline,,,Use the Oxford comma.,", "Guideline,,,Never use the Oxford comma.,");
+            Assert.Equal(2, r.Rules.Count);
             Assert.All(r.Rules, c => Assert.Contains("disagrees", c.Doubt));
             Assert.Contains(r.Notes, n => n.Contains("disagree. Both are in the list"));
         }

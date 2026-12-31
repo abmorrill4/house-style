@@ -56,6 +56,8 @@ function Get-ChangedTests([string[]]$AllTests) {
 
 # A recording a passing test made, into the checkout. The request log isn't part of it.
 function Save-Recording([string]$Results, [string]$Test) {
+    # A test that starts the replay gateway itself also leaves a "recording" folder, a copy of saved answers: not a new one.
+    if (-not (Select-String -LiteralPath (Join-Path $script:Repo "tests\e2e\tests\$Test.ps1") -Pattern '-Recording\b' -Quiet)) { return }
     $from = Join-Path $Results "recording"
     if (-not (Test-Path (Join-Path $from "*.body"))) { return }
     $to = Join-Path $script:Repo "tests\e2e\tests\$Test.recording"

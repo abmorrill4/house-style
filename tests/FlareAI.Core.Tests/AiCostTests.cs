@@ -424,7 +424,7 @@ namespace FlareAI.Core.Tests
             var runner = new ActionRunner(llm, new PromptBuilder(null), 1024);
             var blocks = doc.Document.SelectNodes("//body/p").Cast<System.Xml.XmlNode>().ToList();
             var proposal = runner.Rewrite(doc, blocks, null, false);
-            Assert.Contains(proposal.Notes, n => n.Contains("Kept a sentence as it was") && n.Contains("\"pageToken\""));
+            Assert.Contains(proposal.Notes, n => n.Contains("kept some text as it was") && n.Contains("\"pageToken\""));
             runner.Apply(doc, proposal, "x");
             Assert.Equal("Please note that you should utilize the pageToken field.", blocks[0].InnerText);
             Assert.Equal("To sign in, open the app.", blocks[1].InnerText);
@@ -686,7 +686,7 @@ namespace FlareAI.Core.Tests
                     "{\"tiers\":{\"fast\":{\"model\":\"claude-haiku-5-5\",\"effort\":\"low\"},\"standard\":{\"model\":\"x y; drop\",\"effort\":\"ludicrous\"}},\"review_unit\":\"everything\"}");
                 var routing = new FlareAI.Core.Llm.Routing().WithTeamFile(dir);
                 Assert.Equal("low", routing.For("refine").Effort);                       // a good value is applied
-                Assert.Equal("claude-sonnet-5-5", routing.For("review").Model);         // a bad model name keeps the default
+                Assert.Equal("gpt-6-luna", routing.For("review").Model);                // a bad model name keeps the default
                 Assert.Equal("medium", routing.For("review").Effort);                   // an unknown effort keeps the default
                 Assert.Equal("section", routing.ReviewUnit);                            // an unknown review unit keeps the default
             }

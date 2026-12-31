@@ -77,6 +77,7 @@ $p = Lint-Until "because the Git server"
 Assert-E2E ($p.guideLine -match "Couldn't check team-guide for updates because (the Git server couldn't be reached|the Git server took too long to answer)\.") "a server that doesn't answer is named (guide line: $($p.guideLine))"
 Save-E2EScreenshot "guide-update-unreachable"
 $log = Get-Content (Join-Path $run.AppData "diag.log") -ErrorAction SilentlyContinue
+Assert-E2E (@($log).Count -gt 0) "diag.log was written"
 Assert-E2E (@($log | Where-Object { $_ -match "Exception" }).Count -eq 0) "diag.log shows no errors"
 
 # 4. No Git on this computer.

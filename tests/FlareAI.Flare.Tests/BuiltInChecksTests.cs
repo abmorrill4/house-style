@@ -119,16 +119,7 @@ namespace FlareAI.Flare.Tests
         }
 
         /// <summary>Runs the body on an STA thread (Windows Forms needs one), and rethrows its failure.</summary>
-        private static void Sta(Action body)
-        {
-            Exception error = null;
-            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            if (!t.Join(180000)) throw new TimeoutException("The UI test didn't finish in 180 s.");   // a loaded CI runner took the suite from 50 s to 2 min (2026-10-29)
-            if (error != null) throw new Exception(error.Message, error);
-        }
+        private static void Sta(Action body) { UiThread.Run(body); }
 
         [Fact]
         public void EditorIntegration_LintList_DropsAnOffStructureRule()

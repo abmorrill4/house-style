@@ -55,7 +55,7 @@ namespace FlareAI.Core.Tests.Update
         [Fact]
         public void ParsesInWindowsPowerShell51()
         {
-            if (PowerShell51 == null) return;
+            Assert.NotNull(PowerShell51);   // the script runs in Windows PowerShell 5.1
             var r = Run("-NoProfile -Command \"$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile('" + Script + "', [ref]$null, [ref]$e); " +
                         "if ($e.Count) { $e | ForEach-Object { $_.ToString() }; exit 1 }; $PSVersionTable.PSVersion.Major\"", null);
             Assert.True(r.Code == 0, r.Output);
@@ -65,7 +65,7 @@ namespace FlareAI.Core.Tests.Update
         [Fact]
         public void ElevatedLinkCommand_IsSelfContained_ParsesAndRefusesOtherFolders()
         {
-            if (PowerShell51 == null) return;
+            Assert.NotNull(PowerShell51);   // the script runs in Windows PowerShell 5.1
             using (var t = new TempDir())
             {
                 var harness = Path.Combine(t["harness"], "check.ps1");
@@ -101,7 +101,7 @@ $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bad))
         [Fact]
         public void PerUserInstall_LinksFlare_ReinstallKeepsData_AndMigratesACopyInstall()
         {
-            if (PowerShell51 == null) return;
+            Assert.NotNull(PowerShell51);   // the script runs in Windows PowerShell 5.1
             using (var t = new TempDir())
             {
                 // A fake Flare 99 outside Program Files (so no elevation).
@@ -157,7 +157,7 @@ $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bad))
         [Fact]
         public void PerUserInstall_OverTheJunctionLayoutOfEarlierBuilds_MakesCurrentARealFolder()
         {
-            if (PowerShell51 == null) return;
+            Assert.NotNull(PowerShell51);   // the script runs in Windows PowerShell 5.1
             using (var t = new TempDir())
             {
                 // An earlier release candidate: current -> versions\0.7.0 (a junction) and Plugins\FlareAI -> current.
@@ -190,7 +190,7 @@ $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bad))
         [Fact]
         public void PerUserInstall_RefusesToRepointALinkThatAnotherInstallOwns_ButReplacesADanglingOne()
         {
-            if (PowerShell51 == null) return;
+            Assert.NotNull(PowerShell51);   // the script runs in Windows PowerShell 5.1
             using (var t = new TempDir())
             {
                 // Issue #137: Plugins\FlareAI is machine-wide. A live link into another HouseStyle root is someone else's install.
@@ -221,7 +221,7 @@ $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bad))
         [Fact]
         public void PerUserInstall_RepointsAPluginsLinkThatSkipsCurrent()
         {
-            if (PowerShell51 == null) return;
+            Assert.NotNull(PowerShell51);   // the script runs in Windows PowerShell 5.1
             using (var t = new TempDir())
             {
                 // A hand-made workaround: Plugins\FlareAI -> versions\0.7.0 directly, and the old junction current.

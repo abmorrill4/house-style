@@ -313,15 +313,6 @@ namespace FlareAI.Flare.Tests
             foreach (Control k in c.Controls) { yield return k; foreach (var d in All(k)) yield return d; }
         }
 
-        private static void Sta(Action body)
-        {
-            Exception error = null;
-            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            if (!t.Join(60000)) throw new TimeoutException("The UI test didn't finish in 60 s.");
-            if (error != null) throw new Exception(error.Message, error);
-        }
+        private static void Sta(Action body) { UiThread.Run(body, 60000); }
     }
 }

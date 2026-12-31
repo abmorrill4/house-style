@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
 using System.Windows.Forms;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Style;
@@ -67,14 +66,6 @@ namespace FlareAI.Flare.Tests
             });
         }
 
-        private static void Sta(Action body)
-        {
-            Exception failed = null;
-            var t = new Thread(() => { try { body(); } catch (Exception ex) { failed = ex; } });
-            t.SetApartmentState(ApartmentState.STA);
-            t.Start();
-            t.Join();
-            if (failed != null) throw new Exception(failed.ToString(), failed);
-        }
+        private static void Sta(Action body) { UiThread.Run(body); }
     }
 }

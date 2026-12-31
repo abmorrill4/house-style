@@ -86,11 +86,11 @@
   },
   {
     "slug": "change-ignore",
-    "youtubeId": "NXfNhOf7vps",
+    "youtubeId": "ldkbxiAGXK4",
     "title": "Ignore, Change and Change All",
     "duration": "0:33",
     "summary": "Ignore an issue with a reason, make one change, and make every suggested change.",
-    "version": "0.3.23",
+    "version": "0.3.25",
     "flare": "2026",
     "poster": "change-ignore.webp",
     "transcript": [
@@ -104,11 +104,11 @@
   },
   {
     "slug": "install-first-lint",
-    "youtubeId": "2M3oNogovek",
+    "youtubeId": "K2AP7WY3tD8",
     "title": "Install House Style and lint your first topic",
     "duration": "0:37",
     "summary": "Find the House Style tab after you install, lint a topic, and change your first issue.",
-    "version": "0.3.24",
+    "version": "0.3.25",
     "flare": "2026",
     "poster": "install-first-lint.webp",
     "transcript": [
@@ -122,11 +122,11 @@
   },
   {
     "slug": "rewrite-ask-ai",
-    "youtubeId": "Kw8Lb77kOZA",
+    "youtubeId": "p-5zDxZI3e0",
     "title": "Rewrite text and ask the AI",
     "duration": "0:41",
     "summary": "Shorten a sentence with Rewrite, then ask the AI about your text.",
-    "version": "0.3.24",
+    "version": "0.3.25",
     "flare": "2026",
     "poster": "rewrite-ask-ai.webp",
     "transcript": [
@@ -141,11 +141,11 @@
   },
   {
     "slug": "lint-topic-ai-review",
-    "youtubeId": "8DF2OIHnFEo",
+    "youtubeId": "vO_0bOS_PLE",
     "title": "Lint a topic with the AI review",
     "duration": "0:49",
     "summary": "Add the AI review to Lint Topic, then check its suggestions.",
-    "version": "0.3.23",
+    "version": "0.3.25",
     "flare": "2026",
     "poster": "lint-topic-ai-review.webp",
     "transcript": [
@@ -179,11 +179,11 @@
   },
   {
     "slug": "lint-project-pane",
-    "youtubeId": "oAQQSbwUVAE",
+    "youtubeId": "hvidZhWybtM",
     "title": "Lint a project and work through the issues",
     "duration": "0:32",
     "summary": "Lint every topic and snippet, then work one rule at a time in the House Style Issues pane.",
-    "version": "0.3.23",
+    "version": "0.3.25",
     "flare": "2026",
     "poster": "lint-project-pane.webp",
     "transcript": [

@@ -4,10 +4,13 @@
 //           one already recorded is replayed, so a recording is made once and kept;
 //   replay: the saved answer for the same request body comes back after the same wait, so two takes show the same AI output.
 //           No key is needed. A request with no recording gets a 502 and counts as a miss.
+//   script: the answers script.<n>.body in Dir come back in order, whatever was asked, for a test about what House Style
+//           does with an answer in a conversation, where every request holds the ones before it.
 // Recordings are files in Dir: <hash of the body>.<n>.body and .<n>.meta ("status ms"), and <hash>.request.json.
 // They go into a public repo, so an answer keeps only what replay needs (Clean) and only a 200 is kept: a gateway's
 // answer also carries the account's ids, rate limits and response headers, and its errors carry details of their own.
-// index.jsonl logs every request and is not committed. Keys and headers are never written.
+// index.jsonl logs every request, and <hash>.missed.json keeps one that had no recording. Neither is committed. Keys and
+// headers are never written.
 // Windows PowerShell 5.1 compiles this with Add-Type. A TcpListener needs no admin, unlike HttpListener.
 using System;
 using System.Collections.Generic;
@@ -29,6 +32,7 @@ public static class ReplayGateway
     public static int Requests, Misses;
     // The longest a replay waits before answering. Docs clips keep the recorded wait; live tests cap it.
     public static int MaxDelayMs = int.MaxValue;
+    public static bool Instant;   // a test doesn't wait as long as the recorded answer took
 
     public static void Start(int port, string mode, string dir, string upstream)
     {
@@ -68,13 +72,15 @@ public static class ReplayGateway
                 }
                 var lines = Encoding.ASCII.GetString(head.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.None);
                 var reqLine = lines[0].Split(' ');
+                // House Style asks which models the gateway allows. Answer as a gateway without a list, so it asks for its default model.
+                if (reqLine[0] == "GET") { Respond(stream, 404, "{\"error\":{\"message\":\"replay gateway: no model list\"}}"); return; }
                 var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 for (int i = 1; i < lines.Length; i++) { int k = lines[i].IndexOf(':'); if (k > 0) headers[lines[i].Substring(0, k).Trim()] = lines[i].Substring(k + 1).Trim(); }
                 int len = headers.ContainsKey("Content-Length") ? int.Parse(headers["Content-Length"]) : 0;
                 var body = new byte[len]; int got = 0;
                 while (got < len) { int n = stream.Read(body, got, len - got); if (n <= 0) break; got += n; }
                 string path = reqLine.Length > 1 ? reqLine[1] : "/";
-                string key = Hash(body);
+                string key = Mode == "script" ? "script" : Hash(body);
                 int status; string text; long ms;
                 // Record mode keeps what it has: a request already recorded is replayed, so the AI output stays the one first recorded.
                 bool have = File.Exists(Path.Combine(Dir, key + ".0.body"));
@@ -85,10 +91,12 @@ public static class ReplayGateway
                     if (status == 200) text = Clean(text);   // the recording run sees what a replay will
                 }
                 else Replay(key, out status, out text, out ms);
+                // What a miss asked for, to compare with the saved *.request.json files.
+                if (status == 502 && Mode != "record") File.WriteAllBytes(Path.Combine(Dir, key + ".missed.json"), body);
                 lock (gate)
                 {
                     Requests++;
-                    if (status == 502 && Mode == "replay") Misses++;
+                    if (status == 502 && Mode != "record") Misses++;
                     File.AppendAllText(Path.Combine(Dir, "index.jsonl"), "{\"t\":\"" + DateTime.UtcNow.ToString("o") + "\",\"mode\":\"" + Mode + "\",\"path\":\"" + Esc(path) + "\",\"key\":\"" + key + "\",\"status\":" + status + ",\"ms\":" + ms + ",\"bytes\":" + len + "}\n");
                     if (forwarded) Save(Dir, key, status, text, ms, body);
                 }
@@ -169,7 +177,7 @@ public static class ReplayGateway
         var meta = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".meta")).Split(' ');
         status = int.Parse(meta[0]); ms = long.Parse(meta[1]);
         text = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".body"), Encoding.UTF8);
-        Thread.Sleep((int)Math.Min(ms, MaxDelayMs));
+        if (!Instant) Thread.Sleep((int)Math.Min(ms, MaxDelayMs));
     }
 
     static void Respond(Stream stream, int status, string text)

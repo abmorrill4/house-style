@@ -4,4 +4,10 @@
   <GlossaryEntry glossTerm="Company.Term1"><Terms><Term>identity provider</Term><Term>IdP</Term></Terms><Definition>The service that authenticates users for single sign-on.</Definition></GlossaryEntry>
   <GlossaryEntry glossTerm="Company.Term2"><Terms><Term>OpenID Connect</Term><Term>OIDC</Term></Terms><Definition>An authentication protocol built on OAuth 2.0.</Definition></GlossaryEntry>
   <GlossaryEntry glossTerm="Company.Term3"><Terms><Term>SAML 2.0</Term></Terms><Definition>An XML-based single sign-on standard.</Definition></GlossaryEntry>
+  <GlossaryEntry glossTerm="Company.Term4"><Terms><Term>macOS</Term></Terms><Definition>Apple's operating system for Mac computers.</Definition></GlossaryEntry>
+  <GlossaryEntry glossTerm="Company.Term5"><Terms><Term>iOS</Term></Terms><Definition>Apple's operating system for iPhone.</Definition></GlossaryEntry>
+  <GlossaryEntry glossTerm="Company.Term6"><Terms><Term>Linux</Term></Terms><Definition>An open-source operating system.</Definition></GlossaryEntry>
+  <GlossaryEntry glossTerm="Company.Term7"><Terms><Term>GitHub</Term></Terms><Definition>A service that hosts Git repositories.</Definition></GlossaryEntry>
+  <GlossaryEntry glossTerm="Company.Term8"><Terms><Term>JavaScript</Term></Terms><Definition>The programming language that runs in web browsers.</Definition></GlossaryEntry>
+  <GlossaryEntry glossTerm="Company.Term9"><Terms><Term>PowerShell</Term></Terms><Definition>Microsoft's command shell and scripting language.</Definition></GlossaryEntry>
 </CatapultGlossary>

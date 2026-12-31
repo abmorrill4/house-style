@@ -55,7 +55,11 @@ namespace FlareAI.Integration.Tests.Guide
                 Assert.Equal(Directory.GetFiles(ws.ContentDir, "*.*", SearchOption.AllDirectories).Count(p => p.EndsWith(".htm") || p.EndsWith(".html") || p.EndsWith(".flsnp")
                                                                                                           && !p.Contains(@"Resources\StyleGuide")), files);
                 Golden.Check(Golden_, "mine-legacy.txt", "files: " + files + "\n" + string.Join("", found.Select(Describe).ToArray()));
-                Assert.All(found.Where(c => c.Kind != "heading"), c => Assert.All(c.Examples.Where(e => e.Form != null), e => Assert.Contains(e.File, new[] { e.File })));
+                // Every counted form's example names a topic or snippet of this project that holds that form.
+                var cited = found.Where(c => c.Kind != "heading").SelectMany(c => c.Examples).Where(e => e.Form != null).ToList();
+                Assert.NotEmpty(cited);
+                var names = Directory.GetFiles(ws.ContentDir, "*.*", SearchOption.AllDirectories).Select(Path.GetFileName).ToList();
+                Assert.All(cited, e => Assert.Contains(e.File, names));
                 var sentences = found.SelectMany(c => c.Examples).Select(e => e.Text).ToList();
                 Assert.NotEmpty(sentences);
                 var allText = string.Join(" ", Directory.GetFiles(ws.ContentDir, "*.htm", SearchOption.AllDirectories).Select(File.ReadAllText).ToArray());

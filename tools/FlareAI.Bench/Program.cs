@@ -46,7 +46,19 @@ namespace FlareAI.Bench
             RegexLimit.Apply();
             try
             {
-                if (args.Length > 0 && args[0] == "summarize") { Console.Write(Summarize(args.Length > 1 ? args[1] : "bench-out")); return 0; }
+                if (args.Length > 0 && args[0] == "grammar") return Grammar.GrammarBench.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "cases") return Cases.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "attack") return Cases.RunAttack(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-confidence") return Grammar.ConfidenceTable.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-blocks") return Grammar.Large.Blocks(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-propose") return Grammar.Large.Propose(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "confirm") return Cases.RunConfirm(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-outside") return Grammar.Outside.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-checks") return Grammar.Checks.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-types") return Grammar.EditType.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-compare") return Grammar.Paired.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-rescore") return Grammar.Rescore.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "summarize"){ Console.Write(Summarize(args.Length > 1 ? args[1] : "bench-out")); return 0; }
                 if (args.Length > 0 && args[0] == "baseline-diff")
                 {
                     foreach (var r in LabelScoring.ChangedRules(JObject.Parse(File.ReadAllText(args[1])), JObject.Parse(File.ReadAllText(args[2])))) Console.WriteLine(r);
@@ -138,11 +150,12 @@ namespace FlareAI.Bench
     {
         private readonly Dictionary<string, string> _vars;
         public TextView TextView { get { return TextView.None; } }
-        public FileDoc(string path, Dictionary<string, string> vars)
+        /// <param name="document">The topic already in memory; null reads the file.</param>
+        public FileDoc(string path, Dictionary<string, string> vars, XmlDocument document = null)
         {
             SourcePath = path; _vars = vars;
-            Document = new XmlDocument { PreserveWhitespace = true };
-            Document.Load(path);
+            Document = document ?? new XmlDocument { PreserveWhitespace = true };
+            if (document == null) Document.Load(path);
             SelectionNodes = new List<XmlNode>();
             SelectionText = "";
         }
@@ -164,6 +177,7 @@ namespace FlareAI.Bench
         public bool SelectText(XmlText run, int start, int length) { return true; }
         public bool SelectNode(XmlNode node) { return true; }
         public bool InsertVariable(string name) { return false; }
+        public void ChangeDescription(string op, System.Action<FlareAI.Core.Editing.IHeadNodes> change) { }
         public void Edit(string op, Action body) { body(); }
         public bool ReplaceSpan(XmlText run, int start, int length, string replacement)
         {
@@ -299,9 +313,7 @@ namespace FlareAI.Bench
                     : new AnthropicClient(null, key, _o.Model, 300);
                 Console.WriteLine(_o.Connection);
             }
-            // On a gateway every tier is the model under test; with an Anthropic key the other tiers keep their own.
-            var others = _o.Gateway != null ? _o.Model : null;
-            var routing = new Routing(others, _o.Model, others) { ReviewUnit = _o.Unit };
+            var routing = new Routing(_o.Model, _o.Model, _o.Model) { ReviewUnit = _o.Unit };   // every tier is the model under test
             routing.For("review").Effort = _o.Effort;
 
             if (_o.Examples > 0) return GuideExamples(llm, style, routing);

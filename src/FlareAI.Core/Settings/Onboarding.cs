@@ -148,19 +148,20 @@ namespace FlareAI.Core.Settings
 
         // ---- first-time notes ------------------------------------------------------------------------------------
 
-        public static string NoteText(FirstTimeNote note)
+        /// <param name="inPane">The note comes from the Issues pane, which shows the running total.</param>
+        public static string NoteText(FirstTimeNote note, bool inPane = false)
         {
             return note == FirstTimeNote.FirstChange
                 ? "The change is in your topic as a tracked change. Accept it on the Review tab to keep it."
-                : "Each AI rewrite costs a few cents. The running total is at the bottom of this pane.";
+                : "Each AI rewrite usually costs a few cents or less." + (inPane ? " The running total is at the bottom of this pane." : "");
         }
 
         /// <summary>The note's text the first time it is asked for, then null.</summary>
-        public string TakeNote(FirstTimeNote note)
+        public string TakeNote(FirstTimeNote note, bool inPane = false)
         {
             if (NotesShown.Contains(note)) return null;
             NotesShown.Add(note);
-            return NoteText(note);
+            return NoteText(note, inPane);
         }
     }
 }

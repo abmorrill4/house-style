@@ -2,17 +2,14 @@ This page lists what is being built for House Style and what is planned. It has 
 
 Now is being built, Next is planned to start after that, and Later is being considered and might not be built.
 
-## Now
-
-### Team style guide
-- Add rules to your style guide from an AI app such as Claude Desktop.
-- Get the latest team style guide from inside House Style.
-
 ## Next
 
-### Team style guide
-- Describe a rule in a sentence and have House Style write the rule for you to check.
-- Filter issues by style guide, and see how many issues each rule finds.
+### AI
+- Save an instruction you use often and run it from the Rewrite menu. ([#575](https://github.com/abmorrill4/house-style/issues/575)) <!-- issue: 575 -->
+- Rewrite topics by folder or TOC, and review the changes before anything is written. ([#577](https://github.com/abmorrill4/house-style/issues/577)) <!-- issue: 577 -->
+
+### Flare
+- Split a long topic at its headings into new topics, with the TOC and links updated. ([#576](https://github.com/abmorrill4/house-style/issues/576)) <!-- issue: 576 -->
 
 ### Fixes
 - Ask AI says how much of the topic it reads. ([#543](https://github.com/abmorrill4/house-style/issues/543)) <!-- issue: 543 -->
@@ -20,6 +17,12 @@ Now is being built, Next is planned to start after that, and Later is being cons
 - Go To selects the correct image for a missing alt text issue. ([#456](https://github.com/abmorrill4/house-style/issues/456)) <!-- issue: 456 -->
 
 ## Later
+
+### Team style guide
+- Add rules to your style guide from an AI app such as Claude Desktop.
+- Get the latest team style guide from inside House Style.
+- Describe a rule in a sentence and have House Style write the rule for you to check.
+- Filter issues by style guide.
 
 ### Lint
 - Skip text that is in another language.

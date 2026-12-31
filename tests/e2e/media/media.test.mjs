@@ -1,6 +1,6 @@
 // node --test tests/e2e/media/media.test.mjs. No VM. The capture tests need ffmpeg and are skipped without it.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -135,6 +135,7 @@ test('frame staleness warns, depends staleness fails, and strict fails on both',
   assert.match(out.lines.join('\n'), /::warning title=Stale shot::Retake on main after merge: shot a\./);
   assert.doesNotMatch(out.lines.join('\n'), /::error/);
   assert.match(out.summary, /- shot a: the text on screen changed in src\/Ribbon\.cs/);
+  assert.equal(run({ strict: true, warnOnly: true }).code, 1, 'DOCS_CHECKS=warn never lets a release through');
   assert.equal(run({ strict: true }).code, 1, 'strict fails on frame only');
 
   put('src/Ribbon.cs', 'class R { string T = "Settings"; }\n');
@@ -186,6 +187,42 @@ test('a take becomes a video, a poster and captions', { skip: noFfmpeg }, () => 
   assert.deepEqual([seconds, version], [3, '1.2.3']);
 });
 
+// The command as the workflow runs it, in a repo of its own with one shot and one clip that were never taken.
+function neverTaken(shots) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hs-media-cli-'));
+  const put = (f, text) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); };
+  put('tests/e2e/media/media.mjs', fs.readFileSync(path.join(REPO, 'tests/e2e/media/media.mjs'), 'utf8'));
+  put('tests/e2e/media/shots.json', shots ?? JSON.stringify({ shots: [{ name: 'a', asset: 'docs-site/src/assets/screenshots/a.png', depends: [] }] }));
+  put('tests/e2e/media/setups.json', '{}');
+  put('tests/e2e/media/clips/b.json', JSON.stringify({ depends: [] }));
+  // Only what the script needs to run, so that the outer run's own settings (DOCS_CHECKS in CI) don't reach it.
+  return (settings) => {
+    const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_ACTIONS: 'true', ...settings };
+    const r = spawnSync(process.execPath, [path.join(dir, 'tests/e2e/media/media.mjs'), 'stale'], { env, encoding: 'utf8' });
+    return { code: r.status, out: r.stdout + r.stderr };
+  };
+}
+
+test('stale media: warns in warn mode, fails otherwise', () => {
+  const stale = neverTaken();
+  const warn = stale({ DOCS_CHECKS: 'warn' });
+  assert.equal(warn.code, 0, warn.out);
+  assert.match(warn.out, /^::warning file=docs-site\/src\/assets\/screenshots\/a\.png,title=Stale shot::Retake shot a\. never taken\./m);
+  assert.match(warn.out, /^::warning file=tests\/e2e\/media\/clips\/b\.json,title=Stale clip::Retake clip b\. never taken\./m);
+  assert.doesNotMatch(warn.out, /^::error/m);
+  for (const settings of [{}, { DOCS_CHECKS: 'fail' }]) {
+    const fail = stale(settings);
+    assert.equal(fail.code, 1, fail.out);
+    assert.match(fail.out, /^::error title=Stale shot::Retake shot a\. never taken\./m);
+    assert.match(fail.out, /^::error title=Stale docs media::/m);
+  }
+});
+
+test('stale media: a crash fails in warn mode', () => {
+  const r = neverTaken('{ not json')({ DOCS_CHECKS: 'warn' });
+  assert.notEqual(r.code, 0, r.out);
+});
+
 test('the seed PDF and request are there', () => {
   assert.match(fs.readFileSync(path.join(REPO, 'tests/e2e/media/seed/Old style guide.pdf'), 'latin1'), /^%PDF-/);
   const request = JSON.parse(fs.readFileSync(path.join(REPO, 'tests/e2e/media/seed/request.json'), 'utf8'));
@@ -197,11 +234,15 @@ test('no saved AI answer holds account ids, request ids or response headers', ()
   const tests = path.join(REPO, 'tests', 'e2e', 'tests');
   const dirs = [path.join(REPO, 'tests', 'e2e', 'media', 'ai-recordings'), ...fs.readdirSync(tests).filter((d) => d.endsWith('.recording')).map((d) => path.join(tests, d))];
   const account = /extra_fields|response_headers|anthropic-[a-z]|organization.?id|workspace.?id|request.?id|x-ratelimit|retry-after|\b(req|msg|wrkspc|org)_[A-Za-z0-9]{6,}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
-  for (const dir of dirs) for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.body'))) {
+  for (const dir of dirs) {
+    const bodies = fs.readdirSync(dir).filter((n) => n.endsWith('.body'));
+    assert.ok(bodies.length > 0, `there are saved answers to check in ${dir}`);
+    for (const f of bodies) {
     const body = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.equal(body.match(account)?.[0], undefined, f);
     const answer = JSON.parse(body);
     assert.deepEqual(Object.keys(answer).filter((k) => !['object', 'model', 'usage', 'choices'].includes(k)), [], f);
     assert.ok(fs.readFileSync(path.join(dir, f.replace('.body', '.meta')), 'utf8').startsWith('200 '), f);
+  }
   }
 });

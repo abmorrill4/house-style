@@ -27,6 +27,19 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void SavedAnswersDoNotPushOutSavedReviews()
+        {
+            foreach (var cache in new[] { new ReviewCache(2), new ReviewCache(2, Folder) })
+            {
+                cache.Put(Unit("a"), One());
+                for (var i = 0; i < 12; i++) cache.PutAnswer("answer" + i, "{}");
+                Assert.NotNull(cache.Get(Unit("a")));
+                Assert.Null(cache.GetAnswer("answer0"));
+                Assert.NotNull(cache.GetAnswer("answer11"));
+            }
+        }
+
+        [Fact]
         public void Hits_ReturnIndependentCopies_AndTheLeastRecentlyUsedIsDropped()
         {
             foreach (var cache in new[] { new ReviewCache(2), new ReviewCache(2, Folder) })
@@ -304,6 +317,7 @@ namespace FlareAI.Core.Tests
             foreach (System.Xml.XmlNode n in body.ChildNodes) blocks.Add(n);
             Assert.Single(ReviewOrder.Sections(blocks));                       // short topic: one review
             Assert.Equal(2, ReviewOrder.Sections(blocks, 5, 10).Count);       // long topic: split at headings
+            Assert.True(ReviewOrder.Sections(blocks, 1000000, 0, 1).Count > 1);
             Assert.All(ReviewOrder.Sections(blocks, 1000000, 0, 1), s => Assert.Single(s)); // over the cap: split between blocks
         }
     }

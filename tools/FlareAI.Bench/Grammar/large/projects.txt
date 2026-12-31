@@ -1,0 +1,33 @@
+kubernetes https://github.com/kubernetes/website content/en/docs
+django https://github.com/django/django docs
+rust-book https://github.com/rust-lang/book src
+gitlab https://gitlab.com/gitlab-org/gitlab.git doc/user
+grafana https://github.com/grafana/grafana docs/sources
+home-assistant https://github.com/home-assistant/home-assistant.io source/_docs
+godot https://github.com/godotengine/godot-docs tutorials getting_started
+ansible https://github.com/ansible/ansible-documentation docs/docsite/rst
+prometheus https://github.com/prometheus/docs docs content
+vue https://github.com/vuejs/docs src
+astro https://github.com/withastro/docs src/content/docs/en
+tauri https://github.com/tauri-apps/tauri-docs src/content/docs
+mattermost https://github.com/mattermost/docs source
+jellyfin https://github.com/jellyfin/jellyfin.org docs
+opentofu https://github.com/opentofu/opentofu website/docs
+traefik https://github.com/traefik/traefik docs/content
+freecad https://github.com/FreeCAD/FreeCAD-documentation wiki
+krita https://invent.kde.org/documentation/docs-krita-org.git user_manual general_concepts tutorials reference_manual
+blender https://projects.blender.org/blender/blender-manual.git manual
+pihole https://github.com/pi-hole/docs docs
+syncthing https://github.com/syncthing/docs users intro
+borg https://github.com/borgbackup/borg docs
+restic https://github.com/restic/restic doc
+caddy https://github.com/caddyserver/website src/docs/markdown
+immich https://github.com/immich-app/immich docs/docs
+paperless https://github.com/paperless-ngx/paperless-ngx docs
+octoprint https://github.com/OctoPrint/OctoPrint docs
+meshtastic https://github.com/meshtastic/meshtastic docs
+qmk https://github.com/qmk/qmk_firmware docs
+ardupilot https://github.com/ArduPilot/ardupilot_wiki copter/source plane/source rover/source
+synapse https://github.com/element-hq/synapse docs
+helm https://github.com/helm/helm-www content/en/docs docs
+esphome https://github.com/esphome/esphome-docs src/content/docs components guides
