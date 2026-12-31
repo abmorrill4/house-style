@@ -73,13 +73,17 @@ namespace FlareAI.Flare
         /// <summary>
         /// Saves (tracked changes stay tracked: Review &gt; Reject still works) and closes the editor. Bulk edits across a
         /// project must not leave one tab per file open: past ~100 tabs Windows runs out of window handles and Flare crashes.
+        /// Throws, and leaves the editor open, when Flare answers that it didn't save changes made here: closing would lose them.
         /// </summary>
         public void SaveAndClose()
         {
             FlareAI.Core.Editing.SelfSaves.Mark(SourcePath);   // the check-on-save notice is for the writer's own saves
-            _doc.Save();
+            if (!_doc.Save() && _changed) throw new IOException("Flare couldn't save " + Path.GetFileName(SourcePath ?? "the topic") + ".");
             _doc.Close();
         }
+
+        /// <summary>A change was made through this adapter, so there is something to lose if a save fails.</summary>
+        private bool _changed;
 
         /// <summary>Closes the editor without saving: for a topic that has no unsaved changes.</summary>
         public void Close() { _doc.Close(); }
@@ -162,6 +166,7 @@ namespace FlareAI.Flare
             var refusal = NodeWrites.Refusal(oldNodes, newNodes ?? new List<XmlNode>());
             if (refusal != null) throw new InvalidOperationException(refusal);
             _doc.StartOperation(operationName);
+            _changed = true;
             try
             {
                 // Replace the first old block with the first new one, insert the remaining new blocks after it,
@@ -406,7 +411,9 @@ namespace FlareAI.Flare
             try
             {
                 sel.TrackChange = true;
-                return sel.ReplaceText(replacement);
+                var made = sel.ReplaceText(replacement);
+                _changed |= made;
+                return made;
             }
             catch (Exception ex)
             {

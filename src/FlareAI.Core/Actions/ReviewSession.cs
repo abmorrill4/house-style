@@ -1473,16 +1473,16 @@ namespace FlareAI.Core.Actions
                 var view = doc.TextView;
                 int shared;
                 var n = _runner.ApplyFixes(doc, group, operation, out shared);
-                var saved = false;
+                bool saved = false, failed = false;
                 // Project-wide: a file opened just for this is saved and closed (one tab per file crashes Flare at ~100).
                 if (_project && doc != _doc)
                 {
                     try { saved = _host.SaveAndClose(doc); }
-                    catch (Exception ex) { Diagnostics.Log("Apply: save/close " + doc.SourcePath, ex); }
+                    catch (Exception ex) { Diagnostics.Log("Apply: save/close " + doc.SourcePath, ex); failed = true; }
                 }
                 // A file left open keeps its undo history: remember it, so a Ctrl+Z there brings the suggestion back.
                 if (doc != _doc) { if (saved) _writtenIn.Remove(path); else if (n > 0) _writtenIn[path] = doc; }
-                if (n > 0) { result.AddChanged(path, n, saved); Raise(ReviewEvent.Changed); }
+                if (n > 0) { if (failed) result.AddUnsaved(path, n); else result.AddChanged(path, n, saved); Raise(ReviewEvent.Changed); }
                 var handFixed = group.FindAll(x => x.FixedByEdit).Count;
                 if (shared > 0) result.AddSkipped(path, shared, BatchResult.SharesWords);
                 if (n + handFixed + shared < group.Count) result.AddSkipped(path, group.Count - n - handFixed - shared, view == TextView.None ? "text changed" : SkipReason(view));
