@@ -1015,14 +1015,17 @@ namespace FlareAI.Flare.UI
         /// <summary>
         /// What the open details take, under their bar, to show the heading, two lines of what changes and all their buttons, and
         /// then with only the first line of a place's buttons. A rule's buttons stay in view together or go to the bottom of the pane.
+        /// It is never more than the height the writer dragged the details to.
         /// </summary>
         private int[] DecisionNeeds(int width, bool tight)
         {
-            // A height the writer dragged the details to is kept, as is.
-            if (!_drawerOpen || _drawerWriterLogical > 0) return new[] { 0 };
+            if (!_drawerOpen) return new[] { 0 };
             if (CardButtons() == null) return new[] { S(CardMinHeight) };
             var card = CardAt(width, Math.Max(20, width - SystemInformation.VerticalScrollBarWidth), 0, tight);
-            return card.Flow == _ruleActions ? new[] { card.ButtonsBottom } : new[] { card.ButtonsBottom, card.ButtonsTop + card.FirstButtons };
+            var needs = card.Flow == _ruleActions ? new[] { card.ButtonsBottom } : new[] { card.ButtonsBottom, card.ButtonsTop + card.FirstButtons };
+            if (_drawerWriterLogical <= 0) return needs;
+            var dragged = Math.Max(0, S(_drawerWriterLogical) - _drawerBar.Height);
+            return needs.Select(n => Math.Min(n, dragged)).ToArray();
         }
 
         private Plan ShortPlan(int width, int height)

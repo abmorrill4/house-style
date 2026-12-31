@@ -128,6 +128,110 @@ namespace FlareAI.Flare.Tests
             }
         }
 
+        /// <summary>
+        /// Every button, link and drop-down a tall pane shows is in a short one too, in view or where a scroll bar goes, and the
+        /// open details show something. Also after the writer has dragged the details to a height.
+        /// </summary>
+        [Theory]
+        [InlineData(View.ByRule)]
+        [InlineData(View.ByFile)]
+        [InlineData(View.OneByOne)]
+        public void Grid_EveryButtonIsThereAndCanBeReached_AlsoAfterADrag(View view)
+        {
+            WithPanes(6, open =>
+            {
+                var problems = new List<string>();
+                using (var pane = open(view, new Size(900, 900)))
+                {
+                    var all = Pressable(pane.Panel).Select(Name).OrderBy(n => n).ToList();
+                    Assert.True(all.Count > 10, string.Join(", ", all));
+                    foreach (var drag in new[] { 0 }.Concat(Drags))
+                    {
+                        pane.Resize(900, 900);
+                        if (drag > 0) { pane.Panel.E2ESetDrawerHeight(drag); Application.DoEvents(); }
+                        foreach (var w in drag == 0 ? Widths : new[] { 252, 320, 400, 500, 738, 900 })
+                            foreach (var h in drag == 0 ? Heights : new[] { 250, 436, 475, 489, 515, 540, 565, 590, 700 })
+                            {
+                                pane.Resize(w, h);
+                                var where = "drag " + drag + ", " + w + "x" + h + ": ";
+                                var now = Pressable(pane.Panel).ToList();
+                                foreach (var lost in all.Except(now.Select(Name))) problems.Add(where + lost + " isn't there");
+                                problems.AddRange(now.Select(c => Unreachable(pane.Panel, c)).Where(p => p != null).Select(p => where + p));
+                                var card = All(pane.Panel).OfType<CardTextBox>().Single().Parent;
+                                if (card.Height < 25) problems.Add(where + "the open details are " + card.Height + " px tall");
+                            }
+                    }
+                }
+                Assert.True(problems.Count == 0, view + ", " + problems.Count + " problems\n" + string.Join("\n", problems.Take(60)));
+            });
+        }
+
+        // Heights the writer can drag the details to.
+        private static readonly int[] Drags = { 150, 200, 260, 346 };
+
+        private static IEnumerable<Control> Pressable(FindingsPanel panel) { return All(panel).Where(c => c.Visible && (c is ButtonBase || c is ComboBox || c is LinkLabel)); }
+
+        /// <summary>Why a control can't be brought into view whole, or null when it can: each part it is in shows it or has a scroll bar that goes to it.</summary>
+        private static string Unreachable(FindingsPanel panel, Control c)
+        {
+            var at = c.Bounds;
+            for (var p = c.Parent; ; p = p.Parent)
+            {
+                var room = p.ClientSize;
+                var scroller = p as ScrollableControl;
+                var scrolls = scroller != null && scroller.AutoScroll && scroller.VerticalScroll.Visible;
+                var top = scrolls ? at.Top - scroller.AutoScrollPosition.Y : at.Top;
+                var end = scrolls ? scroller.DisplayRectangle.Height : room.Height;
+                if (at.Left < 0 || at.Right > room.Width || top < 0 || top + at.Height > end || at.Height > room.Height)
+                    return Name(c) + " can't be reached: " + at + " in " + Name(p) + " " + room + (scrolls ? " scrolling " + end : "");
+                if (p == panel) return null;
+                // Scrolled into view, it is somewhere in what shows of the part that scrolls.
+                at = scrolls ? new Rectangle(p.Left + at.Left, p.Top, at.Width, at.Height) : new Rectangle(p.Left + at.Left, p.Top + at.Top, at.Width, at.Height);
+            }
+        }
+
+        [Theory]
+        [InlineData(252, 489)]
+        [InlineData(400, 540)]
+        [InlineData(738, 475)]
+        public void AfterADrag_TabInReviewOneByOneStaysInView(int width, int height)
+        {
+            WithPanes(6, open =>
+            {
+                foreach (var drag in Drags)
+                {
+                    ResetSession();
+                    using (var pane = open(View.OneByOne, new Size(900, 900)))
+                    {
+                        pane.Panel.E2ESetDrawerHeight(drag);
+                        pane.Resize(width, height);
+                        pane.Form.Activate();
+                        var went = Walk(pane.Panel, ListOf(pane.Panel), true);
+                        foreach (var name in new[] { "Change", "Go To", "Ignore" })
+                            Assert.True(went.Any(c => c is Button && c.Text.StartsWith(name, StringComparison.Ordinal)), "drag " + drag + ": Tab doesn't reach " + name);
+                    }
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData(View.ByRule)]
+        [InlineData(View.ByFile)]
+        [InlineData(View.OneByOne)]
+        public void AfterADrag_NothingIsDrawnHalfCut_At220x700(View view)
+        {
+            WithPanes(6, open =>
+            {
+                using (var pane = open(view, new Size(900, 900)))
+                    foreach (var drag in Drags.Concat(new[] { 561 }))
+                    {
+                        pane.Resize(900, 900); pane.Panel.E2ESetDrawerHeight(drag);
+                        pane.Resize(220, 700);
+                        Assert.True(!CutProblems(pane.Panel).Any(), "drag " + drag + ": " + string.Join("\n", CutProblems(pane.Panel)));
+                    }
+            });
+        }
+
         private static IEnumerable<string> RowProblems(FindingsPanel panel, Size size)
         {
             var list = ListOf(panel);
