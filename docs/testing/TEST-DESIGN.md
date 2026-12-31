@@ -1,6 +1,24 @@
 # Test design
 
-For whoever writes or reviews a change. The short rules are in `CLAUDE.md` under "Tests and claims".
+For whoever writes or reviews a change.
+
+## The rules
+How the work goes is in `process/playbook.md`. These say what a good test and a true number are.
+- **A window follows House Style's look and Flare's words.** Draw it in the smallest pane, at 1366 by 768 and at 150% and 200% text. The owner sees it when they try the group.
+- **What a look needed a harness to find becomes a committed test.**
+- **Obvious cases first.** Every feature has a few that run offline and pass before any VM run.
+- **Test what must not happen.** Include correct text built to trip the change and near misses, not only the error.
+- **Prove a test can fail.** Break the behavior once and see it fail.
+- **Undecided means fail.** A missing recording, a skipped check or a swallowed error fails the run.
+- **Nothing that worked before may stop working.** For text extraction, block selection, the linter core or other shared
+  paths, lint the corpus before and after and explain every changed finding.
+- **Guards cost something.** Measure what each guard or filter discards as well as what it stops. Drop nothing silently.
+- **Measure on real text at real error density.** Planted errors are for regressions only.
+- **A number travels with its set, size, interval and what was tuned on it.** Use the `measure-quality` skill. Call a
+  small lead noise, and keep a set nobody reads or tunes on.
+- **The pull request build calls no live model.** Run live trials by hand, when grammar or prompt code changes, and say
+  what each cost.
+- **Correct yourself.** When a result you reported turns out wrong, say so plainly in your next message.
 
 ## Start with obvious cases
 You do this before you tune anything and before you use the test VM.
@@ -15,7 +33,7 @@ You do this before you tune anything and before you use the test VM.
 ## Make sure each test can fail
 You do this for every test you add or change.
 
-1. Prove it can fail, as "Tests and claims" in `CLAUDE.md` says. Then put the code back.
+1. Prove it can fail, as the rules above say. Then put the code back.
 2. Check the result the writer gets, such as the topic text, the finding or the dialog.
 3. Don't write an assertion that is always true, such as a count of zero or more.
 4. Don't return early, loop over a list that can be empty or swallow an error.
@@ -54,9 +72,18 @@ Do this when you add or change anything that refuses, drops or hides a result.
 - Screenshots and clips. See `tests/e2e/media/README.md`.
 
 ## Live model calls
-1. Keep the pull request build free of live model calls. It replays recorded answers.
-2. Run a live trial by hand, and only when grammar or prompt code changed.
-3. Say what the run cost when you report its result.
+1. **None until `process/log.md` says that Arthur has allowed paid AI.** After that, by hand, within his limit, and say what it cost.
+2. Keep the pull request build free of live model calls in any case. It replays recorded answers.
+
+**Made-up answers cost nothing.** This is how to get one:
+1. Run the new code once with no answer saved. The live tests' replay keeps the exact request as `<key>.missed.json`, and an ordinary test with
+   `ScriptedLlmClient` can write it out.
+2. Start a new agent that gets only that request, and have it write the answer in the format the request asks for. Read the answer.
+3. Save it under the request's key, beside the odd ones every AI task gets (`OddAnswers`). The test's first lines say it's made up.
+4. When the request changes later, an answer that still fits moves to the new key.
+
+A made-up answer shows what House Style does with it. It says nothing about how good a model is, so it never counts in a trial, and a picture
+or film of an answer never shows one. A local model is free as well, but a result against a paid one waits.
 
 ## Review and quality numbers
 - Before a merge, the reviewer follows `.claude/skills/pre-merge-review/SKILL.md`.

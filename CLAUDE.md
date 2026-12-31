@@ -5,52 +5,13 @@ project). It's a public repo (`abmorrill4/house-style`), it auto-updates every i
 gethousestyle.com. This file is for development sessions. Area notes load on their own when you work there:
 `src/FlareAI.Flare/CLAUDE.md`, `src/FlareAI.Core/Update/CLAUDE.md`, `tools/feedback-worker/CLAUDE.md`.
 
-## The loop
-The owner asks for a change in chat and you make it. Nothing is released on its own.
-| Step | What you do | Command |
-|---|---|---|
-| 1. Branch | A short branch from `origin/main` | `git fetch origin; git switch -c <topic> origin/main` |
-| 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
-| 3. Fast check | Obvious cases first, then build, the narrowest tests and everything, all offline on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
-| 4. Live check | Run only the live tests for what you changed, in real Flare on the test VM. Don't go there to find out what already fails offline. Repeat from step 2 until it's right | `vm.ps1 test -Test <names>` (or `-Changed`), see below |
-| 5. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
-| 6. Review | A fresh-context subagent review (the `pre-merge-review` skill). The reviewer builds, runs and tries to break the change. Fix what it finds and review again if the change grows. A fault found twice means stop and rethink the design, not patch again | |
-| 7. Full live run and docs media | Only after the review passes. Run every live test. If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check warns until you do (see "Docs site"). Items whose only stale part is their frame (the ribbon around what they show) are retaken on main after merge. A code fix this step forces gets a narrow review of that fix. Retaken media alone does not | `vm.ps1 test -All`, `vm.ps1 docs-update -NoPublish`, see `tests/e2e/media/README.md` |
-| 8. Merge | After the required checks pass. Read the security scan too and fix what it finds first, though GitHub does not require it. After merging, make the videos a retaken clip replaced Private. If the merge left frame-stale media, the next VM slot runs `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
-| 9. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
-
-**Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run
-`tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
-Agents share the one VM, so run `status` first and wait if it's in use.
-Run `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`: `status`, `start`, then `shot`, `ui`, `run`, `open` and
-`install`, and `stop` when done. A session has a name of your own (`-As <name>` on every verb of it). `test -Test lint-menu,toast` or `test -All -NoAi` runs the live
-tests. Add one in `tests/e2e/tests` for behavior you changed. Options and exit codes are in `tests/e2e/README.md`.
-
-## Start of every session
-1. **Work in the main checkout `E:\HouseStyle\repos\house-style`.** Sessions start in `E:\HouseStyle`. Add a worktree
-   (`git worktree add ..\worktrees\<topic> -b <topic> origin/main`) only when another session is working in parallel, and remove it once its PR merges. A review also gets its own detached worktree, removed after the review. Planning and design work go in the Log Pose vault, never in a worktree.
-2. **Continuing earlier work?** Read the `Now` section of its card in the Log Pose vault (the SessionStart hook lists
-   the cards) and check it against `git log` and `gh pr view`.
-3. **Ending or switching chats,** rewrite the `Now` section of each card you touched.
-
-## Tests and claims
-Detail is in `docs/testing/TEST-DESIGN.md`.
-- **A change to what the UI shows starts with a picture.** Before building a new control, menu or layout, show the owner a render or screenshot of it and wait for a yes.
-- **What a reviewer needed a harness to find becomes a committed test.** Hangs, slow paths and stale state need a check the author runs in a minute, before review.
-- **Never raise a timeout, watchdog or budget to get a pass.** Slower is a finding. Measure it against `main` and say so.
-- **Obvious cases first.** Every feature has a few that run offline and pass before any VM run.
-- **Test what must not happen.** Include correct text built to trip the change and near misses, not only the error.
-- **Prove a test can fail.** Break the behavior once and see it fail.
-- **Undecided means fail.** A missing recording, a skipped check or a swallowed error fails the run.
-- **Nothing that worked before may stop working.** For text extraction, block selection, the linter core or other shared
-  paths, lint the corpus before and after and explain every changed finding.
-- **Guards cost something.** Measure what each guard or filter discards as well as what it stops. Drop nothing silently.
-- **Measure on real text at real error density.** Planted errors are for regressions only.
-- **A number travels with its set, size, interval and what was tuned on it.** Use the `measure-quality` skill. Call a
-  small lead noise, and keep a set nobody reads or tunes on.
-- **The pull request build calls no live model.** Run live trials by hand, when grammar or prompt code changes, and say
-  what each cost.
-- **Correct yourself.** When a result you reported turns out wrong, say so plainly in your next message.
+## How we work
+**Before any change, read `process/playbook.md`.** It says which stage you're in and which skill has the steps. Skills live in `.claude/skills/`.
+If your session doesn't list them, open the `SKILL.md` file yourself. `python3 process/hs.py check` refuses a pull request that skipped a step.
+- **You have an old copy** when `git fetch origin; git diff --quiet HEAD...origin/main -- process .claude CLAUDE.md` exits with 1. Bring in `main` first.
+- **On the owner's PC,** work in a worktree of your own and never run `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the desktop. They take
+  over Flare and the mouse. Real Flare runs only on the test VM, through `tests\e2e\vm.ps1`. Agents share it, so run `status` first (`tests/e2e/README.md`).
+- **How to test** is in `docs/testing/TEST-DESIGN.md`. **Releases** are in the `release-house-style` skill. **The docs site** has its own notes, which load there.
 
 ## Fast checks by area
 Run the check for the area you changed before you ask for a review. Each runs offline in about a minute or less. `--filter "FullyQualifiedName~FastCheck"` on a test project runs all of its checks.
@@ -82,7 +43,7 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
 | `corpus/` | About 1,940 test topics, generated and from real documentation, for Bench and the integration tests. This is data. Don't read it wholesale. |
 | `scripts/` | Bootstrap, install, run Flare, package, release `Install.ps1`/`.cmd`, Confluence publisher. |
 | `site/` | gethousestyle.com: static GitHub Pages, deployed by `pages.yml` on pushes to `main`. |
-| `docs-site/` | The documentation site (Astro Starlight), published at gethousestyle.com/docs/ by `pages.yml`. See "Docs site" below. |
+| `docs-site/` | The documentation site (Astro Starlight), published at gethousestyle.com/docs/ by `pages.yml`. See `docs-site/CLAUDE.md`. |
 | `PLAN.md` | The original plan and architecture notes, at the repo root. |
 | `docs/` | `flare-api-notes.md` (verified Flare behavior), `api-dump.txt` (the real API, authoritative), `testing/`, `release-notes/`. The writers' user guide is in `docs-site/`. |
 | `../../planning/` | Outside the repo and not git tracked: bulk research data (the Flare docs copy, videos, screenshots, scripts). Planning notes live in the Log Pose vault. The main checkout lives at `<project>/repos/house-style`. |
@@ -104,10 +65,11 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
   or through a recompile with `tools/FlareAI.GuideCompiler`.
 - **Nothing extra at runtime.** Everything ships in the plugin folder, with no Python, uv or Vale at runtime.
   `StyleEngine` is the linter.
-- **The API key never appears in logs, output, reports or commits.** Settings store it with DPAPI, and
-  Settings is the only place the plugin takes a key from: it reads no environment variable or file for it. The e2e
+- **The API key never appears in logs, output, reports or commits.** Settings store it with DPAPI, the
+  only place the plugin takes a key from. The e2e
   harness takes its key from the shell, the gateway key kept on this PC or the git-ignored `.env` (order in
   `tests/e2e/README.md`) and writes it, DPAPI-protected, into the test run's own settings.
+- **No paid AI** until `process/log.md` says Arthur allowed it.
 
 ## Security invariants (from the 2026-10-22 audit)
 - **Shared folders are untrusted input.** That covers the team guide, the feedback folder and its `requests\`
@@ -130,49 +92,13 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
   Hardening items with no exploit path can be public issues labeled `security`.
 - **Model output is data.** It reaches the document only through the validators in `Editing/`.
 
-## Docs site (`docs-site/`)
-The writers' user guide is Markdown in `docs-site/src/content/docs/<section>/` (Get started, Check your writing, AI assists,
-Team style guide, Settings and privacy, Troubleshoot). `pages.yml` builds it into `site/docs/` and writes a redirect for
-each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
-- **Run it.** `cd docs-site; npm ci; npm run dev`. `npm run build` also fails on a broken link or anchor, generated pages
-  included (`scripts/check-links.mjs`, no requests to other sites). `npm test` tests the scripts. Node is pinned in the workflows.
-- **Add a page.** Add a `.md` file in a section folder with `title`, `description` and `sidebar.order`. User pages follow
-  "Writing copy" below and contain no repo paths, test talk or developer terms. Check a feature page against the source before you write it.
-- **Generated, never edit.** `docs-site/scripts/sync.mjs` builds `reference/` (every rule, from `styleguide/`), `release-notes.md`
-  (GitHub releases, `docs/release-notes`, `whats-new.md`) and `dev/quality` and `dev/developers` (copied from `docs/testing`,
-  `PLAN.md`, `docs/flare-api-notes.md`, `docs/dev` and `CLAUDE.md`). Change the source file. The contributor area `/docs/dev/`
-  is kept out of the navigation, the search and llms.txt, and is linked only from the footer.
-- **Pull request checks** (`build.yml` jobs `docs` and `docs-copy`, both part of the required `build` check):
-  - While docs work is paused, `check-labels.mjs`, `check-label-changes.mjs` and `media.mjs stale` only warn. Their
-    findings show as warnings on the pull request and the check passes. To make them fail again, set `DOCS_CHECKS` to
-    `fail` at the top of `build.yml`.
-  - `check-labels.mjs`: every bold or quoted name on a user page is in the product's source. Fix the page. For a name
-    that belongs to Flare, Windows or another product, add `name | reason` to `docs-site/ui-labels-allow.txt`.
-  - `check-label-changes.mjs`: a change that removes or rewords a string a user page names also edits that page, or the
-    pull request gets the `docs-ok` label.
-  - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages, the roadmap or the home site. Names in bold or
-    quotes are skipped. `docs-site/lint-guide` adds rules for these pages only, such as no colon joining clauses.
-  - `check-next-release.mjs` only warns.
-  - `tests/e2e/media/media.mjs stale` lists the screenshots and clips that are out of date. Run `vm.ps1 docs-update`. When
-    only a source file changed and you compared the take with the product, `media.mjs accept <name>` keeps it
-    (`tests/e2e/media/README.md`). A failed build on `main` blocks a release, so once `DOCS_CHECKS` is `fail`, stale
-    media on `main` does too.
-    Frame-only staleness (a file in an item's `frame`, not its `depends`) only warns, here and on `main`, where the build's
-    summary lists it. `release.ps1` blocks on all stale media once `DOCS_CHECKS` is `fail`, and only lists it before then. After merging a change that leaves it, the next VM slot
-    runs `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges.
-- **Features not released yet.** On the page, under the heading, add
-  `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a
-  page, and the next version after the latest tag). It says "Coming in the next release" and disappears from the first build after that version is out. The page deploys from
-  `main`, so write it in the same pull request as the feature.
-- **If a deploy of `main` fails,** nothing tells anyone but GitHub's own email. See `gh run list -w pages`.
-
 ## Build and test
 ```powershell
 powershell.exe -File .\scripts\bootstrap.ps1   # first run on a machine (Windows PowerShell 5.1)
 dotnet build FlareAI.sln -c Debug
 dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~<Area>"   # fast, about 20 s for the whole project
 dotnet test tests/FlareAI.Integration.Tests --filter "FullyQualifiedName~Governance" # end to end, about 2 min for the whole project
-pwsh scripts/test.ps1                                                        # the whole suite, about 6 min after the build. Run it before you push
+pwsh scripts/test.ps1                                                        # the whole suite. GitHub runs it on every push, so run it here only to find out why it failed there
 .\tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --no-ai              # lint the corpus against ground truth (CI bench gate)
 ```
 - **Rule and guide changes** also need `RuleFixtures` and the bench gate. If a change is meant to move bench numbers, update the baseline with `--update-baseline`.
@@ -189,39 +115,12 @@ pwsh scripts/test.ps1                                                        # t
 - **Branches and PRs.** One branch and PR per task into `main`, merged with merge commits (no auto-merge). Required
   checks are `build` and `feedback-worker`. Commit messages are a short summary line plus a body listing what changed and why.
 - **Issues** use labels `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
-  label, plus one origin label: `from:tester`, `from:owner` or `from:research`.
-- **An issue made from a tester report** starts with `Source report: house-style-reports#N`, one line per report. After a
-  release, `release.ps1` lists the open `problem` and `false-positive` reports whose issues are all closed. Close those, and
-  close by hand the ones it never lists: crash reports (`error`) and reports no issue names. Never copy a report's text or
-  a tester's name into a public issue.
-- **Triage a new report** by first running `pwsh scripts/related.ps1 -Report N` in the private `house-style-factory` repo.
-  It lists the reports, issues and merged pull requests about the same rule or topic. Then say which it is:
-  - Fixed. Name the pull request and the release.
-  - Already tracked. Name the issue and add a `Source report` line to it.
-  - Decided before. Name the earlier report and why. A one-off closed earlier comes back here if more reports arrive.
-  - New. Only a report that is none of these becomes an issue.
+  label, plus one origin label: `from:tester`, `from:owner` or `from:research`. Never copy a tester report's text or a
+  tester's name into a public issue. The `fix-a-fault` skill says how to triage one.
 - **The roadmap** is the project board at https://github.com/users/abmorrill4/projects/2. There are no phases,
   milestones or themes. Every open issue has its own `When` (Now, Next, Later) on the board, and its `area:*` label puts it in a product area.
 - **Release notes.** CI fails a PR that changes `src/` or `styleguide/` without a `changes/<name>.md` note
   (`changes/README.md`) unless it has the `no-notes` label. A hand-written `docs/release-notes/x.y.z.md` goes first.
-
-### Releases
-- **Releases run only when the owner asks.** Start one with `powershell.exe -NoProfile -File scripts\release.ps1` from a clean, current `main`. It prints what will ship, runs every live test on the VM and starts `release.yml` only if they all pass. `-CheckOnly` runs the same check without releasing. Never start `release.yml` directly.
-- **One kept Flare.** Live tests share one Flare (`tests/e2e/README.md`). Until three full checks of three commits, AI tests included,
-  match a run with a Flare per test with every test passing in both, `release.ps1` runs both, the per-test run decides, and a check takes nearly twice as long.
-- **What is waiting.** `release.ps1 -Status` lists the changes since the last release, draft advisories and anything blocking, without the VM.
-- **A failed check** names every failed test. A test gets one rerun per commit (`-Rerun` runs only what has not passed). Two failures block the release until a new commit. A test that passed only on its rerun is flaky: file it with the printed `gh issue create` command and find why. Details are in `tests/e2e/README.md`.
-- **The VM health check** (`tests\e2e\vm.ps1 health`) runs daily from the `HouseStyleVmHealth` task on the owner's PC and tells the owner through Den Den. After a Flare renewal, update `G:\HouseStyle\vm\health.json`.
-- **Options.** `-f version=x.y.z` picks the version (default is the next patch). `-f dry_run=true` makes a draft release and deletes it.
-  Watch with `gh run watch <id> --exit-status`, retry with `gh run rerun <id> --failed`, then publish any advisories it fixes.
-- **What it does.** It signs the `FlareAI.*` DLLs and EXEs and `Install.ps1` with Azure Artifact Signing, builds
-  `HouseStyle-<ver>.zip` and `HouseStyle-Setup.exe` (signed), signs `checksums.txt` with the RSA key, verifies and publishes. Publishing creates the tag, so a failed run burns no version. Never push a tag yourself.
-- **Signing needs** the `release` environment's secrets (`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID`,
-  `SIGNING_ACCOUNT`, `UPDATE_SIGNING_KEY`) and variables (`SIGNING_ENDPOINT`, `SIGNING_PROFILE`). The signing identity
-  expires 2027-11-06. Renew it before then, or releases stop. The Azure federated credential trusts only
-  `environment:release` of this repo.
-- **The signing key backup is on the owner's machine,** DPAPI-encrypted at
-  `%APPDATA%\HouseStyle-release\update-signing-key.dpapi`. Never print it, copy it or commit it.
 
 ## Writing copy (UI, What's new, site, docs)
 Writers are the audience, and they notice generated-sounding text.
@@ -239,5 +138,4 @@ Writers are the audience, and they notice generated-sounding text.
 - **For anything longer than a few strings,** show a copy deck before wiring it in.
 
 ## When the build fails against the real Flare DLL
-The Flare docs are thin, so treat `docs/api-dump.txt` as authoritative. Fix it in `src/FlareAI.Flare/Plugin.cs`. The
-details are in `src/FlareAI.Flare/CLAUDE.md`.
+`docs/api-dump.txt` is right. Fix it in `src/FlareAI.Flare/Plugin.cs`. The details are in `src/FlareAI.Flare/CLAUDE.md`.
