@@ -131,6 +131,8 @@ namespace FlareAI.Core.Tests
             s.LintChecks = "rules";
             var ex = Assert.ThrowsAny<IOException>(() => s.Save());
 
+            Assert.True(s.CouldNotRead);   // Settings then says to open it again
+            Assert.False(PluginSettings.Load().CouldNotRead);
             Assert.Contains("couldn't read your settings", ex.Message);
             Assert.Equal(before, File.ReadAllBytes(PluginSettings.SettingsPath));
             Assert.Equal(@"D:\Guide", PluginSettings.Load().StyleLayers);

@@ -437,8 +437,15 @@ namespace FlareAI.Core.Settings
 
         public static string SettingsPath { get { return FlareAI.Core.Paths.Settings; } }
 
+        /// <summary>What <see cref="Load"/> couldn't use, so that <see cref="Save"/> doesn't put the defaults in its place.</summary>
+        private KeptFile _unread;
+
+        /// <summary>Another program held the settings file when these were loaded, so these are the defaults and can't be saved.</summary>
+        [JsonIgnore] public bool CouldNotRead { get { return _unread == KeptFile.NotRead; } }
+
         public static PluginSettings Load()
         {
+            var unread = KeptFile.None;
             try
             {
                 if (File.Exists(SettingsPath))
@@ -454,8 +461,8 @@ namespace FlareAI.Core.Settings
                     }
                 }
             }
-            catch (Exception) { /* corrupt file → defaults */ }
-            return new PluginSettings();
+            catch (Exception ex) { unread = KeptFiles.Why(ex); }   // damaged or held by another program: defaults for now
+            return new PluginSettings { _unread = unread };
         }
 
         /// <summary>A separate copy, for previews that must not change these settings.</summary>
@@ -469,6 +476,10 @@ namespace FlareAI.Core.Settings
             // FromOlderVersion reads this bare name at a gateway as nobody's choice, so a writer's own is saved in the gateway's form.
             if (Provider == LlmProvider.Bifrost && Model == OldDefaultModel) Model = FlareAI.Core.Llm.BifrostClient.ModelName(Model);
             Directory.CreateDirectory(SettingsDirectory);
+            if (_unread == KeptFile.NotRead)
+                throw new IOException("House Style couldn't read your settings, so it didn't save over them. Close any other program that is using " + SettingsPath + ", then try again.");
+            if (_unread == KeptFile.Damaged) KeptFiles.SetAside(SettingsPath);
+            _unread = KeptFile.None;
             File.WriteAllText(SettingsPath, JsonConvert.SerializeObject(this, Formatting.Indented), Encoding.UTF8);
             try { FlareAI.Core.Logging.Log.Current.Info("settings_write", "setting", "names", "count", SettingCount()); } catch (Exception) { }
         }
