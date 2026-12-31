@@ -5,9 +5,11 @@
   auto.ps1 -Uninstall   removes the task. The checkout stays
   auto.ps1              one turn of the job. Only in its own checkout
 
-  A turn brings the checkout to main's newest commit, asks releases.mjs whether a release is due (a change writers would
-  notice, no hold, checks passed, four hours since the last one), and runs release.ps1, which runs every live test and
-  starts release.yml only if they all pass. A test that failed gets one rerun. release.ps1 decides, never this script.
+  A turn asks releases.mjs whether a release is due (a change writers would notice, no hold, checks passed, four hours
+  since the last one). If so it brings the checkout to main's newest commit and runs release.ps1, which runs every live
+  test and starts release.yml only if they all pass. A test that failed gets one rerun. release.ps1 decides, never this
+  script. The checkout changes only then, so nothing runs here that main's own checks haven't passed. When it is broken,
+  -Install brings it up to date.
 
   Nothing here reports a fault to anyone, and nothing has to: releases.mjs sees on GitHub that a change has waited a day,
   whatever the reason, this job being off included.
@@ -70,13 +72,13 @@ function Invoke-Release {
 
 $code = 1
 try {
-    $null = Invoke-Git $repo fetch --quiet --tags origin main
-    $null = Invoke-Git $repo checkout --quiet --force -B main origin/main
-    $null = Invoke-Git $repo clean -ffdq
     $said = & { $ErrorActionPreference = "Continue"; node (Join-Path $PSScriptRoot "releases.mjs") status --json | Out-String }
     if ($LASTEXITCODE) { throw "releases.mjs couldn't read GitHub" }
     $state = $said | ConvertFrom-Json
     if (-not $state.due) { Log "auto: $($state.why)"; exit 0 }
+    $null = Invoke-Git $repo fetch --quiet --tags origin main
+    $null = Invoke-Git $repo checkout --quiet --force -B main origin/main
+    $null = Invoke-Git $repo clean -ffdq
     $commit = "$(Invoke-Git $repo rev-parse HEAD)"
     if ($commit -ne $state.tip) { Log "auto: main moved just now. The next turn takes it."; exit 0 }
 

@@ -7,6 +7,10 @@ $stub = @'
 param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json, [switch]$FreshEach, [switch]$Live)
 if ($Verb -eq "test" -and $env:HS_FAKE_LIVE) { Add-Content $env:HS_FAKE_LIVE "$([bool]$Live)" }
 Add-Content $env:HS_FAKE_LOG $(if ($Verb -eq "test") { "$(if ($FreshEach) { 'test' } else { 'reuse' }) $Test" } else { $Verb })
+if ($Verb -eq "status" -and $env:HS_FAKE_FAULT -and -not @(Get-Content $env:HS_FAKE_LOG | Where-Object { $_ -eq "stop" }).Count) {
+    "[{""vm"":""HSFACTORY"",""flareVersion"":""1"",""faults"":[""$env:HS_FAKE_FAULT""]}]"; exit 1
+}
+if ($Verb -eq "stop") { exit 0 }
 if ($Verb -eq "status") {
     "[{""vm"":""HSFACTORY"",""flareVersion"":""$env:HS_FAKE_FLARE"",""faults"":[$(if ([int]$env:HS_FAKE_STATUS) { '""not running""' })]}]"
     exit [int]$env:HS_FAKE_STATUS
@@ -98,7 +102,7 @@ Describe 'release.ps1' {
         }
         elseif ($line -like 'api repos/*/issues*') {
             if ($global:hsHolds -eq "unreadable") { $global:LASTEXITCODE = 1 }
-            elseif ($env:HS_FAKE_HOLD -and (Test-Path $env:HS_FAKE_LOG)) { '[{"number":8,"title":"Releases are on hold"}]' }   # it came once the VM was in use
+            elseif ($env:HS_FAKE_HOLD -and (Test-Path $env:HS_FAKE_LOG)) { '[{"number":8,"state":"open","title":"Releases are on hold","created_at":"2020-01-01T00:00:00Z"}]' }   # it came once the VM was in use
             else { $global:hsHolds }
         }
         elseif ($line -like 'api *') { '[{"ghsa_id":"GHSA-aaaa","state":"draft","severity":"high","summary":"Draft one"},{"ghsa_id":"GHSA-bbbb","state":"published","severity":"low","summary":"Old one"}]' }
@@ -223,21 +227,30 @@ Describe 'release.ps1' {
         LastStatus | Should Be 'success Every live test passed (2 tests).'
     }
     It 'releases nothing on hold, before the tests or when the hold came during them, and says why' {
-        $global:hsHolds = '[{"number":7,"title":"Releases are on hold"}]'
+        $global:hsHolds = '[{"number":7,"state":"open","title":"Some words","created_at":"2020-01-01T00:00:00Z"}]'
         Run | Should Be 1
-        $script:output | Should Match 'on hold: #7'
+        $script:output | Should Match 'on hold \(#7\)'
+        $script:output | Should Not Match 'Some words'
         VmLog | Should BeNullOrEmpty
         Run @{ CheckOnly = $true } | Should Be 0
         LastStatus | Should Match '^success'
         $env:HS_FAKE_HOLD = "1"; $global:hsHolds = "[]"; Remove-Item $env:HS_FAKE_LOG
         try { Run @{ Rerun = $true } | Should Be 1 } finally { $env:HS_FAKE_HOLD = "" }
-        $script:output | Should Match 'on hold: #8'
+        $script:output | Should Match 'on hold \(#8\)'
         LastStatus | Should Match '^success'
         $global:hsHolds = "unreadable"
         Run @{ Rerun = $true } | Should Be 1
         $script:output | Should Match "Couldn't read whether releases are on hold"
         Run @{ Status = $true } | Should Be 1
         $global:hsDispatched | Should BeNullOrEmpty
+    }
+    It 'never releases a commit older than a withdrawal, though the fix has lifted the hold' {
+        $global:hsHolds = '[{"number":9,"state":"closed","title":"House Style 0.3.4 is withdrawn","created_at":"2099-01-01T00:00:00Z"}]'
+        Run | Should Be 1
+        $script:output | Should Match 'older than the withdrawal in #9'
+        $global:hsDispatched | Should BeNullOrEmpty
+        $global:hsHolds = '[{"number":9,"state":"closed","title":"House Style 0.3.4 is withdrawn","created_at":"2020-01-01T00:00:00Z"},{"number":10,"state":"closed","title":"Releases are on hold","created_at":"2099-01-01T00:00:00Z"}]'
+        Run | Should Be 0
     }
     It 'releases nothing when GitHub does not take the result' {
         $global:hsNoStatus = $true
@@ -398,14 +411,26 @@ Describe 'release.ps1' {
         Run @{ Status = $true } | Should Be 1
         $script:output | Should Match 'BLOCKED: toast failed twice'
     }
-    It 'counts a VM failure like any other' {
-        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = Rows (Row "toast" $false "vm") (Row "ai-fix" $false "not-run")
-        $null = Run; $null = Run
-        Remove-Item $env:HS_FAKE_LOG
-        Run | Should Be 1
-        $script:output | Should Match 'toast failed twice'
-        $script:output | Should Not Match 'ai-fix failed twice'
-        VmLog | Should BeNullOrEmpty
+    It 'never blocks a commit because Flare did not start or a result went missing' {
+        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = Rows (Row "toast" $false "vm" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $false "not-run")
+        Run | Should Be 2
+        $env:HS_FAKE_ROWS = Rows (Row "toast" $false "no-result") (Row "ai-fix" $true)
+        Run | Should Be 2
+        LastStatus | Should Match '^error '
+        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
+        Run | Should Be 0
+    }
+    It 'cleans up what a stopped run left on the VM, and nothing else' {
+        $env:HS_FAKE_FAULT = "stale lock from PID 12 (vm.ps1 stop)"
+        try {
+            Run @{ CheckOnly = $true } | Should Be 0
+            ((VmLog)[0..2] -join ',') | Should Be 'status,stop,status'
+            Remove-Item $env:HS_FAKE_LOG
+            $env:HS_FAKE_FAULT = "the screen is locked"
+            Run | Should Be 1
+            (VmLog) -join ',' | Should Be 'status'
+        }
+        finally { $env:HS_FAKE_FAULT = "" }
     }
     It 'reports a test that passed only on the retry inside a run as flaky' {
         $env:HS_FAKE_ROWS = Rows (Row "toast" $true "" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $true)
@@ -415,7 +440,7 @@ Describe 'release.ps1' {
     }
     It 'points at the retry screenshot when the retry failed too' {
         $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = Rows (Row "toast" $false "vm" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $true)
-        Run | Should Be 1
+        Run | Should Be 2
         $script:output | Should Match 'toast \(vm\): boom\r?\n\s+\S+toast-retry\.png'
     }
     It 'with -Rerun after a passed check, releases without running the tests again, and says so' {

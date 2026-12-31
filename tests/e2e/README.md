@@ -202,7 +202,7 @@ the root `CLAUDE.md` says when and how to stop it.
 | Release by hand, only when the owner asks | `scripts\release.ps1` (`-Version x.y.z`, `-DryRun`, `-CheckOnly`, `-NoAi`, `-Rerun`) |
 
 1. The job is the scheduled task `HouseStyleRelease`, every 30 minutes. It works in a checkout of its own,
-   `house-style-release` beside the main one, and resets it to `origin/main` each time, so never work there. Its log is
+   `house-style-release` beside the main one, and resets it to `origin/main` before each release, so never work there. Its log is
    `E:\HouseStyle\e2e\vm\release\job.log`. The PC has to be on and its owner signed in.
 2. It asks `releases.mjs` whether a release is due and runs `release.ps1`. That refuses a checkout that isn't `main`, clean
    and equal to `origin/main`, a commit whose CI has not passed, `changes/` notes that break the copy rules, and a hold.
@@ -213,7 +213,7 @@ the root `CLAUDE.md` says when and how to stop it.
    not stop the others, so one run names every broken test. A VM or install failure stops it.
 4. A test gets one rerun per commit, which the job makes at once. A second failure blocks the release until there is a
    new commit. A test that passed only on its rerun is reported as flaky with both screenshots and the command to file
-   it, here and in `-Status`.
+   it, here and in `-Status`. A Flare that didn't start, or a run that left no result, isn't counted as a failure of the test.
 5. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
    setting. When every test did, none is run.
 6. The result goes on the commit as its `live-tests` status on GitHub: `success`, `failure` (it needs a new commit) or `error`
@@ -226,10 +226,10 @@ the root `CLAUDE.md` says when and how to stop it.
    neither.
 
 **Telling the owner.** A check outside this PC runs `releases.mjs tell --file <file>` every hour and passes on what it prints: each new
-version, a release that has been stuck for a day, and a forgotten hold. It runs it again with `--ack` once that is posted.
+version, a release that has been stuck for a day, a withdrawal that isn't finished, and a forgotten hold. It runs it again with `--ack` once that is posted.
 
 **The way back without a session.** On the page of the last good release on GitHub, select Edit, tick **Set as the latest
-release** and save. Add the label `hold-releases` to an open issue, or the next release goes out on top of the bad one.
+release** and save. Then open a new issue with the label `hold-releases` and the title "House Style 0.3.25 is withdrawn", or the next release goes out on top of the bad one.
 
 ## Health check
 

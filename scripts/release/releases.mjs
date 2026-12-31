@@ -10,10 +10,11 @@
 //
 // A hold is an open issue with the label hold-releases, which only people with access to the repository can add.
 // release.yml looks for one before it signs and again before it publishes. A withdrawal opens one too, and the pull
-// request that fixes the fault closes it ("Fixes #12"), so the fix goes out by itself.
+// request that fixes the fault closes it ("Fixes #12"), so the fix goes out by itself. A commit that is older than a
+// withdrawal still has the fault, so release.yml never takes one, hold or no hold.
 // scripts/release/auto.ps1 asks `status` whether to start a release. Everything printed or posted here is public.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -21,6 +22,7 @@ export const HOLD = 'hold-releases';
 export const GAP_HOURS = 4;
 export const STUCK_HOURS = 24;
 const OWNER_HOLD = 'Releases are on hold';
+const WITHDRAWN = /^House Style (\d+\.\d+\.\d+) is withdrawn$/;
 const HOUR = 3600e3;
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SLUG = process.env.HS_RELEASES_SLUG || 'abmorrill4/house-style';   // the tests and trials point it elsewhere
@@ -50,9 +52,9 @@ function all(path) {
   }
 }
 
-export function openHolds() {
-  return all(`issues?state=open&labels=${HOLD}`).map((i) => ({ number: i.number, title: i.title, since: i.created_at, url: i.html_url }));
-}
+// Every hold there has been, the closed ones too.
+const everyHold = () => all(`issues?state=all&labels=${HOLD}`).map((i) => ({ number: i.number, title: i.title, open: i.state === 'open', since: i.created_at, until: i.closed_at || null, url: i.html_url }));
+export const openHolds = () => everyHold().filter((h) => h.open);
 
 // The published releases, newest version first. Drafts and pre-releases are none.
 function published() {
@@ -82,14 +84,14 @@ export function readFacts(now = new Date()) {
 
   const runs = (file, query) => api(`actions/workflows/${file}/runs?${query}`).workflow_runs;
   const ci = runs('build.yml', `head_sha=${tip}&branch=main&event=push&per_page=20`);
-  const release = runs('release.yml', 'per_page=20').map((r) => ({ commit: (/^Release ([0-9a-f]{40})$/.exec(r.display_title) || [])[1], status: r.status, conclusion: r.conclusion, url: r.html_url }));
+  const release = runs('release.yml', 'per_page=20').map((r) => ({ commit: (/^Release ([0-9a-f]{40})$/.exec(r.display_title) || [])[1], status: r.status, conclusion: r.conclusion, url: r.html_url, from: r.created_at, to: r.updated_at }));
   let live = null;
   for (const c of commits.slice(0, 40)) {
     const s = api(`commits/${c.sha}/statuses?per_page=100`).find((x) => x.context === 'live-tests');   // newest first
     if (s) { live = { commit: c.sha, state: s.state, text: s.description || '', at: s.created_at }; break; }
   }
   return {
-    now: now.toISOString(), tag, tip, commits, live, holds: openHolds(), releases: published(), latest: api('releases/latest').tag_name,
+    now: now.toISOString(), tag, tip, commits, live, holds: everyHold(), releases: published(), latest: api('releases/latest').tag_name,
     waiting: waiting.filter((w, i) => there.has(w.note) && waiting.findIndex((x) => x.note === w.note) === i),
     ci: ci.some((r) => r.conclusion === 'success') ? 'passed' : !ci.length || ci.some((r) => r.status !== 'completed') ? 'running' : 'failed',
     running: release.find((r) => r.status !== 'completed') || null,
@@ -103,23 +105,34 @@ const short = (sha) => sha.slice(0, 7);
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const age = (hours) => (hours < 48 ? count(Math.floor(hours), 'hour') : count(Math.floor(hours / 24), 'day'));
 
+// A hold's title goes into messages only when it is one of the two this script writes. Anyone can write an issue's title.
+const name = (h) => `#${h.number}${h.title === OWNER_HOLD || WITHDRAWN.test(h.title) ? ` ${h.title}` : ''}`;
+
 // Whether a release may start now (due), and if not, why. Stuck means it has waited a day with nobody holding it.
 export function decide(f) {
   const newest = f.releases[0];
-  // Writers get an older version than the newest one: the newest was withdrawn, so its fix waits for nothing but tests.
-  const withdrawn = Boolean(newest && f.latest !== newest.tag);
+  const holds = f.holds.filter((h) => h.open);
+  // Writers get an older version than the newest tag: the newest was withdrawn, so its fix waits for nothing but tests.
+  const withdrawn = f.latest !== f.tag;
   const pending = f.waiting.length > 0 || (withdrawn && f.commits.length > 0);
   const since = pending ? (f.waiting.map((w) => w.since).concat(f.waiting.length ? [] : f.commits.map((c) => c.at)).sort((a, b) => new Date(a) - new Date(b))[0]) : null;
   const hours = pending ? (new Date(f.now) - new Date(since)) / HOUR : 0;
   const quiet = newest ? (new Date(f.now) - new Date(newest.at)) / HOUR : Infinity;
-  const held = f.holds.length > 0;
+  const held = holds.length > 0;
+  // Time on hold isn't time stuck.
+  const lifted = f.holds.map((h) => h.until).filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0];
+  const idle = pending ? Math.min(hours, lifted ? (new Date(f.now) - new Date(lifted)) / HOUR : Infinity) : 0;
+  // A release run that a hold stopped is no fault, and its tests stand.
+  const failed = f.lastRun && f.lastRun.commit === f.tip && f.lastRun.conclusion !== 'success'
+    && !f.holds.some((h) => new Date(h.since) <= new Date(f.lastRun.to) && (!h.until || new Date(h.until) >= new Date(f.lastRun.from)));
   let due = false;
   let why;
   if (!pending) why = 'Nothing that writers would notice is waiting.';
-  else if (held) why = `Releases are on hold (${f.holds.map((h) => `#${h.number} ${h.title}`).join(', ')}).`;
+  else if (held) why = `Releases are on hold (${holds.map(name).join(', ')}).`;
   else if (f.running) why = 'GitHub is making a release now.';
-  else if (f.lastRun && f.lastRun.commit === f.tip && f.lastRun.conclusion !== 'success') why = `GitHub couldn't finish the release of ${short(f.tip)}.`;
+  else if (failed) why = `GitHub couldn't finish the release of ${short(f.tip)}.`;
   else if (!withdrawn && quiet < GAP_HOURS) why = `The last release was less than ${GAP_HOURS} hours ago.`;
+  else if (f.commits.length && f.holds.some((h) => WITHDRAWN.test(h.title) && new Date(h.since) > new Date(f.commits[0].at))) why = 'Nothing was merged since the last withdrawal, so main still has the fault.';
   else if (f.ci === 'running') why = `The checks on ${short(f.tip)} haven't finished.`;
   else if (f.ci === 'failed') why = `The checks on ${short(f.tip)} failed.`;
   else if (f.live && f.live.commit === f.tip && f.live.state === 'failure') why = `The live tests failed on ${short(f.tip)}. ${f.live.text}`;
@@ -129,7 +142,7 @@ export function decide(f) {
       : f.live && f.live.commit === f.tip ? `The live tests passed on ${short(f.tip)}, and the release hasn't started.`
         : 'The live tests haven\'t started.';
   }
-  return { due, why: why.trim(), pending, since, hours, held, withdrawn, stuck: pending && !held && hours >= STUCK_HOURS };
+  return { due, why: why.trim(), pending, since, hours, idle, held, withdrawn, failed: Boolean(failed), stuck: pending && !held && idle >= STUCK_HOURS };
 }
 
 // The bullets of a release's notes, without its closing part on installing.
@@ -153,17 +166,29 @@ export function news(f, told) {
   const newest = f.releases[0];
   const ago = (at) => (at ? (new Date(f.now) - new Date(at)) / HOUR : Infinity);
   const wait = `${count(Math.max(f.waiting.length, 1), 'change')} ${f.waiting.length > 1 ? 'wait' : 'waits'}`;
-  if (!told.release) say.push(`I'm watching House Style's releases from now on. ${newest.tag.slice(1)} is the newest, and ${d.pending ? `${wait} for the next one` : 'nothing waits for the next one'}.`);
-  else {
+  if (!told.release) {
+    say.push(`I'm watching House Style's releases from now on. ${newest.tag.slice(1)} is the newest, and ${d.pending ? `${wait} for the next one` : 'nothing waits for the next one'}.`);
+    told = { stuckAt: f.now };   // that says what waits, so it isn't also stuck
+  } else {
     for (const r of f.releases.filter((x) => newerFirst(x.tag, told.release) < 0).reverse()) {
+      if (d.withdrawn && r.tag === f.tag) { say.push(`House Style ${r.tag.slice(1)} came out and was withdrawn. Writers get ${f.latest.slice(1)}.`); continue; }
       act.push(`House Style ${r.tag.slice(1)} is out. Publish the draft security advisories it fixes and close the tester reports it fixes, if there are any.`);
       const b = bullets(r.body);
       say.push([`House Style ${r.tag.slice(1)} is out.`, ...b.slice(0, 6), ...(b.length > 6 ? [`- And ${b.length - 6} more.`] : []), r.url].join('\n'));
     }
   }
   next.release = newest.tag;
+  // A withdrawal that got only as far as the hold: the bad version is still spreading.
+  const half = f.holds.find((h) => h.open && (WITHDRAWN.exec(h.title) || [])[1] === f.latest.slice(1));
+  if (half && ago(told.halfAt) >= STUCK_HOURS - 0.5) {
+    const v = f.latest.slice(1);
+    say.push(`House Style ${v} is meant to be withdrawn, but it is still what writers get. On the page of the last good release on GitHub, select Edit, tick "Set as the latest release" and save.\n${newest.url}`);
+    act.push(`Finish the withdrawal of ${v} from a session that may change releases: releases.mjs withdraw ${v} --to <the last good version> --why "...". See issue #${half.number}.`);
+    next.halfAt = f.now;
+  }
+  if (!half) next.halfAt = null;
   if (d.stuck && ago(told.stuckAt) >= STUCK_HOURS - 0.5) {
-    say.push(`A House Style release has been stuck for ${age(d.hours)}, and ${wait} for it. ${d.why}`);
+    say.push(`A House Style release has been stuck for ${age(d.idle)}, and ${wait} for it. ${d.why}`);
     next.stuckAt = f.now;
   }
   if (!d.stuck) next.stuckAt = null;
@@ -174,9 +199,10 @@ export function news(f, told) {
   if (!d.held) next.heldAt = null;
 
   const failed = !d.pending || d.held ? null
-    : f.lastRun && f.lastRun.commit === f.tip && f.lastRun.conclusion && f.lastRun.conclusion !== 'success' ? `The release run of ${short(f.tip)} failed: ${f.lastRun.url} Find out why, then run its failed jobs again or fix the cause.`
+    : d.failed ? `The release run of ${short(f.tip)} failed: ${f.lastRun.url} Find out why, then run its failed jobs again or fix the cause.`
       : f.live && f.live.state === 'failure' ? `The live tests failed twice on ${short(f.live.commit)}. ${f.live.text} Fix the change that broke them, or take it out.`
-        : null;
+        : f.ci === 'failed' ? `The checks on main failed on ${short(f.tip)}, and no release can start until they pass. Find out why and fix it.`
+          : null;
   if (failed && told.acted !== failed) act.push(failed);
   if (failed) next.acted = failed;
   return { say, act, next };
@@ -187,11 +213,12 @@ export function news(f, told) {
 function status(json) {
   const f = readFacts();
   const d = decide(f);
-  if (json) { console.log(JSON.stringify({ ...d, tip: f.tip, newest: f.tag, latest: f.latest, waiting: f.waiting, holds: f.holds, live: f.live })); return; }
+  if (json) { console.log(JSON.stringify({ ...d, tip: f.tip, newest: f.tag, latest: f.latest, waiting: f.waiting, holds: f.holds.filter((h) => h.open), live: f.live })); return; }
   console.log(`Newest release ${f.releases[0] ? f.releases[0].tag : 'none'}${d.withdrawn ? `, withdrawn: writers get ${f.latest}` : ''}.`);
   console.log(`${count(f.waiting.length, 'change')} that writers would notice ${f.waiting.length === 1 ? 'waits' : 'wait'}${d.pending ? `, the oldest for ${age(d.hours)}` : ''}.`);
   for (const w of f.waiting) console.log(`  ${w.note}`);
   console.log(d.due ? `A release may start. ${d.why}` : d.why);
+  if (!d.pending) for (const h of f.holds.filter((x) => x.open)) console.log(`On hold: ${name(h)}`);
 }
 
 const openHold = (title, body) => api('issues', [`title=${title}`, `body=${body}`, `labels[]=${HOLD}`]);
@@ -206,7 +233,7 @@ function lift() {
   const holds = openHolds();
   for (const h of holds.filter((x) => x.title === OWNER_HOLD)) { api(`issues/${h.number}`, ['state=closed'], 'PATCH'); console.log(`Lifted #${h.number}.`); }
   const left = holds.filter((x) => x.title !== OWNER_HOLD);
-  if (left.length) console.log(`Still on hold: ${left.map((h) => `#${h.number} ${h.title}`).join(', ')}.`);
+  if (left.length) console.log(`Still on hold: ${left.map(name).join(', ')}.`);
   else console.log(holds.length ? 'Releases go out again.' : 'Nothing was on hold.');
 }
 
@@ -241,8 +268,9 @@ async function withdraw(bad, good, why) {
 // `--ack`, so a message that never got posted is given again. GitHub being out of reach is news on the second run in a row.
 function tell(file, ack) {
   const pending = `${file}.next`;
-  if (ack) { if (existsSync(pending)) renameSync(pending, file); return; }
-  const told = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  if (ack) { try { renameSync(pending, file); } catch (e) { if (e.code !== 'ENOENT') throw e; } return; }
+  let told = {};   // a file that is missing or can't be read starts over, which says so
+  try { told = JSON.parse(readFileSync(file, 'utf8')) || {}; } catch { /* starts over */ }
   let out;
   try { out = news(readFacts(), told); }
   catch (e) {
@@ -253,7 +281,8 @@ function tell(file, ack) {
     console.error(String(e.stderr || e.message).trim());
   }
   const nothing = !out.say.length && !out.act.length;
-  writeFileSync(nothing ? file : pending, `${JSON.stringify(out.next, null, 1)}\n`);
+  writeFileSync(pending, `${JSON.stringify(out.next, null, 1)}\n`);
+  if (nothing) renameSync(pending, file);
   console.log(JSON.stringify({ say: out.say, act: out.act }, null, 1));
 }
 

@@ -53,7 +53,7 @@ Describe 'auto.ps1' {
     It 'releases the newest commit of main from its own checkout, whatever was left there' {
         Set-Content "$script:other\new.txt" "x"
         git -C $script:other add -A; git -C $script:other commit -q -m "Merged"; git -C $script:other push -q origin main
-        Set-Content "$script:repo\left.txt" "x"; Set-Content "$script:repo\scripts\release\releases.mjs" "broken"
+        Set-Content "$script:repo\left.txt" "x"; Set-Content "$script:repo\scripts\release.ps1" "broken"
         Turn | Should Be 0
         Released | Should Be 'release'
         (Get-Content $env:HS_AUTO_LOG) | Should Match "$(git -C $script:other rev-parse HEAD)$"
@@ -62,7 +62,10 @@ Describe 'auto.ps1' {
     }
     It 'does nothing when nothing is due, and logs why' {
         $env:HS_AUTO_WAIT = "Releases are on hold."
+        Set-Content "$script:other\new.txt" "x"
+        git -C $script:other add -A; git -C $script:other commit -q -m "Merged"; git -C $script:other push -q origin main
         Turn | Should Be 0
+        Test-Path "$script:repo\new.txt" | Should Be $false   # main's newest files come only with a release that is due
         Released | Should BeNullOrEmpty
         Get-Content "$script:results\job.log" -Raw | Should Match 'on hold'
     }

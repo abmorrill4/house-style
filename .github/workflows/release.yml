@@ -60,6 +60,9 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
+          # How many hold issues stop a commit: the open ones, and any withdrawal since it was merged, because the commit has
+          # the fault too. The publish job asks the same.
+          stops() { echo "[.[] | select(.state == \"open\" or ((.title | endswith(\" is withdrawn\")) and (.created_at | fromdate) > $(git show -s --format=%ct "$1")))] | length"; }
           no() { echo "::error::$1 Nothing was released."; exit 1; }
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || no "The commit has to be a full commit id."
           # On main itself: not a commit of a branch that was merged, and not one GitHub only knows from a fork.
@@ -77,8 +80,8 @@ jobs:
             # The newest live-tests status, which release.ps1 sets when every live test passed on the build of this commit.
             live=$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/statuses?per_page=100" --jq '[.[] | select(.context == "live-tests")][0].state')
             [ "$live" = success ] || no "The live tests have not passed on $COMMIT (${live:-no result})."
-            holds=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=hold-releases" --jq length)
-            [ "$holds" = 0 ] || no "Releases are on hold."
+            holds=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=all&labels=hold-releases&per_page=100" --jq "$(stops "$COMMIT")")
+            [ "$holds" = 0 ] || no "Releases are on hold, or $COMMIT is older than a withdrawal."
           fi
           git checkout --quiet --detach "$COMMIT"
           echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
@@ -398,9 +401,13 @@ jobs:
           gh release create $tag @files --title "House Style $env:VERSION" --notes-file release-body.md --draft --target $env:COMMIT
           if ($LASTEXITCODE) { throw "Couldn't create the draft." }
           if ($env:DRY_RUN -eq 'true') { Write-Host "Dry run: draft created, not published."; exit 0 }
-          # A hold that came while this ran. An answer that isn't a plain 0 counts as one.
-          $holds = gh api "repos/$env:GITHUB_REPOSITORY/issues?state=open&labels=hold-releases" --jq length
-          if ($LASTEXITCODE -or "$holds" -ne "0") { throw "Releases are on hold. Nothing was released." }
+          # Asked again here, because a hold or a withdrawal can come while this runs, and failed jobs can be run again
+          # much later. An answer that isn't a plain 0 counts as one.
+          $merged = git show -s --format=%ct $env:COMMIT
+          $holds = gh api "repos/$env:GITHUB_REPOSITORY/issues?state=all&labels=hold-releases&per_page=100" --jq "[.[] | select(.state == `"open`" or ((.title | endswith(`" is withdrawn`")) and (.created_at | fromdate) > $merged))] | length"
+          if ($LASTEXITCODE -or "$holds" -ne "0") { throw "Releases are on hold, or this commit is older than a withdrawal. Nothing was released." }
+          $newer = @(git tag -l 'v*' | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' -and [version]$_.Substring(1) -ge [version]$env:VERSION })
+          if ($newer.Count) { throw "$($newer[0]) is out already. Nothing was released." }
           gh release edit $tag --draft=false --latest
           if ($LASTEXITCODE) { throw "Couldn't publish." }
 

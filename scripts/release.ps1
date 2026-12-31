@@ -15,7 +15,8 @@ every release. Run it by hand only when the owner asks.
   Tests that failed in the last check run first, then tests changed since the last release, then the rest. A failed test
   does not stop the others. A VM or install failure does.
 
-  A test gets one rerun per commit. A second failure blocks the release until there is a new commit. A test that failed
+  A test gets one rerun per commit. A second failure blocks the release until there is a new commit. A Flare that didn't
+  start isn't counted. A test that failed
   and then passed on the same commit is reported as flaky, with both screenshots and the command to file it.
 
   -Status     only prints what is waiting to be released and what blocks it. No VM. Exit 1 when something blocks.
@@ -162,11 +163,17 @@ function Get-GitHubBlockers([string]$Commit) {
     foreach ($r in @($runs)) { if ($r -and $r.status -and $r.status -ne "completed") { "A release run is already going: $($r.url)" } }
 }
 
-# Whether somebody holds releases. Not being able to tell counts as a hold.
+# Whether somebody holds releases, or a version was withdrawn after $commit was merged. Not being able to tell counts as
+# a hold. Only the numbers are shown, because anyone can write an issue's title.
 function Get-Hold {
-    $holds = Read-Gh api "repos/$slug/issues?state=open&labels=hold-releases"
+    $holds = Read-Gh api "repos/$slug/issues?state=all&labels=hold-releases&per_page=100"
     if ($null -eq $holds) { return "Couldn't read whether releases are on hold." }
-    foreach ($h in $holds) { if ($h) { "Releases are on hold: #$($h.number) $($h.title)" } }
+    $merged = [DateTimeOffset]::FromUnixTimeSeconds([long]"$(Invoke-Git show -s --format=%ct $commit)")
+    foreach ($h in $holds) {
+        if (-not $h) { continue }
+        if ($h.state -eq "open") { "Releases are on hold (#$($h.number))." }
+        elseif ($h.title -like "* is withdrawn" -and [DateTimeOffset]$h.created_at -gt $merged) { "This commit is older than the withdrawal in #$($h.number), so it has the same fault." }
+    }
 }
 
 # The advisories not yet published, or $null when they couldn't be read.
@@ -224,7 +231,8 @@ function Get-Shot([string]$Folder, [string]$Test, [string]$Suffix) {
 }
 
 # For each test that has failed on this commit: how many tries failed, their screenshots, and where it passed after.
-# A retry inside a run (row.firstTry) is a try like any other.
+# A retry inside a run (row.firstTry) is a try like any other. Only a failure of the test itself counts toward blocking
+# it (counted). A Flare that didn't start, or a run that left no result, says nothing about the commit.
 function Get-History($Checks) {
     $h = @{}
     foreach ($c in $Checks) {
@@ -234,7 +242,9 @@ function Get-History($Checks) {
             $shots = @()
             if ($retried) { $shots += Get-Shot $c.folder $r.test "" }
             if ($r.passed -ne $true) { $shots += Get-Shot $c.folder $r.test $(if ($retried) { "-retry" } else { "" }) }
-            if (-not $h[$r.test]) { $h[$r.test] = [pscustomobject]@{ fails = 0; failed = @(); passed = $null } }
+            if (-not $h[$r.test]) { $h[$r.test] = [pscustomobject]@{ fails = 0; counted = 0; failed = @(); passed = $null } }
+            if ($r.passed -ne $true -and "vm", "no-result" -notcontains $r.kind) { $h[$r.test].counted++ }
+            if ($retried -and "vm", "no-result" -notcontains $r.firstTry.kind) { $h[$r.test].counted++ }
             $h[$r.test].fails += $shots.Count
             $h[$r.test].failed += $shots
             if ($r.passed -eq $true -and $h[$r.test].fails) { $h[$r.test].passed = Get-Shot $c.folder $r.test $(if ($retried) { "-retry" } else { "" }) }
@@ -243,7 +253,7 @@ function Get-History($Checks) {
     $h
 }
 
-function Get-Blocked($History) { @($History.Keys | Where-Object { $History[$_].fails -ge 2 } | Sort-Object) }
+function Get-Blocked($History) { @($History.Keys | Where-Object { $History[$_].counted -ge 2 } | Sort-Object) }
 function Format-Blocked([string]$Test) { "$Test failed twice on this commit, so it is not run again until there is a new commit." }
 
 function Write-IssueCommand([string]$Test) {
@@ -255,8 +265,8 @@ function Show-Flaky {
     $history = Get-History @(Read-Checks | Where-Object { $_.commit -eq $commit })
     foreach ($t in @($history.Keys | Sort-Object)) {
         $x = $history[$t]
-        if ($x.fails -lt 2 -and -not $x.passed) { continue }
-        Write-Host "release: $(if ($x.fails -ge 2) { "BLOCKED TEST: $t failed $($x.fails) times" } else { "FLAKY: $t passed only on its rerun" })"
+        if ($x.counted -lt 2 -and -not $x.passed) { continue }
+        Write-Host "release: $(if ($x.counted -ge 2) { "BLOCKED TEST: $t failed $($x.counted) times" } else { "FLAKY: $t passed only on its rerun" })"
         foreach ($s in $x.failed) { Write-Host "           failed: $s" }
         if ($x.passed) { Write-Host "           passed: $($x.passed)" }
         Write-IssueCommand $t
@@ -319,9 +329,18 @@ function Invoke-Vm {
 }
 
 # Reading the status changes nothing on the VM. It gives the Flare version a pass has to match.
-$said = Invoke-Vm status -Json | Out-String
-$code = $LASTEXITCODE
-$state = try { $said | ConvertFrom-Json | ForEach-Object { $_ } | Select-Object -First 1 } catch { $null }
+$state = $null
+foreach ($try in 1, 2) {
+    $said = Invoke-Vm status -Json | Out-String
+    $code = $LASTEXITCODE
+    $state = try { $said | ConvertFrom-Json | ForEach-Object { $_ } | Select-Object -First 1 } catch { $null }
+    # What a run left when the PC restarted under it is no fault: vm.ps1 names those that its own stop clears, and stop
+    # leaves a VM that somebody holds alone.
+    $left = @($state.faults | Where-Object { $_ })
+    if ($try -eq 2 -or -not $code -or -not $left.Count -or @($left | Where-Object { $_ -notmatch '\(vm\.ps1 stop\)$' }).Count) { break }
+    Write-Host "release: cleaning up after an earlier run: $($left -join '; ')"
+    Invoke-Vm stop | ForEach-Object { Write-Host $_ }
+}
 if ($code -or -not $state) {
     foreach ($f in @($state.faults)) { if ($f) { Write-Host "release: $f" } }
     if (-not $state) { Write-Host $said }
