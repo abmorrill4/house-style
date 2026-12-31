@@ -36,7 +36,7 @@ if ($env:HS_FAKE_MOVE) {
     if ($env:HS_FAKE_MOVE -eq "replace") { $parent = @() }
     if ($env:HS_FAKE_MOVE -eq "workflow") {   # the same tree without its workflow
         $env:GIT_INDEX_FILE = Join-Path (Split-Path $origin) "moved.index"
-        git -C $origin read-tree main; git -C $origin update-index --force-remove .github/workflows/build.yml
+        git -C $origin read-tree main; git -C $origin --work-tree=. update-index --force-remove .github/workflows/build.yml
         $tree = git -C $origin write-tree
         $env:GIT_INDEX_FILE = ""
     }
@@ -402,7 +402,7 @@ Describe 'release.ps1' {
         FailOnce
         $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $toastBad
         Run @{ Rerun = $true } | Should Be 1
-        LastStatus | Should Be 'failure The live tests failed. toast failed twice and needs a new commit (exit 1).'
+        LastStatus | Should Be 'failure The live tests failed. toast failed twice on this commit, so it is not run again until there is a new commit. (exit 1).'
         Remove-Item $env:HS_FAKE_LOG
         $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         foreach ($with in @{}, @{ Rerun = $true }) {
@@ -414,14 +414,21 @@ Describe 'release.ps1' {
         Run @{ Status = $true } | Should Be 1
         $script:output | Should Match 'BLOCKED: toast failed twice'
     }
-    It 'never blocks a commit because Flare did not start or a result went missing' {
-        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = Rows (Row "toast" $false "vm" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $false "not-run")
-        Run | Should Be 2
+    It 'blocks a commit only after three checks in which Flare did not start or a result went missing' {
+        $down = Rows (Row "toast" $false "vm" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $false "not-run")
+        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = $down
+        Run | Should Be 1
         $env:HS_FAKE_ROWS = Rows (Row "toast" $false "no-result") (Row "ai-fix" $true)
-        Run | Should Be 2
+        Run | Should Be 1
         LastStatus | Should Match '^error '
         $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         Run | Should Be 0
+        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = $down
+        Run | Should Be 1
+        LastStatus | Should Match "^failure .*Flare didn't start for toast in 3 checks"
+        Remove-Item $env:HS_FAKE_LOG
+        Run | Should Be 1
+        VmLog | Should BeNullOrEmpty
     }
     It 'cleans up what a stopped run left on the VM, and nothing else' {
         $env:HS_FAKE_FAULT = "stale lock from PID 12 (vm.ps1 stop)"
@@ -443,7 +450,7 @@ Describe 'release.ps1' {
     }
     It 'points at the retry screenshot when the retry failed too' {
         $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = Rows (Row "toast" $false "vm" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $true)
-        Run | Should Be 2
+        Run | Should Be 1
         $script:output | Should Match 'toast \(vm\): boom\r?\n\s+\S+toast-retry\.png'
     }
     It 'with -Rerun after a passed check, releases without running the tests again, and says so' {

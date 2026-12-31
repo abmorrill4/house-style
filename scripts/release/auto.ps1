@@ -77,10 +77,10 @@ try {
     $state = $said | ConvertFrom-Json
     if (-not $state.due) { Log "auto: $($state.why)"; exit 0 }
     $null = Invoke-Git $repo fetch --quiet --tags origin main
-    $null = Invoke-Git $repo checkout --quiet --force -B main origin/main
-    $null = Invoke-Git $repo clean -ffdq
-    $commit = "$(Invoke-Git $repo rev-parse HEAD)"
+    $commit = "$(Invoke-Git $repo rev-parse origin/main)"
     if ($commit -ne $state.tip) { Log "auto: main moved just now. The next turn takes it."; exit 0 }
+    $null = Invoke-Git $repo checkout --quiet --force -B main $commit
+    $null = Invoke-Git $repo clean -ffdq
 
     # A commit that was checked before (a stopped run, a restart of the PC) keeps its passes and its count of failures.
     $before = @(Get-ChildItem $ResultsRoot -Recurse -Filter release-check.json -ErrorAction SilentlyContinue | Select-String -SimpleMatch $commit -List)

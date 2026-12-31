@@ -16,7 +16,7 @@ every release. Run it by hand only when the owner asks.
   does not stop the others. A VM or install failure does.
 
   A test gets one rerun per commit. A second failure blocks the release until there is a new commit. A Flare that didn't
-  start isn't counted. A test that failed
+  start blocks it after three checks. A test that failed
   and then passed on the same commit is reported as flaky, with both screenshots and the command to file it.
 
   -Status     only prints what is waiting to be released and what blocks it. No VM. Exit 1 when something blocks.
@@ -232,7 +232,8 @@ function Get-Shot([string]$Folder, [string]$Test, [string]$Suffix) {
 
 # For each test that has failed on this commit: how many tries failed, their screenshots, and where it passed after.
 # A retry inside a run (row.firstTry) is a try like any other. Only a failure of the test itself counts toward blocking
-# it (counted). A Flare that didn't start, or a run that left no result, says nothing about the commit.
+# it (counted). A Flare that didn't start, or a run that left no result, is mostly the VM's fault, so it takes three
+# checks (lost). A change that keeps Flare from starting looks the same, and must not take the VM for ever.
 function Get-History($Checks) {
     $h = @{}
     foreach ($c in $Checks) {
@@ -242,8 +243,8 @@ function Get-History($Checks) {
             $shots = @()
             if ($retried) { $shots += Get-Shot $c.folder $r.test "" }
             if ($r.passed -ne $true) { $shots += Get-Shot $c.folder $r.test $(if ($retried) { "-retry" } else { "" }) }
-            if (-not $h[$r.test]) { $h[$r.test] = [pscustomobject]@{ fails = 0; counted = 0; failed = @(); passed = $null } }
-            if ($r.passed -ne $true -and "vm", "no-result" -notcontains $r.kind) { $h[$r.test].counted++ }
+            if (-not $h[$r.test]) { $h[$r.test] = [pscustomobject]@{ fails = 0; counted = 0; lost = 0; failed = @(); passed = $null } }
+            if ($r.passed -ne $true) { if ("vm", "no-result" -contains $r.kind) { $h[$r.test].lost++ } else { $h[$r.test].counted++ } }
             if ($retried -and "vm", "no-result" -notcontains $r.firstTry.kind) { $h[$r.test].counted++ }
             $h[$r.test].fails += $shots.Count
             $h[$r.test].failed += $shots
@@ -253,8 +254,12 @@ function Get-History($Checks) {
     $h
 }
 
-function Get-Blocked($History) { @($History.Keys | Where-Object { $History[$_].counted -ge 2 } | Sort-Object) }
-function Format-Blocked([string]$Test) { "$Test failed twice on this commit, so it is not run again until there is a new commit." }
+function Test-Blocked($One) { $One.counted -ge 2 -or $One.lost -ge 3 }
+function Get-Blocked($History) { @($History.Keys | Where-Object { Test-Blocked $History[$_] } | Sort-Object) }
+function Format-Blocked([string]$Test, $One) {
+    if ($One.counted -ge 2) { "$Test failed twice on this commit, so it is not run again until there is a new commit." }
+    else { "Flare didn't start for $Test in $($One.lost) checks of this commit, so it is not run again until there is a new commit. Look at the VM first." }
+}
 
 function Write-IssueCommand([string]$Test) {
     Write-Host "           gh issue create -R $slug --title `"Flaky or failing live test: $Test`" --label bug --label area:e2e --label from:owner --body `"$Test failed on commit $($commit.Substring(0, 7)) during a release check.`""
@@ -265,8 +270,8 @@ function Show-Flaky {
     $history = Get-History @(Read-Checks | Where-Object { $_.commit -eq $commit })
     foreach ($t in @($history.Keys | Sort-Object)) {
         $x = $history[$t]
-        if ($x.counted -lt 2 -and -not $x.passed) { continue }
-        Write-Host "release: $(if ($x.counted -ge 2) { "BLOCKED TEST: $t failed $($x.counted) times" } else { "FLAKY: $t passed only on its rerun" })"
+        if (-not (Test-Blocked $x) -and -not $x.passed) { continue }
+        Write-Host "release: $(if (Test-Blocked $x) { "BLOCKED TEST: $t failed $($x.counted + $x.lost) times" } else { "FLAKY: $t passed only on its rerun" })"
         foreach ($s in $x.failed) { Write-Host "           failed: $s" }
         if ($x.passed) { Write-Host "           passed: $($x.passed)" }
         Write-IssueCommand $t
@@ -299,7 +304,8 @@ if ($Status) {
     $lock = Get-VmLock "HSFACTORY" $LockDir   # knows a reused PID by the process start time in the lock
     Remove-Module $module   # left loaded, it would shadow another checkout's copy in the caller's session
     if ($lock -and $lock.Alive) { $blockers += "The test VM is in use." }
-    $blockers += @(Get-Blocked (Get-History $mine) | ForEach-Object { Format-Blocked $_ })
+    $h = Get-History $mine
+    $blockers += @(Get-Blocked $h | ForEach-Object { Format-Blocked $_ $h[$_] })
     if ($mine.Count) {
         $last = $mine[-1]
         Write-Host "release: last check of this commit, $($last.checked): $(if ($last.passed) { 'passed' } else { "failed $(@($last.failed) -join ', ')" })"
@@ -319,7 +325,7 @@ $hold = @(if (-not ($CheckOnly -or $DryRun)) { Get-Hold })
 foreach ($b in @(Get-StaleMedia) + @(Get-GitHubBlockers $commit) + $hold) { Stop-Release $b }
 $history = Get-History $mine
 $blocked = @(Get-Blocked $history)
-if ($blocked.Count) { Stop-Release (($blocked | ForEach-Object { Format-Blocked $_ }) -join " ") "failure" }
+if ($blocked.Count) { Stop-Release (($blocked | ForEach-Object { Format-Blocked $_ $history[$_] }) -join " ") "failure" }
 if ($Rerun -and -not $mine.Count) { Stop-Release "-Rerun needs an earlier check of commit $commit. Run it without -Rerun." }
 
 # ---- the VM
@@ -474,13 +480,14 @@ if (-not $passed) {
     Show-Flaky
     $twice = @(Get-Blocked $history)
     $why = if ($code -eq 201) { "vm.ps1 refused to run the tests (see above)" }
-    elseif ($twice.Count) { "The live tests failed. $($twice -join ', ') failed twice and needs a new commit" }
+    elseif ($twice.Count) { "The live tests failed. $(($twice | ForEach-Object { Format-Blocked $_ $history[$_] }) -join ' ')" }
     elseif ($otherBuilds.Count) { "The release needs plugin build $build, but the tests ran build $($otherBuilds -join ', ')" }
     elseif ($failed.Count) { "The live tests failed: $(@($failed | ForEach-Object { $_.test }) -join ', '). Each gets one rerun on this commit: -Rerun" }
     elseif ($code -eq 200 -or $notRun.Count) { "Tests did not run" }
     elseif ($code -eq 0 -and $missing.Count) { "Tests have no result" }
     else { "The live tests failed" }
-    $again = $code -ne 201 -and $failed.Count -and -not $twice.Count -and -not $fault
+    # A Flare that didn't start gets no rerun at once: the job's next turn tries again.
+    $again = $code -ne 201 -and -not $twice.Count -and -not $fault -and @($failed | Where-Object { "vm", "no-result" -notcontains $_.kind }).Count
     Stop-Release "$why (exit $code). Results: $out$(if ($fault) { " $fault" })" $(if ($twice.Count) { "failure" } else { "error" }) $(if ($again) { 2 } else { 1 })
 }
 if ($fault) { Stop-Release $fault }

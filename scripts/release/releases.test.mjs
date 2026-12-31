@@ -68,6 +68,13 @@ test('stuck is a day of waiting that nobody asked for', () => {
   assert.equal(age(49), '2 days');
 });
 
+test('a release run counts as failed only once it has ended', () => {
+  const run = { commit: A, status: 'in_progress', conclusion: null, url: 'https://x/1', from: before(1), to: before(0) };
+  const n = news(facts({ running: run, lastRun: run }), { release: 'v0.3.25' });
+  assert.deepEqual(n.act, []);
+  assert.match(news(facts({ lastRun: { ...run, status: 'completed', conclusion: 'failure' } }), n.next).act[0], /release run/);
+});
+
 test('each release is told once, oldest first', () => {
   const f = facts({ tag: 'v0.3.26', waiting: [], releases: [rel('0.3.26', 1, '### New\n\n- One\n  thing.\n- Two.\n\n## Install or update\n\n- Not this.'), rel('0.3.25', 6), rel('0.3.24', 60)], latest: 'v0.3.26' });
   const n = news(f, { release: 'v0.3.24' });
@@ -86,6 +93,7 @@ test('a withdrawal that stopped at the hold is told, whatever waits', () => {
   const f = facts({ waiting: [], holds: [hold(9, 1, 'House Style 0.3.25 is withdrawn')] });
   const n = news(f, { release: 'v0.3.25' });
   assert.match(n.say[0], /0\.3\.25 is meant to be withdrawn, but it is still what writers get/);
+  assert.match(n.say[0], /page of 0\.3\.24.*\nhttps:\/\/x\/0\.3\.24$/, 'the good one');
   assert.match(n.act[0], /releases\.mjs withdraw 0\.3\.25/);
   assert.deepEqual(news(f, n.next).say, []);
   assert.deepEqual(news({ ...f, latest: 'v0.3.24' }, { release: 'v0.3.25' }).say, []);
@@ -101,6 +109,7 @@ test('a lost memory says so instead of staying quiet, and what waits is not also
   const n = news(facts({ waiting: [{ note: 'changes/a.md', since: before(30) }] }), {});
   assert.equal(n.say.length, 1);
   assert.match(n.say[0], /watching.*0\.3\.25 is the newest, and 1 change waits/);
+  assert.deepEqual(news(facts({ waiting: [{ note: 'changes/a.md', since: before(30) }] }), n.next).say, []);
 });
 
 test('a stuck release is told once a day, with the reason, and starts afresh after it clears', () => {
@@ -125,10 +134,12 @@ test('failed live tests are Claude\'s to fix, once for each failure', () => {
   const f = facts({ live: { commit: A, state: 'failure', text: 'toast failed twice.' } });
   const n = news(f, { release: 'v0.3.25' });
   assert.deepEqual(n.say, []);
-  assert.match(n.act[0], /failed twice on aaaaaaa\. toast/);
+  assert.match(n.act[0], /live tests failed on aaaaaaa\. toast/);
   assert.deepEqual(news(f, n.next).act, []);
   assert.match(news(facts({ lastRun: { commit: A, conclusion: 'failure', url: 'https://x/1' } }), n.next).act[0], /release run of aaaaaaa failed/);
-  assert.match(news(facts({ ci: 'failed' }), n.next).act[0], /checks on main failed/);
+  const both = facts({ ci: 'failed', live: { commit: B, state: 'failure', text: 'toast failed twice.' } });
+  assert.match(news(both, n.next).act[0], /checks on main failed/, 'an older failure hides none');
+  assert.match(news(facts({ live: { commit: A, state: 'error', text: 'The VM is off.' } }), n.next).act[0], /stopped\. The VM is off\./);
 });
 
 // ---- the whole script, over a stand-in gh

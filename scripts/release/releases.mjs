@@ -22,7 +22,7 @@ export const HOLD = 'hold-releases';
 export const GAP_HOURS = 4;
 export const STUCK_HOURS = 24;
 const OWNER_HOLD = 'Releases are on hold';
-const WITHDRAWN = /^House Style (\d+\.\d+\.\d+) is withdrawn$/;
+const WITHDRAWN = /^House Style v?(\d+\.\d+\.\d+) is withdrawn$/;
 const HOUR = 3600e3;
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SLUG = process.env.HS_RELEASES_SLUG || 'abmorrill4/house-style';   // the tests and trials point it elsewhere
@@ -123,7 +123,7 @@ export function decide(f) {
   const lifted = f.holds.map((h) => h.until).filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0];
   const idle = pending ? Math.min(hours, lifted ? (new Date(f.now) - new Date(lifted)) / HOUR : Infinity) : 0;
   // A release run that a hold stopped is no fault, and its tests stand.
-  const failed = f.lastRun && f.lastRun.commit === f.tip && f.lastRun.conclusion !== 'success'
+  const failed = f.lastRun && f.lastRun.commit === f.tip && f.lastRun.conclusion && f.lastRun.conclusion !== 'success'
     && !f.holds.some((h) => new Date(h.since) <= new Date(f.lastRun.to) && (!h.until || new Date(h.until) >= new Date(f.lastRun.from)));
   let due = false;
   let why;
@@ -132,7 +132,7 @@ export function decide(f) {
   else if (f.running) why = 'GitHub is making a release now.';
   else if (failed) why = `GitHub couldn't finish the release of ${short(f.tip)}.`;
   else if (!withdrawn && quiet < GAP_HOURS) why = `The last release was less than ${GAP_HOURS} hours ago.`;
-  else if (f.commits.length && f.holds.some((h) => WITHDRAWN.test(h.title) && new Date(h.since) > new Date(f.commits[0].at))) why = 'Nothing was merged since the last withdrawal, so main still has the fault.';
+  else if (f.commits.length && f.holds.some((h) => WITHDRAWN.test(h.title) && new Date(h.since) > new Date(f.commits[0].at))) why = 'Nothing was merged since the last withdrawal. Once the fault is fixed on main, the next merge lets releases go again.';
   else if (f.ci === 'running') why = `The checks on ${short(f.tip)} haven't finished.`;
   else if (f.ci === 'failed') why = `The checks on ${short(f.tip)} failed.`;
   else if (f.live && f.live.commit === f.tip && f.live.state === 'failure') why = `The live tests failed on ${short(f.tip)}. ${f.live.text}`;
@@ -169,6 +169,7 @@ export function news(f, told) {
   if (!told.release) {
     say.push(`I'm watching House Style's releases from now on. ${newest.tag.slice(1)} is the newest, and ${d.pending ? `${wait} for the next one` : 'nothing waits for the next one'}.`);
     told = { stuckAt: f.now };   // that says what waits, so it isn't also stuck
+    next.stuckAt = f.now;
   } else {
     for (const r of f.releases.filter((x) => newerFirst(x.tag, told.release) < 0).reverse()) {
       if (d.withdrawn && r.tag === f.tag) { say.push(`House Style ${r.tag.slice(1)} came out and was withdrawn. Writers get ${f.latest.slice(1)}.`); continue; }
@@ -182,7 +183,8 @@ export function news(f, told) {
   const half = f.holds.find((h) => h.open && (WITHDRAWN.exec(h.title) || [])[1] === f.latest.slice(1));
   if (half && ago(told.halfAt) >= STUCK_HOURS - 0.5) {
     const v = f.latest.slice(1);
-    say.push(`House Style ${v} is meant to be withdrawn, but it is still what writers get. On the page of the last good release on GitHub, select Edit, tick "Set as the latest release" and save.\n${newest.url}`);
+    const older = f.releases.find((r) => newerFirst(f.latest, r.tag) < 0);
+    say.push(`House Style ${v} is meant to be withdrawn, but it is still what writers get.${older ? ` On the page of ${older.tag.slice(1)}, select Edit, tick "Set as the latest release" and save.\n${older.url}` : ''}`);
     act.push(`Finish the withdrawal of ${v} from a session that may change releases: releases.mjs withdraw ${v} --to <the last good version> --why "...". See issue #${half.number}.`);
     next.halfAt = f.now;
   }
@@ -200,9 +202,10 @@ export function news(f, told) {
 
   const failed = !d.pending || d.held ? null
     : d.failed ? `The release run of ${short(f.tip)} failed: ${f.lastRun.url} Find out why, then run its failed jobs again or fix the cause.`
-      : f.live && f.live.state === 'failure' ? `The live tests failed twice on ${short(f.live.commit)}. ${f.live.text} Fix the change that broke them, or take it out.`
-        : f.ci === 'failed' ? `The checks on main failed on ${short(f.tip)}, and no release can start until they pass. Find out why and fix it.`
-          : null;
+      : f.ci === 'failed' ? `The checks on main failed on ${short(f.tip)}, and no release can start until they pass. Find out why and fix it.`
+        : f.live && f.live.state === 'failure' ? `The live tests failed on ${short(f.live.commit)}. ${f.live.text} Fix the change that broke them, or take it out.`
+          : f.live && f.live.state === 'error' ? `The release check of ${short(f.live.commit)} stopped. ${f.live.text} The job tries again by itself. Find out why if it stops there again.`
+            : null;
   if (failed && told.acted !== failed) act.push(failed);
   if (failed) next.acted = failed;
   return { say, act, next };
@@ -256,7 +259,7 @@ async function withdraw(bad, good, why) {
   catch (e) { throw new Error(`${bad} is STILL what writers get. This session can't change a release: ${String(e.stderr || e.message).trim()}\nRun this again where gh may, or open ${to.url}, select Edit, tick "Set as the latest release" and save.`); }
   for (let i = 0; i < 10; i++) {
     if (api('releases/latest').tag_name === to.tag) {
-      console.log(`${good} is the latest again. The fix goes out once the pull request that says "Fixes #${held.number}" is merged and tested.`);
+      console.log(`${good} is the latest again. The fix goes out once the pull request that says "Fixes #${held.number}" is merged and tested. If main has the fix already, close the issue and merge anything.`);
       return;
     }
     await new Promise((r) => setTimeout(r, 2000));

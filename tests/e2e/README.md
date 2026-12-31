@@ -213,7 +213,7 @@ the root `CLAUDE.md` says when and how to stop it.
    not stop the others, so one run names every broken test. A VM or install failure stops it.
 4. A test gets one rerun per commit, which the job makes at once. A second failure blocks the release until there is a
    new commit. A test that passed only on its rerun is reported as flaky with both screenshots and the command to file
-   it, here and in `-Status`. A Flare that didn't start, or a run that left no result, isn't counted as a failure of the test.
+   it, here and in `-Status`. A Flare that didn't start, or a run that left no result, blocks it only after three checks, because it is mostly the VM's fault.
 5. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
    setting. When every test did, none is run.
 6. The result goes on the commit as its `live-tests` status on GitHub: `success`, `failure` (it needs a new commit) or `error`
