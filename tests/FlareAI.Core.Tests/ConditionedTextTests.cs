@@ -134,6 +134,10 @@ namespace FlareAI.Core.Tests
         [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam's team.</li></ul>", "<ul><li>Call support or Sam.</li><li MadCap:conditions=\"Default.Internal\">Call Sam's team.</li></ul>", "Sam")]
         [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Ask for SAM first.</li><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "SAM")]
         [InlineData("<div><p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Print\">Call support.</p></div>", "<div><p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Print\">Call support.</p><p MadCap:conditions=\"Default.Print\">Sam helps.</p></div>", "Sam")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Don on 5550199.</li></ul>", "<ul><li>Call support, or ask Don.</li><li MadCap:conditions=\"Default.Internal\">Call Don on 5550199.</li></ul>", "Don")]   // a name, not the start of "don't"
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Won.</li></ul>", "<ul><li>Call Won or support.</li><li MadCap:conditions=\"Default.Internal\">Call Won.</li></ul>", "Won")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call O'Ha.</li></ul>", "<ul><li>Call Ha or support.</li><li MadCap:conditions=\"Default.Internal\">Call O'Ha.</li></ul>", "Ha")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam\u2019s team.</li></ul>", "<ul><li>Call support or Sam.</li><li MadCap:conditions=\"Default.Internal\">Call Sam\u2019s team.</li></ul>", "Sam")]
         public void ARestructure_ThatCopiesWordsOutOfACondition_IsRefused(string block, string answer, string word)
         {
             List<XmlNode> blocks;
@@ -153,6 +157,9 @@ namespace FlareAI.Core.Tests
         [InlineData("<ul><li>Open the settings.</li><li MadCap:conditions=\"Default.Internal\">Don't tell Sam's team.</li></ul>", "<ul><li>If it isn't open, open the app's settings.</li><li MadCap:conditions=\"Default.Internal\">Don't tell Sam's team.</li></ul>")]   // the s of Sam's
         [InlineData("<p>Open Settings. Select Reset. <span MadCap:conditions=\"Default.Internal\">Ask Sam to do this.</span></p>", "<p>To reset this:</p><ol><li>Open Settings.</li><li>Select Reset. <span MadCap:conditions=\"Default.Internal\">Ask Sam to do this.</span></li></ol>")]   // small words say nothing
         [InlineData("<ul><li>Call support or wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Call support.</li><li>Or call and wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>")]   // "call" is in both
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Check that you're ready.</li></ul>", "<ul><li>Call support after we've checked.</li><li MadCap:conditions=\"Default.Internal\">Check that you're ready.</li></ul>")]   // the ends of short forms say nothing
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Check that it\u2019ll start.</li></ul>", "<ul><li>Call support and they\u2019ll help.</li><li MadCap:conditions=\"Default.Internal\">Check that it\u2019ll start.</li></ul>")]
+        [InlineData("<ul><li>Open the settings.</li><li MadCap:conditions=\"Default.Internal\">It wasn't Sam.</li></ul>", "<ul><li>If it wasn't open, open the settings.</li><li MadCap:conditions=\"Default.Internal\">It wasn't Sam.</li></ul>")]
         public void ARestructure_ThatKeepsThemThere_IsOffered(string block, string answer)
         {
             List<XmlNode> blocks;
