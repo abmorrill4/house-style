@@ -45,6 +45,16 @@ Describe "Confirm-MessageBox" {
         }
         ($open -join "; ") | Should Be ""
     }
+    It "presses OK and not Cancel in a box that has both, every time" {
+        $wrong = @()
+        foreach ($i in 1..40) {
+            $box = Show-Box "New Topic $i" "OKCancel"
+            Confirm-MessageBox "New Topic $i" "OK"
+            $said = Read-Box $box
+            if ($said -ne "OK") { $wrong += "$i`: $said" }
+        }
+        ($wrong -join "; ") | Should Be ""
+    }
     It "presses the button it was asked to" {
         $box = Show-Box "Delete Rule" "OKCancel"
         Confirm-MessageBox "Delete Rule" "Cancel"

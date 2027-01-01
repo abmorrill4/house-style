@@ -104,6 +104,61 @@ namespace FlareAI.Flare.Tests
             }, 60000);
         }
 
+        /// <summary>
+        /// Lint Topic fills its list while it runs, not when it ends. One error there went to Flare, and then the pane said
+        /// "No issues found in this topic."
+        /// </summary>
+        [Fact]
+        public void AnErrorWhileATopicsIssuesAreAdded_IsNotFlares_AndThePaneNeverSaysNoIssues()
+        {
+            UiThread.Run(() =>
+            {
+                var topic = new NotHouseStyle.ClosedProject(FlareAI.TestKit.Editor.FlareSimDocument.FromXml(
+                    "<html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><head /><body><h1>Fees</h1><p>Please utilize the menu.</p></body></html>"));
+                var llm = ScriptedLlmClient.NoFindings();
+                var style = new FlareAI.Core.Style.StyleEngine(new[] { StyleGuideFolder() }, StyleGuideFolder());
+                var runner = new ActionRunner(llm, new PromptBuilder(null), 1024, style);
+                Exception escaped = null;
+                ThreadExceptionEventHandler flares = (s, e) => escaped = e.Exception;
+                Application.ThreadException += flares;   // in place of UiThread's: this test reads it
+                try
+                {
+                    using (var panel = new FindingsPanel(runner, topic, () => runner, p => null, null, false))
+                    using (var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false, ClientSize = new Size(500, 800) })
+                    {
+                        panel.Dock = DockStyle.Fill;
+                        form.Controls.Add(panel);
+                        form.Show();
+                        panel.Begin();
+                        // Queued behind the start of the lint and ahead of its first issues.
+                        panel.BeginInvoke((Action)(() => topic.GoneOnceOn = Thread.CurrentThread));
+                        WaitForLint(panel);
+                        Assert.True(topic.GoneOnceOn == null, "nothing read the topic while the issues were added");
+                        Assert.True(escaped == null, "the error went to Flare: " + escaped);
+                        Assert.False(panel.IsBusy);
+                        Assert.Contains(All(panel).OfType<Label>(), l => l.Text == FindingsPanel.NotShown);
+                        Assert.DoesNotContain(All(panel).OfType<Label>(), l => l.Text.StartsWith("No issues found", StringComparison.Ordinal));
+
+                        // Lint Again repeats the lint that failed. This one used no AI, so neither does the repeat.
+                        All(panel).OfType<Button>().Single(b => b.Text == "Lint Again").PerformClick();
+                        WaitForLint(panel);
+                        Assert.True(escaped == null, "the error went to Flare: " + escaped);
+                        Assert.DoesNotContain(All(panel).OfType<Label>(), l => l.Text == FindingsPanel.NotShown);
+                        Assert.NotEmpty(All(panel).OfType<ListView>().First().Items);
+                        Assert.Empty(llm.Requests);
+                    }
+                }
+                finally { Application.ThreadException -= flares; }
+            }, 60000);
+        }
+
+        private static void WaitForLint(FindingsPanel panel)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (!panel.IsBusy && clock.ElapsedMilliseconds < 30000) { Application.DoEvents(); Thread.Sleep(1); }
+            while (panel.IsBusy && clock.ElapsedMilliseconds < 30000) { Application.DoEvents(); Thread.Sleep(10); }
+        }
+
         [Fact]
         public void TheReportBeforeABuild_RunsOnTheOpenProject_WithNoTopic()
         {
@@ -140,7 +195,18 @@ namespace NotHouseStyle
         private readonly IDocumentAdapter _p;
         public bool Gone;
         public ClosedProject(IDocumentAdapter p) { _p = p; }
-        public string SourcePath { get { if (Gone) throw new NullReferenceException(); return _p.SourcePath; } }
+        /// <summary>The thread whose next read fails. The one after that answers again.</summary>
+        public Thread GoneOnceOn;
+        public string SourcePath
+        {
+            get
+            {
+                var once = GoneOnceOn == Thread.CurrentThread;
+                if (once) GoneOnceOn = null;
+                if (Gone || once) throw new NullReferenceException();
+                return _p.SourcePath;
+            }
+        }
         public bool IsEditableTopic { get { return _p.IsEditableTopic; } }
         public TextView TextView { get { return _p.TextView; } }
         public System.Xml.XmlDocument Document { get { return _p.Document; } }

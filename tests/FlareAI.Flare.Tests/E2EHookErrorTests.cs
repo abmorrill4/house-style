@@ -26,17 +26,22 @@ namespace FlareAI.Flare.Tests
             try
             {
                 for (var i = 0; i < 3; i++) Assert.Throws<NullReferenceException>(() => LengthOf(null));
-                Assert.Throws<ArgumentException>(new Action(() => { throw new ArgumentException(); }));
+                Assert.Throws<ArgumentException>(new Action(Refuse));
             }
             finally { AppDomain.CurrentDomain.FirstChanceException -= E2EHook.NoteNull; }
             var ours = E2EHook.NullPlaces().Where(p => p.Contains("LengthOf")).ToList();
             Assert.Single(ours);
             Assert.Contains("NoteNull_KeepsEachPlaceOnce", ours[0]);   // the whole stack, not only the frame that threw
-            Assert.DoesNotContain(E2EHook.NullPlaces(), p => p.Contains("ArgumentException"));
+            Assert.DoesNotContain(E2EHook.NullPlaces(), p => p.Contains("Refuse"));   // only this kind of error is kept
+            E2EHook.ForgetPluginMemory();   // between two live tests in one Flare
+            Assert.Empty(E2EHook.NullPlaces());
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static int LengthOf(string s) { return s.Length; }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void Refuse() { throw new ArgumentException(); }
 
         private sealed class LockedPanel : Panel
         {
