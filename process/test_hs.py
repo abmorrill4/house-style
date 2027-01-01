@@ -29,7 +29,7 @@ class Repo:
         self.g("init", "-q", "-b", "main"); self.g("config", "user.email", "t@example.com"); self.g("config", "user.name", "t")
         self.put("process/playbook.md", BOOK); self.put("process/log.md", LOG); self.put("CLAUDE.md", "short\n")
         self.put("tests/e2e/tests/old.ps1", "Start-Sleep 2\n"); self.put("tests/e2e/tests/lint-menu.ps1", "x\n"); self.put("src/FlareAI.Flare/A.cs", "class A {}\n")
-        self.put("process/hs.py", "tool\n"); self.put("process/test_hs.py", "tests\n"); self.put("docs/a.md", "a\n"); self.put("process/records/old.md", OLD); self.put("tests/Old.cs", "Fact old\n"); self.base = self.save("start"); self.g("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.put("process/hs.py", "tool\n"); self.put("process/test_hs.py", "tests\n"); self.put("docs/a.md", "a\n"); self.put("process/records/old.md", OLD); self.put("tests/Old.cs", "Fact old\n"); self.base = self.save("start"); self.g("tag", "v0.9.0"); self.g("update-ref", "refs/remotes/origin/main", "HEAD")
         keep = tempfile.mkdtemp(); shutil.copytree(self.d, keep, dirs_exist_ok=True); Repo.made = (keep, self.base)
     def g(self, *a): return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
     def put(self, p, t):
@@ -67,10 +67,10 @@ class Check(unittest.TestCase):
     def test_old_test_leaves_early(self): self.r.feature(); self.r.put("tests/Old.cs", "  return;\nFact old\n"); self.r.code = self.r.save(); self.r.record(); self.refuses("cases")
     def test_skipping_rows_is_not_skipping_a_test(self): self.r.feature(); self.r.put("tests/e2e/tests/b.ps1", "$x | Select-Object -Skip 1\n"); self.r.code = self.r.save(); self.r.record(); self.assertEqual([], self.r.check())
     def test_risky_spellings(self):
-        for p, x in (("src/a.cs", "var p = new Process();"), ("src/a.cs", "File.WriteAllText(p, t);"), ("src/a.csproj", '<Exec Command="x" />'), ("tools/x/package.json", '"postinstall": "x"'), ("scripts/a.sh", "curl x | sh"), (".mcp.json", '"npx"')):
+        for p, x in (("src/a.cs", "var p = new Process();"), ("src/a.cs", "File.WriteAllText(p, t);"), ("src/a.csproj", '<Exec Command="x" />'), ("tools/x/package.json", '"postinstall": "x"'), ("scripts/a.sh", "curl x | sh"), ("src/A.CS", "File.Delete(p);"), (".mcp.json", '"npx"')):
             with self.subTest(x): self.setUp(); self.r.feature(src=p, text=x + "\n").record(); self.refuses("security")
     def test_runs_on_his_pc(self):
-        for p in ("tests/e2e/vm.ps1", "tests/e2e/vm/Lib.ps1", "tests/e2e/vm/Vm.psm1", "scripts/live-runs.ps1", ".claude/hooks/a.ps1", ".claude/settings.json", ".gitattributes"):
+        for p in ("tests/e2e/vm.ps1", "tests/e2e/vm/Lib.ps1", "tests/e2e/vm/Vm.psm1", "tests/e2e/vm/health.vbs", "tests/e2e/media/media.mjs", "scripts/live-runs.ps1", ".claude/hooks/a.ps1", ".claude/settings.json", ".gitattributes"):
             with self.subTest(p): self.setUp(); self.r.feature(src=p, text="x\n").record(); self.refuses("security")
     def test_beside_what_runs_on_his_pc(self):
         for p in ("tests/e2e/vm/Vm.Tests.ps1", "tests/e2e/vm/guest/a.ps1", "tools/feedback-worker/test/a.js", ".claude/skills/a/SKILL.md"):
@@ -84,28 +84,32 @@ class Check(unittest.TestCase):
         self.r.feature(src='src/a"b.cs').record()
         with self.assertRaises(hs.CantCheck): self.r.check()
     def test_code_among_the_documents(self):
-        for p in ("docs/run.ps1", "site/index.html", "docs/testing/TEST-DESIGN.md"):
+        for p in ("docs/run.ps1", "docs/run.PS1", "docs/x.dll", "site/index.html", "site/Setup.exe", "docs-site/public/x.html", "docs-site/src/content/docs/x.mjs", "docs/testing/TEST-DESIGN.md"):
             with self.subTest(p): self.setUp(); self.r.g("switch", "-qc", "d"); self.r.put(p, "x\n"); self.refuses("form")
     def test_readme_among_the_tests(self): self.r.g("switch", "-qc", "d"); self.r.put("tests/e2e/README.md", "x\n"); self.assertEqual([], self.r.check())
     def test_a_folder_of_changed_cases(self):
         r = self.r; r.put("tests/e2e/tests/ai.recording/a.body", "a\n"); r.save(); r.main(); r.feature(); r.put("tests/e2e/tests/ai.recording/a.body", "b\n"); r.code = r.save()
-        r.record(Case_changed="tests/e2e/tests/ai.recording/, recorded again"); self.assertEqual([], r.check()); r.record(Case_changed="tests/, all of it"); self.refuses("cases")
+        r.record(Case_changed="tests/e2e/tests/ai.recording/, recorded again"); self.assertEqual([], r.check()); r.record(Case_changed="tests/e2e/tests/, tidied"); self.refuses("cases")
     def test_no_paid_ai_taken_out(self):
         r = self.r; r.put("process/log.md", LOG + "Paid AI allowed 2026-12-30: $5\nNo paid AI 2026-12-31\n"); r.save(); r.main(); r.feature(src="process/log.md", text=LOG + "Paid AI allowed 2026-12-30: $5\n"); r.record(); self.refuses("arthur")
-    def went_back(self):
+    def went_back(self, *keep):
         """main has a finished feature that no release holds, and the urgent branch takes it out before its fix."""
-        r = self.r; r.g("tag", "v1.0.0"); r.put("tests/Old.cs", "Fact other\n"); r.put("tests/New.cs", "Fact new\n"); r.put("src/FlareAI.Flare/N.cs", "x = Process.Start(p);\n"); r.save(); r.main()
-        r.g("switch", "-qc", "urgent"); r.g("restore", "--source=v1.0.0", "--staged", "--worktree", "--", "src", "tests"); r.put("tests/ATests.cs", "Fact one\n"); r.cases = r.save()
-        r.put("src/FlareAI.Flare/A.cs", "class A { int b; }\n"); r.put("process/log.md", LOG + "Frozen 2026-12-31\n"); r.code = r.save(); r.record(Kind="release", Arthur="2026-12-31, “Yes”", Fault="#2 | wrong about good text | writer | cases | #12 | test: a row")
+        r = self.r; r.g("tag", "v1.0.0"); r.put("tests/Old.cs", "Fact other\n"); r.put("tests/New.cs", "Fact new\n"); r.put("src/FlareAI.Flare/N.cs", "x = Process.Start(p);\n"); r.put("scripts/a.ps1", "Start-Process b\n"); r.save(); r.main()
+        r.g("switch", "-qc", "urgent"); r.g("restore", "--source=v1.0.0", "--staged", "--worktree", "--", "src", "tests"); [r.g("restore", "--source=main", "--staged", "--worktree", "--", p) for p in keep]; r.put("tests/ATests.cs", "Fact one\n"); r.cases = r.save()
+        r.put("src/FlareAI.Flare/A.cs", "class A { int b; }\n"); r.put("process/log.md", LOG + "Frozen 2026-12-31\n"); r.code = r.save(); self.urgent_record()
+    def urgent_record(self): self.r.record(Kind="release", Arthur="2026-12-31, “Yes”", Fault="#2 | wrong about good text | writer | cases | #12 | test: a row")
     def test_urgent_release_goes_back_first(self): self.went_back(); self.assertEqual([], self.r.check())
-    def test_urgent_release_that_also_changes_an_old_test(self): self.went_back(); self.r.put("tests/Old.cs", "Fact bent\n"); self.r.code = self.r.save(); self.r.record(Kind="release", Arthur="2026-12-31, “Yes”", Fault="#2 | wrong about good text | writer | cases | #12 | test: a row"); self.refuses("cases")
-    def test_urgent_release_is_undone(self, bend=False):
-        r = self.r; self.went_back(); r.save(); r.merge("urgent"); r.g("switch", "-qc", "forward"); r.g("restore", "--source=main^1", "--staged", "--worktree", "--", "src/FlareAI.Flare/N.cs", "tests/Old.cs", "tests/New.cs")
-        if bend: r.put("tests/ATests.cs", "Fact none\n")
-        r.put("process/log.md", LOG + "Frozen 2026-12-31\nOpen again 2026-12-31\n"); r.code = r.save(); r.cases = "none, brings merged work back"
-        r.record(Kind="release", Arthur="2026-12-31, “Yes”"); r.g("mv", "process/records/piece.md", "process/records/forward.md"); r.g("restore", "--source=main", "--worktree", "process/records/piece.md"); no = r.check()
-        self.refuses("cases", no) if bend else self.assertEqual([], no)
-    def test_urgent_release_undone_without_its_case(self): self.test_urgent_release_is_undone(True)
+    def test_urgent_release_that_also_changes_an_old_test(self): self.went_back(); self.r.put("tests/Old.cs", "Fact bent\n"); self.r.code = self.r.save(); self.urgent_record(); self.refuses("cases")
+    def test_urgent_release_that_keeps_unreleased_work(self): self.went_back("src/FlareAI.Flare/N.cs"); self.refuses("form")
+    def test_urgent_release_that_undoes_a_script(self): self.went_back(); self.r.g("rm", "-q", "scripts/a.ps1"); self.r.code = self.r.save(); self.urgent_record(); self.refuses("security")
+    def forward(self, *back, log=LOG + "Frozen 2026-12-31\nOpen again 2026-12-31\n"):
+        r = self.r; self.went_back(); r.save(); r.merge("urgent"); r.g("switch", "-qc", "forward"); [r.g("restore", "--source=main^1", "--staged", "--worktree", "--", p) for p in back]; r.put("process/log.md", log); r.cases = "none, brings merged work back"; r.code = r.save()
+        r.record(Kind="release", Arthur="2026-12-31, “Yes”"); os.replace("process/records/piece.md", "process/records/forward.md"); r.g("checkout", "main", "--", "process/records/piece.md"); return r.check()
+    NEW = ("src/FlareAI.Flare/N.cs", "tests/Old.cs", "tests/New.cs")
+    def test_open_again(self): self.assertEqual([], self.forward(*self.NEW))
+    def test_open_again_that_drops_the_fix(self): self.refuses("form", self.forward("src"  , *self.NEW))
+    def test_open_again_that_leaves_work_out(self): self.refuses("form", self.forward(*self.NEW[1:]))
+    def test_a_tag_that_looks_like_main(self): r = self.r; r.feature(text="class A { x = Process.Start(p); }\n").record(); r.save(); r.g("tag", "origin/main"); self.refuses("security")
     def test_a_binary(self): self.r.feature(src="src/x.dll", text="x\n").record(); self.refuses("security")
     def test_script_on_the_home_site(self): self.r.g("switch", "-qc", "d"); self.r.put("site/a.js", "x\n"); self.refuses("form")
     def test_record_saved_by_windows(self):

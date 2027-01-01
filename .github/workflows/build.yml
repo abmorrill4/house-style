@@ -236,12 +236,12 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         # main's own copy judges the change, so a branch can't loosen the rule it has to pass.
         run: |
-          git rev-parse --verify origin/main > /dev/null
-          if [ -z "$(git ls-tree origin/main process/hs.py)" ]; then
+          git rev-parse --verify refs/remotes/origin/main > /dev/null
+          if [ -z "$(git ls-tree refs/remotes/origin/main process/hs.py)" ]; then
             echo "::notice::main has no playbook yet, so nothing can judge this change but the agent that reads it."; exit 0
           fi
-          git show origin/main:process/hs.py > "$RUNNER_TEMP/hs.py"
-          python3 "$RUNNER_TEMP/hs.py" check --base origin/main --head "$HEAD_SHA" --github api
+          git show refs/remotes/origin/main:process/hs.py > "$RUNNER_TEMP/hs.py"
+          python3 "$RUNNER_TEMP/hs.py" check --base refs/remotes/origin/main --head "$HEAD_SHA" --github api
       - name: The tool's own good and bad cases
         if: ${{ !cancelled() }}
         run: python3 process/test_hs.py && python3 process/test_measure.py

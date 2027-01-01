@@ -26,11 +26,11 @@ FOUND_BY = ("writer", "Arthur", "Flare", "look", "ordinary tests", "other work")
 FIELDS = {"Piece", "Kind", "Playbook", "Plan", "Replanned", "Cases", "Case changed", "Compared", "Look", "Security look", "Flare", "Skipped", "Arthur", "Fault", "Reverts"}
 NEEDED = ("Piece", "Kind", "Playbook", "Plan", "Cases", "Compared", "Security look", "Flare")
 CAN_SKIP = {"cases", "compared", "flare", "prompt"}                                        # with a reason, and counted. Nothing else
-ARTHURS = re.compile(r"^(src/FlareAI\.Core/Update/|src/FlareAI\.Flare/UpdateFlow|tools/FlareAI\.Updater/|installer/|scripts/(release|package\.ps1|install-plugin\.ps1|zip\.ps1)|\.github/(workflows/release\.yml|CODEOWNERS))")
-RISKY_PATH = re.compile(r"^(src/FlareAI\.Core/(Update|Feedback|Settings)/|src/FlareAI\.Core/(SafePath|Paths)\.cs|src/FlareAI\.Core/Editing/SafeXml|src/FlareAI\.Core/Actions/(Git|Guide|Team)|tools/(FlareAI\.Updater|feedback-worker)/|installer/|scripts/(release|package|install-plugin|zip)|\.github/workflows/)")
-HIS_PC = re.compile(r"^(tests/e2e/(vm\.ps1|Reuse\.ps1|vm/(?!.*\.Tests\.ps1)[^/]+\.psm?1$)|scripts/(live-runs|FlareApp)|\.claude/(hooks/|settings)|\.mcp\.json)|(^|/)\.gitattributes$")      # runs on Arthur’s PC beside his own things, or changes what a diff shows
+ARTHURS = re.compile(r"^(src/FlareAI\.Core/Update/|src/FlareAI\.Flare/UpdateFlow|tools/FlareAI\.Updater/|installer/|scripts/(release|package\.ps1|install-plugin\.ps1|zip\.ps1)|\.github/(workflows/release\.yml|CODEOWNERS))", re.I)
+RISKY_PATH = re.compile(r"^(src/FlareAI\.Core/(Update|Feedback|Settings)/|src/FlareAI\.Core/(SafePath|Paths)\.cs|src/FlareAI\.Core/Editing/SafeXml|src/FlareAI\.Core/Actions/(Git|Guide|Team)|tools/(FlareAI\.Updater|feedback-worker)/|installer/|scripts/(release|package|install-plugin|zip)|\.github/workflows/)", re.I)
+HIS_PC = re.compile(r"^(tests/e2e/(vm\.ps1|Reuse\.ps1|vm/(?!.*\.Tests\.ps1)[^/]+\.(psm?1|vbs|cmd)$|media/[^/]+\.(mjs|js|py|ps1)$)|scripts/(live-runs|FlareApp)|\.claude/(hooks/|settings)|\.mcp\.json)|(^|/)\.gitattributes$", re.I)      # runs on Arthur’s PC beside his own things, or changes what a diff shows
 RISKY_CODE = re.compile(r"Process\.Start|new Process\b|File\.(Write|Append|Create|Open)|\bfetch\(|\beval\(|\bcurl\b|\bwget\b|\bnpx\b|<Exec\b|PackageReference|\"(pre|post)?install\"|ProcessStartInfo|Start-Process|Invoke-Expression|\biex\b|WebRequest|WebClient|HttpClient|Invoke-RestMethod|TcpClient|Socket\(|DllImport|ProtectedData|Assembly\.Load|File\.(Delete|Move|Replace|Copy)|Directory\.(Delete|Move)|Registry|XslCompiled|XmlResolver|DtdProcessing|TypeNameHandling|child_process|\bexec(Sync|File)?\(|\bspawn\(|subprocess|os\.system", re.I)
-CODE_FILE = (".cs", ".ps1", ".psm1", ".cmd", ".bat", ".sh", ".py", ".js", ".mjs", ".ts", ".yml", ".iss", ".csproj", ".props", ".targets", "package.json", ".mcp.json")
+CODE_FILE = (".cs", ".ps1", ".psm1", ".cmd", ".bat", ".sh", ".py", ".js", ".mjs", ".cjs", ".ts", ".vbs", ".yml", ".iss", ".csproj", ".props", ".targets", "package.json", ".mcp.json")
 PICTURES = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".webm", ".mp4", ".mp3", ".wav", ".woff", ".woff2", ".pdf", ".docx", ".xlsx")
 BINARY = (".dll", ".exe", ".msi", ".zip", ".nupkg")
 SHARED_READING = re.compile(r"^(src/FlareAI\.Core/(Style|Editing|Nlp)/|styleguide/)")
@@ -51,7 +51,8 @@ class CantCheck(Exception): pass
 R = collections.namedtuple("R", "rule text")            # one reason to refuse
 def cant(why): raise CantCheck(why)
 
-def run(*a): return subprocess.run(["git", "-c", "core.quotepath=off", "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+def full(ref): return "refs/remotes/" + ref if ref.startswith("origin/") else ref      # a tag of the same name would win
+def run(*a): return subprocess.run(["git", "-c", "core.quotepath=off", "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", *map(full, a)], capture_output=True, text=True, encoding="utf-8", errors="replace")
 def git(*a, ok=(0,)):
     r = run(*a)
     if r.returncode not in ok: raise CantCheck("git %s: %s" % (" ".join(a[:3]), r.stderr.strip()[:200]))
@@ -76,15 +77,13 @@ def tree(commit):
     return TREES[commit]
 
 def sort_of(path):
+    p = path.lower()
     if path.startswith(RECORDS) or path == LOG: return "record"
-    if path.startswith("process/test_"): return "tests"
-    if path.startswith("site/") and path.endswith((".js", ".html")): return "product"
-    if path == "docs/testing/TEST-DESIGN.md": return "process"
-    if path.startswith(("docs/", "docs-site/public/", "changes/")) and path.endswith(CODE_FILE): return "product"
-    if path.startswith("tests/") and path.endswith("/README.md"): return "words"
-    if path == "CLAUDE.md" or path.endswith("/CLAUDE.md") or path.startswith(("process/", ".claude/", ".github/")): return "process"
-    if path.startswith(("docs/", "docs-site/src/content/", "docs-site/src/assets/", "docs-site/public/", "site/", "changes/")) or path in ("README.md", "PLAN.md"): return "words"
-    if path.startswith(("tests/", "corpus/")) or "/test/" in path: return "tests"
+    if p.startswith("process/test_"): return "tests"
+    if p == "claude.md" or p.endswith("/claude.md") or p.startswith(("process/", ".claude/", ".github/")) or p == "docs/testing/test-design.md": return "process"
+    if p.startswith(("docs/", "docs-site/src/content/", "docs-site/src/assets/", "docs-site/public/", "site/", "changes/")) or p in ("readme.md", "plan.md"): return "product" if p.endswith(CODE_FILE + BINARY + (".html", ".htm")) else "words"
+    if p.startswith("tests/") and p.endswith("/readme.md"): return "words"
+    if p.startswith(("tests/", "corpus/")) or "/test/" in p: return "tests"
     return "product"
 CODE = ("product", "tests", "process")
 def own_lines(base, commit, only=None):
@@ -170,7 +169,7 @@ def check(base, head, github=None, rows=None, passes=None, gone=()):
     for p in files:
         if p.startswith(RECORDS) and p not in recs and kind != "revert": say("form", "%s belongs to another change" % p)
     for p in files:
-        if p.endswith(CODE_FILE) and any("\0" in l for l in mine.get(p, [])): say("form", "%s isn’t saved as UTF-8, so nobody can see what changed in it" % p)
+        if p.lower().endswith(CODE_FILE) and any("\0" in l for l in mine.get(p, [])): say("form", "%s isn’t saved as UTF-8, so nobody can see what changed in it" % p)
     want = version(base) or version(h) or cant("no version line in " + BOOK)
     if version(h) != want and BOOK not in files: say("playbook", "main’s playbook is newer than the branch’s. Bring in main, then read what changed in process/log.md")
     if one("Playbook") != want: say("playbook", "written for playbook %s, and main has %s. Bring in main, read what changed in process/log.md, then change the line" % (one("Playbook") or "?", want))
@@ -179,11 +178,19 @@ def check(base, head, github=None, rows=None, passes=None, gone=()):
 
     # cases first, seen failing, and not bent to fit afterwards
     cases = one("Cases"); c = sha(cases) if re.fullmatch(SHA, cases) else None
-    named_ok = {x.split(",")[0].strip() for x in f["Case changed"] if x.partition(",")[2].strip()}; excused = {p for p in {*files, *(changed(base, c) if c else ())} if p in named_ok or any(x.endswith("/") and x.count("/") > 2 and p.startswith(x) for x in named_ok)}
-    log = "\n".join(mine.get(LOG, [])); urgent = kind == "release" and re.search(r"^\+Frozen ", log, re.M); back = None      # an urgent release first goes back to the last one, and later forward again
-    if urgent: back = sha(run("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", start).stdout.strip() or "no-tag")
-    elif kind == "release" and re.search(r"^\+Open again ", log, re.M): back = sha((git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", start, "--", LOG).strip() or "no-freeze") + "^1")
-    put_back = lambda commit, p: bool(back) and tree(commit).get(p) == tree(back).get(p)
+    named_ok = {x.split(",")[0].strip() for x in f["Case changed"] if x.partition(",")[2].strip()}; excused = {p for p in {*files, *(changed(base, c) if c else ())} if p in named_ok or any(re.search(r"[.-]recordings?/$", x) and p.startswith(x) for x in named_ok)}
+    log = "\n".join(mine.get(LOG, [])); urgent = kind == "release" and re.search(r"^\+Frozen ", log, re.M); reopen = kind == "release" and not urgent and re.search(r"^\+Open again ", log, re.M)
+    back = None                                                                  # an urgent release first goes back to the last one, and "Open again" brings the rest back
+    if urgent: back = last_tag(start) or cant("no v* tag to go back to")
+    elif reopen:
+        ice = git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", start, "--", LOG).strip() or cant("main was never frozen"); back = sha(ice + "^1"); was = last_tag(back) or cant("no v* tag to go back to")
+    put_back = lambda commit, p: bool(back) and SHIPPED.match(p) and tree(commit).get(p) == tree(back).get(p)
+    if back:
+        now, main = tree(h), tree(start); every = sorted(p for p in {*now, *main, *tree(back)} if SHIPPED.match(p) and not p.startswith("changes/"))
+        left = [p for p in every if now.get(p) != tree(back).get(p) and now.get(p) == main.get(p) and not (reopen and tree(ice).get(p) != tree(was).get(p))]
+        if left: say("form", "%s: %d files, such as %s" % ("still holds work that no release has" if urgent else "doesn’t bring back what the freeze took out", len(left), left[0]))
+        lost = [p for p in every if reopen and now.get(p) == tree(back).get(p) != tree(ice).get(p) and tree(ice).get(p) != tree(was).get(p)]
+        if lost: say("form", "drops the urgent fix again: " + ", ".join(lost[:4]))
     if undo: pass
     elif cases.startswith("none, "):
         if kind in ("feature", "fix") or urgent: say("cases", "a %s needs cases that failed first" % kind)
@@ -232,7 +239,7 @@ def check(base, head, github=None, rows=None, passes=None, gone=()):
             if late: say("look", "changed since the last look: " + ", ".join(late[:5]))
 
     # what each kind of risk asks for
-    risky = {p for p in files if not put_back(h, p) and (HIS_PC.search(p) or sort_of(p) in ("product", "process") and p not in ("process/hs.py", "process/measure.py") and (RISKY_PATH.search(p) or p.endswith(CODE_FILE) and RISKY_CODE.search("\n".join(mine.get(p, []))) or p.endswith(BINARY)))}
+    risky = {p for p in files if not put_back(h, p) and (HIS_PC.search(p) or sort_of(p) in ("product", "process") and p not in ("process/hs.py", "process/measure.py") and (RISKY_PATH.search(p) or p.lower().endswith(CODE_FILE) and RISKY_CODE.search("\n".join(mine.get(p, []))) or p.lower().endswith(BINARY)))}
     sec = one("Security look"); m = re.fullmatch(r"(%s), clean" % SHA, sec); sc = m and sha(m.group(1))
     if m and (not sc or not inside(sc, h) or inside(sc, base)): say("security", "the security look was at a commit that isn’t on this branch")
     elif m:
@@ -282,6 +289,8 @@ def check(base, head, github=None, rows=None, passes=None, gone=()):
 def kind_for(rows):
     """What a branch's record calls itself, from the kinds of its pieces."""
     k = {r["Kind"].strip() for r in rows}; return "feature" if "feature" in k else "fix" if "fix" in k else None
+def last_tag(ref): return sha(run("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", ref).stdout.strip() or "no-tag")
+SHIPPED = re.compile(r"^(src|styleguide|tools|tests|corpus|ref|installer|changes)/|^Directory\.Build\.props$")      # what release-house-style puts back
 def frozen(ref): return (re.findall(r"^(Frozen|Open again) \d{4}-\d\d-\d\d", show(ref, LOG) or "", re.M) or [""])[-1] == "Frozen"
 def paid(ref):
     """Whether Arthur has allowed paid AI. Main's log says so, and without a line the answer is no."""

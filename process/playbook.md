@@ -63,7 +63,7 @@ Not checked: <what>
 ```
 Lines for when they apply, each above the empty line:
 ```
-Case changed: <file, or a folder such as tests/e2e/tests/ai.recording/>, <why>
+Case changed: <file, or a folder of saved answers such as tests/e2e/tests/ai.recording/>, <why>
 Skipped: cases | compared | flare | prompt, <why>
 Fault: <issue>, private or no issue | <cause> | <found by> | <should have been caught by> | <came in with> | <design, type, build check, test or words>: <what changed>
 Arthur: <date>, “<only the words of his yes, because this is public>”
