@@ -355,29 +355,6 @@ namespace FlareAI.Core.Tests
             Add(known, "wrote over a file it could not read", "GuideRequests.Approve turn on", State.Malformed);
             Add(known, "wrote over a file it could not read", "RuleChanges.Change", State.Malformed);
 
-            // A requests or feedback folder that has gone missing is made again, and the writer is told it was sent.
-            Add(known, "made files where the feedback folder is missing", "FeedbackLog.Record", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "FeedbackLog.Record", State.Missing, State.ParentMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Approve level", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "GuideRequests.Approve level", State.Missing, State.ParentMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Approve new rule", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "GuideRequests.Approve new rule", State.Missing, State.ParentMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Approve turn on", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "GuideRequests.Approve turn on", State.Missing, State.ParentMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Approve wording", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "GuideRequests.Approve wording", State.Missing, State.ParentMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Check", State.FeedbackMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Decline", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "GuideRequests.Decline", State.Missing, State.ParentMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Send", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "GuideRequests.Send", State.Missing, State.ParentMissing);
-            Add(known, "made files where the feedback folder is missing", "GuideRequests.Withdraw", State.FeedbackMissing);
-            Add(known, "made files where the folder is missing", "GuideRequests.Withdraw", State.Missing, State.ParentMissing);
-
-            Add(known, "made files where the feedback folder is missing", "RuleSaver.Add by a non-owner", State.FeedbackMissing);
-            Add(known, "made files where the feedback folder is missing", "RuleChanges.Change by a non-owner", State.FeedbackMissing);
-            Add(known, "made files where the feedback folder is missing", "RuleChanges.Restore by a non-owner", State.FeedbackMissing);
-
             // Turning a rule back on when its file is gone or broken gives a raw file or XML error, not GuideWriteException.
             Add(known, "threw DirectoryNotFoundException", "RuleChanges.Restore", State.Missing, State.GuideMissing, State.ParentMissing, State.FileInPlace, State.EmptyFolder);
             Add(known, "threw FileNotFoundException", "RuleChanges.Restore", State.ExpectedFilesMissing);
@@ -388,14 +365,8 @@ namespace FlareAI.Core.Tests
             Add(known, "threw FileNotFoundException", "RuleOverrides.TurnBackOn row", State.ExpectedFilesMissing);
             Add(known, "threw XmlException", "RuleOverrides.TurnBackOn row", State.EmptyFiles, State.Malformed);
 
-            // A request decision gives a raw IOException or XmlException when a file is where the folder was or the topic is broken.
-            Add(known, "threw IOException", "GuideRequests.Approve level", State.FileInPlace);
-            Add(known, "threw IOException", "GuideRequests.Approve new rule", State.FileInPlace);
-            Add(known, "threw IOException", "GuideRequests.Approve turn on", State.FileInPlace);
-            Add(known, "threw IOException", "GuideRequests.Approve wording", State.FileInPlace);
+            // Approving a wording gives a raw XmlException when the topic is broken.
             Add(known, "threw XmlException", "GuideRequests.Approve wording", State.EmptyFiles, State.Malformed);
-            Add(known, "threw IOException", "GuideRequests.Decline", State.FileInPlace);
-            Add(known, "threw IOException", "GuideRequests.Withdraw", State.FileInPlace);
             return known;
         }
 

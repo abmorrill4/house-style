@@ -336,5 +336,11 @@ namespace FlareAI.Core.Style
         {
             return new GuideWriteException(folder, UnreachableMessage + " Check that " + folder + " is available, then try again.");
         }
+
+        /// <summary>The team's feedback folder isn't there (offline, renamed): nothing is written.</summary>
+        public static GuideWriteException UnreachableFeedback(string folder)
+        {
+            return new GuideWriteException(folder, "House Style can't reach the team feedback folder. Check that " + folder + " is available, then try again.");
+        }
     }
 }

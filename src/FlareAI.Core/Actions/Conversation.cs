@@ -143,8 +143,13 @@ namespace FlareAI.Core.Actions
             var rejected = new HashSet<string>(StringComparer.Ordinal);
             var changes = Contracts.ReadRewrite(json, conv.Map, errors, out restructure, out note, rejected);
             if (errors.Count > 0) Diagnostics.Log("converse: " + errors.Count + " contract breach(es); kept the valid changes");
+            var emptied = (json["changes"] as JArray ?? new JArray()).Any(c =>
+            {
+                var id = (string)c["run_id"] ?? "";
+                return rejected.Contains(id) && !changes.ContainsKey(id) && string.IsNullOrWhiteSpace((string)c["text"]);
+            });
             var leftOut = rejected.Where(id => !changes.ContainsKey(id)).Select(id => NotMade(conv.Map, id)).Distinct().ToList();
-            var proposal = (string)json["kind"] == "change" && changes.Count > 0 && !restructure ? ProposalFromChanges(conv.Blocks, conv.Map, changes, rejected) : null;
+            var proposal = (string)json["kind"] == "change" && changes.Count > 0 && !restructure ? ProposalFromChanges(conv.Blocks, conv.Map, changes, rejected, emptied) : null;
             if (proposal != null) leftOut = proposal.Held.Concat(leftOut).ToList();
             var why = string.Join("  ", leftOut.ToArray());
 
@@ -175,7 +180,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>A proposal from new text for runs: each changed run's text replaced on a clone, planned as word-level changes, held back where only the author may decide.</summary>
-        private RewriteProposal ProposalFromChanges(IList<XmlNode> blocks, RunMap map, Dictionary<string, string> changes, ICollection<string> rejected)
+        private RewriteProposal ProposalFromChanges(IList<XmlNode> blocks, RunMap map, Dictionary<string, string> changes, ICollection<string> rejected, bool emptied)
         {
             // A rewording is written whole or not at all, block by block.
             Func<string, int> blockOf = id =>
@@ -187,12 +192,18 @@ namespace FlareAI.Core.Actions
                 return -1;
             };
             var refused = new HashSet<int>(rejected.Where(id => !changes.ContainsKey(id)).Select(blockOf));
+            if (emptied) refused.Add(-1);   // its words may be in another paragraph now, and would be there twice
             var asked = changes.Keys.ToList();
             var proposal = new RewriteProposal
             {
                 OriginalBlocks = blocks, View = AcceptedView.Of(blocks), Validation = new ValidationResult(), Notes = new List<string>(),
                 RemainingLint = new List<StyleFinding>(), WordPlan = new List<StyleFinding>()
             };
+            if (map.PartlyConditioned && changes.Count > 0)
+            {
+                proposal.Held.Add(PartHasCondition(blocks[0]));
+                changes.Clear();
+            }
             foreach (var id in changes.Keys.ToList())
             {
                 var held = MeaningGuard.Check(map.Texts[id], changes[id], MeaningGuard.InCode(map.Runs[id]), ActionRunner.KeptLead);

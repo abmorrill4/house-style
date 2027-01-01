@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using FlareAI.Core.Settings;
 using Newtonsoft.Json;
 
 namespace FlareAI.Core.Actions
@@ -15,22 +16,37 @@ namespace FlareAI.Core.Actions
         private readonly string _path;
         private readonly HashSet<string> _keys;
         private readonly object _gate = new object();
+        /// <summary>What stopped the file from being read: until it has been, it isn't written over.</summary>
+        private KeptFile _unread;
 
-        private Dismissals(string path, IEnumerable<string> keys)
+        private Dismissals(string path)
         {
             _path = path;
-            _keys = new HashSet<string>(keys ?? new string[0], StringComparer.Ordinal);
+            _keys = new HashSet<string>(StringComparer.Ordinal);
+            Read();
         }
 
-        public static Dismissals Load(string path)
+        public static Dismissals Load(string path) { return new Dismissals(path); }
+
+        /// <summary>Adds what the file holds to what is remembered.</summary>
+        private void Read()
         {
+            _unread = KeptFile.None;
             try
             {
-                if (path != null && File.Exists(path))
-                    return new Dismissals(path, JsonConvert.DeserializeObject<List<string>>(File.ReadAllText(path, Encoding.UTF8)));
+                if (_path != null && File.Exists(_path))
+                    _keys.UnionWith(JsonConvert.DeserializeObject<List<string>>(File.ReadAllText(_path, Encoding.UTF8)) ?? new List<string>());
             }
-            catch (Exception ex) { Diagnostics.Log("dismissed.json", ex); }
-            return new Dismissals(path, null);
+            catch (Exception ex) { Diagnostics.Log("dismissed.json", ex); _unread = KeptFiles.Why(ex); }
+        }
+
+        private void Write()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path));
+            if (_unread == KeptFile.NotRead) throw new IOException("The ignored issues couldn't be read, so they weren't saved over.");
+            if (_unread == KeptFile.Damaged) KeptFiles.SetAside(_path);
+            _unread = KeptFile.None;
+            File.WriteAllText(_path, JsonConvert.SerializeObject(new List<string>(_keys), Formatting.Indented), ProjectRules.NoBom);
         }
 
         public bool IsDismissed(StyleFinding f, string topicPath)
@@ -42,12 +58,9 @@ namespace FlareAI.Core.Actions
         {
             lock (_gate)
             {
+                if (_unread == KeptFile.NotRead) Read();   // the other program may have let go of it
                 if (!_keys.Add(Key(f, topicPath)) || _path == null) return;
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(_path));
-                    File.WriteAllText(_path, JsonConvert.SerializeObject(new List<string>(_keys), Formatting.Indented), ProjectRules.NoBom);
-                }
+                try { Write(); }
                 catch (Exception ex) { Diagnostics.Log("dismissed.json", ex); }
             }
         }
@@ -57,13 +70,9 @@ namespace FlareAI.Core.Actions
         {
             lock (_gate)
             {
-                if (!_keys.Remove(Key(f, topicPath)) || _path == null) return true;
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(_path));
-                    File.WriteAllText(_path, JsonConvert.SerializeObject(new List<string>(_keys), Formatting.Indented), ProjectRules.NoBom);
-                    return true;
-                }
+                if (_unread == KeptFile.NotRead) Read();
+                if (!_keys.Remove(Key(f, topicPath)) || _path == null) return _unread != KeptFile.NotRead;
+                try { Write(); return true; }
                 catch (Exception ex) { Diagnostics.Log("dismissed.json", ex); return false; }
             }
         }

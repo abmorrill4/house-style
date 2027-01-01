@@ -179,6 +179,32 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
+        /// <summary>Flare lists a change's deleted words some time after the write (LateChangeListTests): the save that follows isn't the writer's fix.</summary>
+        [Fact]
+        public void AfterFixAll_ALaterSaveOfTheFile_DoesNotSayTheWriterFixedWhatIsLeft()
+        {
+            using (var p = new Project(otherOpenByWriter: true, findOpen: true, otherText: "Please click here for more topics."))
+            {
+                p.OtherDoc.ListsChangesLate = true;
+                var left = p.Session.Findings.Single(f => f.Excerpt == "click here");
+                p.Session.WatchWrites(true);
+                try
+                {
+                    p.Session.FixAll();
+                    var doc = p.OtherDoc;
+                    p.Session.AfterEdit(null);
+                    doc.ListChanges();
+                    p.Session.AfterEdit(null);
+                    p.Session.RecheckSaved(p.Ws.PathOf(Other), doc.Document);
+
+                    Assert.False(left.IsFixed);
+                    Assert.DoesNotContain("You fixed", p.Session.Status);
+                    Assert.DoesNotContain("undone", p.Session.Status);
+                }
+                finally { p.Session.WatchWrites(false); }
+            }
+        }
+
         private sealed class Host : IReviewHost
         {
             private readonly FakeWorkspace _ws;

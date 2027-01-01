@@ -239,7 +239,11 @@ registering the same `name` twice.
   Reject All (and Undo/Redo after them), no crash. If a reflection lookup fails the plugin falls back to selecting the text
   and asking the author to use Insert ▸ Variable. Node-level inserts of variables still crash on Redo and stay refused.
 - Inside one operation Flare writes `MadCap:change` elements immediately but adds their `changeData` ids to the head
-  only at `EndOperation`: don't use head ids to recognise changes made in the current operation.
+  only at `EndOperation`: don't use head ids to recognise changes made in the current operation. They can come later still:
+  after a Fix All on HSFACTORY (2026-12-31) the pane read the deleted words as text when the operation had ended, and a second later they
+  were gone. After a write, check that the ids are listed (`TrackedChanges.UnlistedIds`) before you compare the text with an earlier count.
+- A tracked replacement puts the new text first: `<MadCap:change MadCap:changes="2">C</MadCap:change><MadCap:change
+  MadCap:changes="1">Please c</MadCap:change>lick here`. While the ids aren't listed, that reads "CPlease click here".
 - Flare's live DOM keeps some whitespace beside inline elements as `XmlCDataSection` (`<a>page</a><![CDATA[ ]]>`). Read text as
   `XmlCharacterData` (not comments), never `XmlText` alone, or the space is lost.
 - A tracked `ReplaceText` of a word that starts a text node after an element and a space leaves an empty `<![CDATA[]]>` between
@@ -361,6 +365,11 @@ project was open, then read from screenshots, `ContainedEditors` and the files (
 - **A new topic** shows in the Content Explorer by itself (within 4 seconds, the first look), in an existing folder and in a
   folder that did not exist. `MainRootEditor.Open` opens it in the XML Editor, and editing and saving it work. The project
   file needs no entry.
+- **`IDocument.Save()` also answers true when it didn't save** (seen in Flare 2026 on HSFACTORY, 2026-12-31). With the file held by
+  another program, Flare shows its own message "Failed to write file ... being used by another process". After OK, `Save()` answers
+  true and the file is as it was. `Close()` then asks "Save changes to ...?" with Yes, No and Cancel. After Cancel the topic
+  stays open with its changes. So the plugin closes a topic it changed only when the file was written and `Modified` is 0
+  (`FlareDocumentAdapter.SaveAndClose`), and otherwise leaves it open. Read-only files never get that far, because House Style skips them.
 - **Save, close, rewrite, reopen.** After `IDocument.Save()` and `Close()`, a file rewritten on disk opens with the new text
   and no prompt. Closing leaves the keyboard focus on the WinForms parking window, though another tab is shown.
   `MainRootEditor.Open` then puts the focus in the reopened topic.

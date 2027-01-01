@@ -35,7 +35,10 @@ namespace FlareAI.Flare
             if (root == null) return false;
             foreach (var editor in Editors(root))
             {
-                if (!string.Equals(PathOf(editor), path, StringComparison.OrdinalIgnoreCase)) continue;
+                string open;
+                try { open = PathOf(editor); }
+                catch (Exception ex) { Diagnostics.Log("unsaved changes", ex); continue; }   // another tab, with an address that is no file
+                if (!string.Equals(open, path, StringComparison.OrdinalIgnoreCase)) continue;
                 var view = editor.IsSplitViewEditorActive ? editor.SplitViewEditor : editor;
                 if (editor.Modified != 0 || view.Modified != 0) return true;
             }

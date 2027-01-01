@@ -223,7 +223,10 @@ namespace FlareAI.Core.Actions
     /// <summary>What a batch did, file by file: changed, skipped (with the reason), failed.</summary>
     public sealed class BatchResult
     {
-        public sealed class Entry { public string Path; public int Fixes; public string Reason; public bool Saved; }
+        public sealed class Entry { public string Path; public int Fixes; public string Reason; public bool Saved, SaveFailed; }
+
+        /// <summary>Why a fix was left out: another fix in the same batch changes some of the same words.</summary>
+        public const string SharesWords = "shares words with another change";
 
         public List<Entry> Changed { get; } = new List<Entry>();
         public List<Entry> Skipped { get; } = new List<Entry>();
@@ -232,12 +235,17 @@ namespace FlareAI.Core.Actions
         public List<Entry> NotStarted { get; } = new List<Entry>();
 
         public void AddChanged(string path, int fixes, bool savedAndClosed) { Changed.Add(new Entry { Path = path, Fixes = fixes, Saved = savedAndClosed }); }
+        /// <summary>A file with its changes made that Flare couldn't save: it stays open, so nothing is lost.</summary>
+        public void AddUnsaved(string path, int fixes) { Changed.Add(new Entry { Path = path, Fixes = fixes, SaveFailed = true }); }
         public void AddSkipped(string path, int fixes, string reason) { Skipped.Add(new Entry { Path = path, Fixes = fixes, Reason = reason }); }
         public void AddFailed(string path, int fixes, string reason) { Failed.Add(new Entry { Path = path, Fixes = fixes, Reason = reason }); }
         public void AddNotStarted(string path, int fixes) { NotStarted.Add(new Entry { Path = path, Fixes = fixes, Reason = "stopped before this file" }); }
 
         public int FixesApplied { get { var n = 0; foreach (var e in Changed) n += e.Fixes; return n; } }
         public int SavedFiles { get { return Changed.FindAll(e => e.Saved).Count; } }
+
+        /// <summary>Changed files Flare couldn't save.</summary>
+        public int UnsavedFiles { get { return Changed.FindAll(e => e.SaveFailed).Count; } }
 
         /// <summary>One honest sentence. Ctrl+Z is promised only for edits still open in the editor.</summary>
         public string Status()
@@ -254,8 +262,11 @@ namespace FlareAI.Core.Actions
                               + (open > 0 ? ". The open topic can also use Ctrl+Z" : ""));
                 else sb.Append(". Ctrl+Z undoes them");
             }
-            var skippedFixes = 0;
-            foreach (var e in Skipped) skippedFixes += e.Fixes;
+            if (UnsavedFiles == 1) sb.Append(". Flare couldn't save " + Name(Changed.Find(e => e.SaveFailed).Path) + ". It's still open, so save it there");
+            else if (UnsavedFiles > 1) sb.Append(". Flare couldn't save " + UnsavedFiles + " files. They're still open, so save them there");
+            int skippedFixes = 0, shared = 0;
+            foreach (var e in Skipped) if (e.Reason == SharesWords) shared += e.Fixes; else skippedFixes += e.Fixes;
+            if (shared > 0) sb.Append(shared == 1 ? ". 1 change wasn't made because it shares words with another change" : ". " + shared + " changes weren't made because they share words with other changes");
             if (skippedFixes > 0) sb.Append(". Skipped " + skippedFixes + (skippedFixes == 1 ? " change" : " changes") + " (see the list)");
             if (Failed.Count == 1) sb.Append(". Could not change " + Name(Failed[0].Path) + " (" + Failed[0].Reason + ")");
             else if (Failed.Count > 1) sb.Append(". Could not change " + Failed.Count + " files (see the list)");
@@ -269,6 +280,7 @@ namespace FlareAI.Core.Actions
             var sb = new StringBuilder();
             sb.AppendLine(Status());
             foreach (var e in Changed) sb.AppendLine("Changed: " + Name(e.Path) + " (" + e.Fixes + ")");
+            foreach (var e in Changed) if (e.SaveFailed) sb.AppendLine("Not saved: " + Name(e.Path) + " (still open in Flare)");
             foreach (var e in Skipped) sb.AppendLine("Skipped: " + Name(e.Path) + " (" + e.Fixes + (e.Fixes == 1 ? " change, " : " changes, ") + e.Reason + ")");
             foreach (var e in Failed) sb.AppendLine("Failed: " + Name(e.Path) + " (" + e.Reason + ")");
             foreach (var e in NotStarted) sb.AppendLine("Not changed: " + Name(e.Path) + " (" + e.Fixes + (e.Fixes == 1 ? " change, " : " changes, ") + e.Reason + ")");

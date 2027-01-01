@@ -3377,7 +3377,7 @@ namespace FlareAI.Flare.UI
         private void ShowResult(BatchResult result)
         {
             var many = result.Changed.Count + result.Skipped.Count + result.Failed.Count > 1;
-            if (!many && result.Skipped.Count == 0 && result.Failed.Count == 0) return;
+            if (!many && result.Skipped.Count == 0 && result.Failed.Count == 0 && result.UnsavedFiles == 0) return;
             var text = result.Report().Replace("\r\n", "\n").Replace("\n", "\r\n");
             _result.Text = text;
             _resultHeight = Math.Min(140, 18 * (text.Split('\n').Length + 1));
