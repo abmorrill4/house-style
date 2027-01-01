@@ -72,16 +72,17 @@ namespace FlareAI.Core.Actions
         internal const int IgnoresToStop = 3;
         private const int MaxBytes = 64 * 1024, MaxTeamFiles = 200, MostPerTeamWriter = 100, MaxStopped = 2000;
 
-        private readonly string _file, _teamFolder, _project;
+        private readonly string _file, _teamGuide, _teamFolder, _project;
         private readonly FixCounts _own = new FixCounts();
         private readonly Dictionary<string, int> _stopped = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly HashSet<string> _kept = new HashSet<string>(StringComparer.Ordinal);
         private string _writer;
 
-        private FixMemory(string file, string teamFolder, string project)
+        private FixMemory(string file, string teamGuide, string project)
         {
             _file = file;
-            _teamFolder = teamFolder;
+            _teamGuide = teamGuide;
+            _teamFolder = teamGuide == null ? null : Path.Combine(teamGuide, @"FlareAI\fix-choices");
             _project = project ?? "";
         }
 
@@ -89,8 +90,7 @@ namespace FlareAI.Core.Actions
         /// <param name="project">The open project's folder, which ignored replacements are remembered for.</param>
         public static FixMemory Open(string teamGuide, string project)
         {
-            var team = string.IsNullOrEmpty(teamGuide) ? null : Path.Combine(teamGuide, @"FlareAI\fix-choices");
-            var memory = new FixMemory(Path.Combine(Paths.Root, "fix-choices.json"), team, project);
+            var memory = new FixMemory(Path.Combine(Paths.Root, "fix-choices.json"), string.IsNullOrEmpty(teamGuide) ? null : teamGuide, project);
             memory.Load();
             return memory;
         }
@@ -202,7 +202,8 @@ namespace FlareAI.Core.Actions
                 ["writer"] = _writer, ["counts"] = counts,
                 ["stopped"] = JObject.FromObject(_stopped), ["kept"] = new JArray(_kept.OrderBy(k => k, StringComparer.Ordinal).Cast<object>().ToArray())
             });
-            if (_teamFolder != null) Write(Path.Combine(_teamFolder, _writer + ".json"), new JObject { ["counts"] = counts });
+            // A team guide that isn't there (offline, renamed) is never made again on this PC.
+            if (_teamFolder != null && Directory.Exists(_teamGuide)) Write(Path.Combine(_teamFolder, _writer + ".json"), new JObject { ["counts"] = counts });
         }
 
         // Losing a count is no reason to stop the writer.

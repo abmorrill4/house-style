@@ -1052,7 +1052,7 @@ namespace FlareAI.Flare
                 var adapter = TopicToChange(Commands.TopicMetadata.Label);
                 if (adapter == null) return;
                 var runner = NewRunner(adapter);
-                if (runner == null || Refused(runner.TopicRefusal(adapter), Commands.TopicMetadata.Label)) return;
+                if (runner == null || Refused(runner.AssistRefusal(adapter), Commands.TopicMetadata.Label)) return;
                 using (var f = new AssistForm(runner, adapter)) f.ShowDialog(_nav.GetParentForm());
             }
             catch (Exception ex)

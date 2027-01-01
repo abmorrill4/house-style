@@ -527,6 +527,73 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void FixAll_SaveFails_SaysWhichTopicIsStillOpenAndUnsaved()
+        {
+            var s = Session(project: true);
+            s.Add(new[] { Find(_other, "utilize", "use", documentPath: _otherPath) });
+            _host.OpenedByPlugin.Add(_other);
+            _host.SaveThrows = true;
+
+            s.FixAll();
+
+            Assert.Contains("Flare couldn't save other.htm. It's still open, so save it there.", s.Status);
+            Assert.Contains("Not saved: other.htm", _host.LastReport.Report());
+            Assert.DoesNotContain("tracked and saved", s.Status);
+        }
+
+        [Fact]
+        public void FixAll_SaveFailsInOneOfTwoTopics_CountsOnlyTheOtherAsSaved()
+        {
+            var s = Session(project: true);
+            s.Add(new[] { Find(_other, "utilize", "use", documentPath: _otherPath), Find(_snippet, "utilize", "use", documentPath: _snippetPath) });
+            _host.OpenedByPlugin.Add(_other);
+            _host.OpenedByPlugin.Add(_snippet);
+            _host.CantSave.Add(_other);
+
+            s.FixAll();
+
+            Assert.Contains("Made 2 tracked changes. Changes in 1 file are tracked and saved.", s.Status);
+            Assert.Contains("Flare couldn't save other.htm.", s.Status);
+            Assert.Equal(new[] { _snippet }, _host.Saved);
+        }
+
+        [Fact]
+        public void FixAll_TopicTheWriterHadOpen_IsNotCalledUnsaveable()
+        {
+            var s = Session(project: true);
+            s.Add(new[] { Find(_other, "utilize", "use", documentPath: _otherPath) });   // the writer's own tab: left open, not saved
+
+            s.FixAll();
+
+            Assert.DoesNotContain("couldn't save", s.Status);
+            Assert.DoesNotContain("Not saved", _host.LastReport.Report());
+        }
+
+        [Fact]
+        public void FixAll_StopsWhenFlareCantSave_SoTopicsDontPileUpOpen()
+        {
+            var s = Session(project: true);
+            var found = new List<StyleFinding>();
+            for (var i = 0; i < 25; i++)
+            {
+                var path = Write(@"Content\many" + i.ToString("00") + ".htm", "<html><head /><body><p>Never utilize jargon.</p></body></html>");
+                var doc = new FakeDocumentAdapter(path, true);
+                _host.Documents[path] = doc;
+                _host.OpenedByPlugin.Add(doc);
+                found.Add(Find(doc, "utilize", "use", documentPath: path));
+            }
+            s.Add(found);
+            _host.SaveThrows = true;
+
+            s.FixAll();
+
+            Assert.Equal(10, _host.LastReport.Changed.Count);
+            Assert.Equal(15, _host.LastReport.NotStarted.Count);
+            Assert.Equal(15, found.Count(f => !f.IsFixed));
+            Assert.Contains("Flare couldn't save 10 files. They're still open, so save them there.", s.Status);
+        }
+
+        [Fact]
         public void FixAll_FileThatWontOpen_IsReportedAsFailed()
         {
             var s = Session(project: true);
@@ -1369,6 +1436,7 @@ namespace FlareAI.Core.Tests
             public readonly List<BatchPlan> Previewed = new List<BatchPlan>();
             public readonly List<IDocumentAdapter> OpenedByPlugin = new List<IDocumentAdapter>();
             public readonly List<IDocumentAdapter> Saved = new List<IDocumentAdapter>();
+            public readonly List<IDocumentAdapter> CantSave = new List<IDocumentAdapter>();
             public readonly List<string> Errors = new List<string>();
             public readonly List<string> ErrorDetails = new List<string>();
             public bool ConfirmAnswer = true, PreviewAnswer = true, SaveThrows;
@@ -1408,7 +1476,7 @@ namespace FlareAI.Core.Tests
             public bool SaveAndClose(IDocumentAdapter doc)
             {
                 if (!OpenedByPlugin.Contains(doc)) return false;
-                if (SaveThrows) throw new IOException("disk full");
+                if (SaveThrows || CantSave.Contains(doc)) throw new IOException("disk full");
                 Saved.Add(doc);
                 return true;
             }

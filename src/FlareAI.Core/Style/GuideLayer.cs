@@ -836,7 +836,21 @@ namespace FlareAI.Core.Style
                 bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
             }
             var settings = new XmlWriterSettings { Encoding = new UTF8Encoding(bom), OmitXmlDeclaration = !(doc.FirstChild is XmlDeclaration) };
-            using (var w = XmlWriter.Create(path, settings)) doc.Save(w);
+            WriteWhole(doc, path, settings);
+        }
+
+        /// <summary>
+        /// Writes the topic to <paramref name="path"/>, opening the file only once there is a whole topic to put in it. A
+        /// character XML can't hold, such as Word's line break, would stop the writer halfway, so it becomes a space first.
+        /// </summary>
+        internal static void WriteWhole(XmlDocument doc, string path, XmlWriterSettings settings)
+        {
+            FlareAI.Core.Editing.XmlChars.Clean(doc);
+            using (var whole = new MemoryStream())
+            {
+                using (var w = XmlWriter.Create(whole, settings)) doc.Save(w);
+                File.WriteAllBytes(path, whole.ToArray());
+            }
         }
 
         private GuideRule AddItem(string localId, string section, string text, string link, string source, string bad, string good)

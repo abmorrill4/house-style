@@ -43,6 +43,7 @@ namespace FlareAI.TestKit.Editor
         private readonly List<Operation> _redo = new List<Operation>();
         private readonly List<string> _untracked = new List<string>();
         private readonly List<string> _log = new List<string>();
+        private readonly List<Operation> _unlisted = new List<Operation>();
         private Operation _current;
         private int _internal;
 
@@ -290,6 +291,25 @@ namespace FlareAI.TestKit.Editor
         /// <summary>Flare's search finds nothing, so no text can be selected or replaced.</summary>
         public bool CantSelect { get; set; }
 
+        /// <summary>
+        /// The ids of an operation's changes reach the head only at <see cref="ListChanges"/>, not when the operation ends:
+        /// until then its deleted text reads as text that is still there.
+        /// </summary>
+        public bool ListsChangesLate { get; set; }
+
+        /// <summary>Adds the ids held back by <see cref="ListsChangesLate"/> to the head.</summary>
+        public void ListChanges()
+        {
+            foreach (var op in _unlisted)
+            {
+                if (!_undo.Contains(op)) continue;   // undone since
+                _journal.RecordInto(op.Changes);
+                try { Internal(() => WriteChangeData(op)); }
+                finally { _journal.RecordInto(null); }
+            }
+            _unlisted.Clear();
+        }
+
         /// <summary>Change author written into <c>MadCap:changeData</c>.</summary>
         public string UserName { get; set; }
         public string Initials { get; set; }
@@ -412,7 +432,7 @@ namespace FlareAI.TestKit.Editor
             try
             {
                 // Flare writes the change elements at once but adds their ids to the head only now.
-                if (op.RemoveId != null || op.AddId != null) Internal(() => WriteChangeData(op));
+                if (op.RemoveId != null || op.AddId != null) { if (ListsChangesLate) _unlisted.Add(op); else Internal(() => WriteChangeData(op)); }
             }
             finally
             {
@@ -470,8 +490,9 @@ namespace FlareAI.TestKit.Editor
                 var parent = run.ParentNode;
                 var next = run.NextSibling;
                 var pieces = new List<XmlNode>();
-                if (deleted.Length > 0) pieces.Add(ChangeElement(RemoveId(), deleted));
+                // The new text comes first, as Flare writes it, so a word can read whole again while the deletion isn't listed.
                 if (replacement.Length > 0) pieces.Add(ChangeElement(AddId(), replacement));
+                if (deleted.Length > 0) pieces.Add(ChangeElement(RemoveId(), deleted));
                 if (after.Length > 0) pieces.Add(Document.CreateTextNode(after));
                 foreach (var p in pieces) parent.InsertBefore(p, next);
                 if (before.Length > 0) run.Value = before;   // the original node keeps the text before the span
