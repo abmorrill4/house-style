@@ -96,6 +96,7 @@ namespace FlareAI.Flare
         {
             Toast.E2EClose();
             _savePath = null;
+            lock (Nulls) Nulls.Clear();   // not in Memory: Flare may throw one of its own before the leak check looks
             foreach (var m in Memory)
             {
                 var field = MemoryField(m);

@@ -63,4 +63,9 @@ Describe "Confirm-MessageBox" {
         Confirm-MessageBox "Share" "Yes"
         Read-Box $box | Should Be "Yes"
     }
+    It "fails and says so when the button never closes the box" {
+        $box = Show-Box "Remove Rule"
+        { Confirm-MessageBox "Remove Rule" "Yes" -Seconds 2 } | Should Throw "waiting for the Remove Rule message box to close on Yes"
+        Read-Box $box | Should Be "still open"
+    }
 }
