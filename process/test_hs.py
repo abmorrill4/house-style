@@ -119,7 +119,14 @@ class Check(unittest.TestCase):
     def test_an_urgent_release_that_main_overtook(self): r = self.r; self.went_back(); r.save(); r.g("switch", "-q", "main"); r.put("src/Late.cs", "late\n"); r.save(); r.main(); r.g("switch", "-q", "urgent"); self.refuses("form")
     def test_both_changes_joined_by_hand(self):
         r = self.r; say = lambda t: (r.put("src/J.cs", t), r.save())[1]; made = say("one\n<<<<<<< a\nx\n=======\ny\n>>>>>>> b\ntwo\nthree\n")
-        for text, ok in (("one\nx y\ntwo\nthree\n", True), ("one\nx y\nthree\n", False), ("one\nx y\nthree\ntwo\n", False), ("one\nx y\ntwo\nback again\nthree\n", False), ("one\nx y\n||||||| c\ntwo\nthree\n", False), ("one\n<<<<<<< a\nx y\ntwo\nthree\n", False)): self.assertEqual(ok, hs.joined(made, say(text), "src/J.cs"), text)
+        for text, ok in (("one\nx y\ntwo\nthree\n", True), ("one\ntwo\nthree\n", True), ("one\nx y\nthree\n", False), ("one\nx y\nthree\ntwo\n", False), ("one\nx y\ntwo\nback again\nthree\n", False), ("one\nx y\n||||||| c\ntwo\nthree\n", False), ("one\n<<<<<<< a\nx y\ntwo\nthree\n", False)): self.assertEqual(ok, hs.joined(made, say(text), "src/J.cs"), text)
+    def test_many_joins_between_lines_that_repeat(self): row = "<row />\n"; parts = [row * 20] * 31; self.assertTrue(hs.in_order("x\n".join(parts), parts)); self.assertFalse(hs.in_order("x\n".join(parts)[:-1] + "y\n", parts))
+    def test_joining_agrees_with_trying_every_way(self):
+        import itertools
+        def slow(t, parts): return t == parts[0] if len(parts) == 1 else t.startswith(parts[0]) and any(slow(t[i:], parts[1:]) if len(parts) > 2 else t[i:] == parts[1] for i in range(len(parts[0]), len(t) + 1) if not i or t[i - 1] == "\n")
+        words = ["".join(w) for n in range(3) for w in itertools.product(("a\n", "b\n"), repeat=n)]; texts = ["".join(w) for n in range(6) for w in itertools.product(("a\n", "b\n"), repeat=n)]
+        for parts in [x for n in (1, 2, 3) for x in itertools.product(words, repeat=n)]:
+            for t in texts: self.assertEqual(slow(t, parts), hs.in_order(t, parts), (t, parts))
     def test_the_plan_the_list_names_comes_first(self):
         d = tempfile.mkdtemp()
         for n in ("07-old", "21-new"): open("%s/%s.md" % (d, n), "w").write("## 9.3 A piece\ntext\n")

@@ -295,9 +295,19 @@ def kind_for(rows):
 def last_tag(ref): return sha(run("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", ref).stdout.strip() or "no-tag")
 def joined(made, commit, path):
     """Whether a file both sides changed is what git merged, with only the lines they both changed written by hand, and no marker left."""
-    text = (show(commit, path) or "").rstrip("\n"); parts = re.split(r"(?ms)^<{7} .*?^>{7} [^\n]*$", (show(made, path) or "").rstrip("\n"))
+    text, whole = ((show(c, path) or "").rstrip("\n") + "\n" for c in (commit, made)); parts = re.split(r"(?ms)^<{7} .*?^>{7} [^\n]*\n", whole)
     marks = lambda t: len(re.findall(r"(?m)^(?:<{7} |>{7} |\|{7}|={7}$)", t))
-    return marks(text) <= sum(map(marks, parts)) and bool(re.fullmatch("(?s:.*)".join(map(re.escape, parts)), text))
+    return marks(text) <= sum(map(marks, parts)) and in_order(text, parts)
+def in_order(text, parts):
+    """The parts follow each other, each from the start of a line, the first at the top and the last at the end."""
+    if len(parts) == 1: return text == parts[0]
+    t = "\n" + text; at = len(parts[0]) + 1                                       # plain searches, because a regular expression can take forever on lines that repeat
+    if not t.startswith("\n" + parts[0]): return False
+    for p in parts[1:-1]:
+        i = t.find("\n" + p, at - 1)
+        if i < 0: return False
+        at = i + 1 + len(p)
+    return t.endswith("\n" + parts[-1]) and len(t) - len(parts[-1]) >= at
 def opened(ref):
     """Main before the freeze and main now, merged from the last release on: the tree, and the files where both changed the same lines."""
     before = sha(git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", ref, "--", LOG).strip() + "^1") or cant("can’t find the commit that froze main"); was = last_tag(before) or cant("no v* tag to go back to")
