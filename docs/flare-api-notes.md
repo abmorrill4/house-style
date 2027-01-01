@@ -365,10 +365,10 @@ project was open, then read from screenshots, `ContainedEditors` and the files (
 - **A new topic** shows in the Content Explorer by itself (within 4 seconds, the first look), in an existing folder and in a
   folder that did not exist. `MainRootEditor.Open` opens it in the XML Editor, and editing and saving it work. The project
   file needs no entry.
-- **`IDocument.Save()` also answers true when it didn't save** (verified Flare 2026 on HSFACTORY, 2026-12-31). With the file held by
-  another program, Flare shows its own message "Failed to write file ... being used by another process", `Save()` comes back
-  without an error after OK, and the file is as it was. `Close()` then asks "Save changes to ...?" with Yes, No and Cancel, and No
-  throws the changes away. So the plugin closes a topic it changed only when the file was written and `Modified` is 0
+- **`IDocument.Save()` also answers true when it didn't save** (seen in Flare 2026 on HSFACTORY, 2026-12-31). With the file held by
+  another program, Flare shows its own message "Failed to write file ... being used by another process". After OK, `Save()` answers
+  true and the file is as it was. `Close()` then asks "Save changes to ...?" with Yes, No and Cancel. After Cancel the topic
+  stays open with its changes. So the plugin closes a topic it changed only when the file was written and `Modified` is 0
   (`FlareDocumentAdapter.SaveAndClose`), and otherwise leaves it open. Read-only files never get that far, because House Style skips them.
 - **Save, close, rewrite, reopen.** After `IDocument.Save()` and `Close()`, a file rewritten on disk opens with the new text
   and no prompt. Closing leaves the keyboard focus on the WinForms parking window, though another tab is shown.

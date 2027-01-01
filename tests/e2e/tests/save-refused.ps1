@@ -21,10 +21,11 @@ foreach ($name in "a", "b", "c") {
 $original = [IO.File]::ReadAllText($topics.b)
 $batch = "changes in 3 files"   # what the dialog's title says before the changes are made
 function Status { (Get-E2EState).pane.panel.status }
-# Flare's own message box: a window holds Flare's main window, and it isn't the dialog that lists the changes.
+# Flare's own message box: something holds Flare's main window, and it isn't the dialog that lists the changes.
 function FlareAsks {
     if (@((Get-E2EState).dialogs | Where-Object { $_.title -like "*$batch*" }).Count) { return $false }
-    -not (Get-FlareWindow).Properties.IsEnabled.ValueOrDefault
+    $w = Get-FlareWindow
+    [bool]($w -and -not $w.Properties.IsEnabled.ValueOrDefault)
 }
 
 Send-E2E open (Join-Path $run.Project "Content\billpay\faq.htm") | Out-Null
@@ -46,7 +47,7 @@ try {
     # Flare must ask nothing more: "Save changes to b.htm?" would hold the batch here, and No would throw the change away.
     $status = Wait-Until { $t = Status; if ($t -match "Made \d+ tracked change") { $t } } 30 "the pane to say what was made, with no other question from Flare"
     Save-E2EScreenshot "save-refused-2-status"
-    Assert-E2E (-not (FlareAsks)) "Flare asks nothing once the changes are made"
+    Wait-Until { $w = Get-FlareWindow; $w -and $w.Properties.IsEnabled.ValueOrDefault } 10 "Flare to be free, with no question open" | Out-Null
     Assert-E2E ($status -like "*Changes in 2 files are tracked and saved.*") "the status counts only the two saved files (status: $status)"
     Assert-E2E ($status -like "*Flare couldn't save b.htm. It's still open, so save it there*") "the status names the topic that isn't saved (status: $status)"
     Assert-E2E ([IO.File]::ReadAllText($topics.b) -ceq $original) "b.htm on disk is as it was"

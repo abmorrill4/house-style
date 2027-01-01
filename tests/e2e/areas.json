@@ -27,7 +27,7 @@
     { "paths": ["src/FlareAI.Flare/UI/Toast.cs", "src/FlareAI.Flare/UI/Notify.cs"], "tests": ["toast"] },
     { "paths": ["src/FlareAI.Flare/UI/WhatsNewForm.cs", "src/FlareAI.Flare/whats-new.md"], "tests": ["lint-menu"] },
     { "paths": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/PaneRows.cs", "src/FlareAI.Flare/UI/WalkStrip.cs", "src/FlareAI.Flare/UI/PaneFollow.cs"],
-      "tests": ["pane-*", "lint-*", "project-*", "fix-by-hand", "review-filters", "filters-fit", "walk-rule", "card-full-rule", "collapse-file", "ignore-exempt", "toast"] },
+      "tests": ["pane-*", "lint-*", "project-*", "fix-by-hand", "save-refused", "review-filters", "filters-fit", "walk-rule", "card-full-rule", "collapse-file", "ignore-exempt", "toast"] },
     { "paths": ["src/FlareAI.Core/Actions/Git*", "src/FlareAI.Core/Actions/GuideClone.cs", "src/FlareAI.Core/Actions/GuideUpdate*"],
       "tests": ["guide-update-check", "share-guide", "team-guide", "new-style-guide"] },
     { "paths": ["tests/e2e/media/ReplayGateway.cs"], "tests": ["ai-*"] }
