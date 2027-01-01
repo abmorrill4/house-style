@@ -33,8 +33,14 @@ namespace FlareAI.Core.Tests
         /// </summary>
         private const int EndsWithinMs = 30000;
 
-        /// <summary>A trickled reply is a hang once bytes have kept coming for three timeouts and the call is still waiting.</summary>
+        /// <summary>A call is waiting without end when it still waits after bytes have come for three timeouts.</summary>
         private const int TrickledForMs = 3 * TimeoutMs;
+
+        /// <summary>
+        /// How often a known hang is looked for. One is proof. On a busy computer the server can go quiet for a whole timeout,
+        /// and the call then ends as it should, which says nothing about the fault, so only a call that ends every time does.
+        /// </summary>
+        private const int HangTries = 10;
 
         /// <summary>Stop aborts the connection, which took under 0.1 s when this was written. The rest is for a busy machine.</summary>
         private const int StopsWithinMs = 2000;
@@ -86,37 +92,55 @@ namespace FlareAI.Core.Tests
         [MemberData(nameof(BadRows))]
         public void ABadServer_EndsTheCallInTime_WithAMessageAWriterCanRead(string client, string behaviour)
         {
-            Call call = null;
-            string outcome = null, shown = null;
-            // A trickle proves nothing if this computer was too busy to send it steadily: a gap longer than the client's
-            // timeout is a server that stopped, not one that trickles. Such a try is made again, and three in a row fail.
-            var steady = false;
-            var tries = "";
-            for (var attempt = 0; attempt < 3 && !steady; attempt++)
+            string fault;
+            Known.TryGetValue(client + "/" + behaviour, out fault);
+            if (fault == "hang") { StillHangs(client, behaviour); return; }
+
+            Call call;
+            string outcome, shown;
+            using (var server = new MockLlmServer())
             {
-                using (var server = new MockLlmServer())
-                {
-                    Serve(server, client, Reply(server, client, behaviour));
-                    // Only a server that goes quiet is met with the short timeout. One that answers at once is given a long one,
-                    // so a busy computer that takes a second over the round trip can't turn a bad reply into a timeout.
-                    call = new Call(client, server, CancellationToken.None, Stuck.Contains(behaviour) ? TimeoutMs : EndsWithinMs);
-                    if (behaviour == "trickles") SpinWait.SpinUntil(() => call.Ended(0) || call.RunningMs > TrickledForMs + TimeoutMs, EndsWithinMs);
-                    else call.Ended(EndsWithinMs);
-                    outcome = call.Outcome();   // taken before the server is gone, so a hang stays a hang
-                    shown = call.Shown();
-                    steady = behaviour != "trickles" || server.TrickledBytes > 0 && server.TrickleLongestGapMs < TimeoutMs / 2;
-                    tries += " [" + server.TrickledBytes + " bytes, longest gap " + server.TrickleLongestGapMs + " ms, call " + outcome + " at " + call.RunningMs + " ms]";
-                }
-                Assert.True(call.Ended(EndsWithinMs), "The call was still running after the server stopped.");
+                Serve(server, client, Reply(server, client, behaviour));
+                // Only a server that goes quiet is met with the short timeout. One that answers at once is given a long one,
+                // so a busy computer that takes a second over the round trip can't turn a bad reply into a timeout.
+                call = new Call(client, server, CancellationToken.None, Stuck.Contains(behaviour) ? TimeoutMs : EndsWithinMs);
+                call.Ended(EndsWithinMs);
+                outcome = call.Outcome();   // taken before the server is gone, so a hang stays a hang
+                shown = call.Shown();
             }
-            Assert.True(steady, "This computer was too busy to trickle a reply steadily, three times in a row, so the row shows nothing." + tries);
+            Assert.True(call.Ended(EndsWithinMs), "The call was still running after the server stopped.");
             _out.WriteLine(client + " | " + behaviour + " | " + outcome + " | " + call.Ms + " ms | " + shown);
 
-            string fault;
-            if (Known.TryGetValue(client + "/" + behaviour, out fault))
+            if (fault != null)
                 Assert.True(outcome == fault, "A known fault changed. Expected \"" + fault + "\", got \"" + outcome + "\". If it is fixed, remove " + client + "/" + behaviour + " from Known (#638). " + shown);
             else
                 Assert.True(outcome == "readable error", client + ", " + behaviour + ": " + outcome + ". " + shown);
+        }
+
+        /// <summary>Passes once the call is seen waiting on while bytes keep coming. Fails when it ended every time: the fault is fixed.</summary>
+        private void StillHangs(string client, string behaviour)
+        {
+            var tries = "";
+            for (var attempt = 0; attempt < HangTries; attempt++)
+            {
+                Call call;
+                bool waiting;
+                string outcome;
+                using (var server = new MockLlmServer())
+                {
+                    Serve(server, client, Reply(server, client, behaviour));
+                    call = new Call(client, server, CancellationToken.None);
+                    SpinWait.SpinUntil(() => server.TrickledForMs >= TrickledForMs || call.Ended(0), EndsWithinMs);
+                    waiting = server.TrickledForMs >= TrickledForMs && !call.Ended(0);
+                    outcome = waiting ? "hang" : call.Outcome();
+                    tries += " [" + server.TrickledBytes + " bytes in " + server.TrickledForMs + " ms, " + outcome + " at " + call.RunningMs + " ms: " + call.Shown() + "]";
+                }
+                Assert.True(call.Ended(EndsWithinMs), "The call was still running after the server stopped.");
+                _out.WriteLine(client + " | " + behaviour + " |" + tries);
+                if (waiting) return;
+                if (outcome != "readable error") break;   // no busy computer does that
+            }
+            Assert.True(false, "A known fault changed. Expected \"hang\", and the call was never seen waiting while bytes came. If it is fixed, remove " + client + "/" + behaviour + " from Known (#638)." + tries);
         }
 
         /// <summary>

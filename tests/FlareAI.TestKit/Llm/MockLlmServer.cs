@@ -130,8 +130,8 @@ namespace FlareAI.TestKit.Llm
         public int ListRequests { get { return Thread.VolatileRead(ref _listRequests); } }
         /// <summary>Bytes a stalled or trickled reply has sent so far.</summary>
         public volatile int TrickledBytes;
-        /// <summary>The longest wait between two trickled bytes. A busy computer can stretch it past a client's timeout.</summary>
-        public long TrickleLongestGapMs;
+        /// <summary>How long after its first byte a trickled reply sent its latest one.</summary>
+        public volatile int TrickledForMs;
 
         public IList<MockRequest> Received { get { lock (_gate) return _received.ToArray(); } }
 
@@ -208,13 +208,13 @@ namespace FlareAI.TestKit.Llm
                 {
                     ctx.Response.ContentType = "application/json";
                     ctx.Response.SendChunked = true;
-                    var sinceLast = System.Diagnostics.Stopwatch.StartNew();
+                    System.Diagnostics.Stopwatch sinceFirst = null;
                     do
                     {
                         ctx.Response.OutputStream.WriteByte((byte)' ');
                         ctx.Response.OutputStream.Flush();
-                        if (TrickledBytes > 0) TrickleLongestGapMs = Math.Max(TrickleLongestGapMs, sinceLast.ElapsedMilliseconds);
-                        sinceLast.Restart();
+                        if (sinceFirst == null) sinceFirst = System.Diagnostics.Stopwatch.StartNew();
+                        TrickledForMs = (int)sinceFirst.ElapsedMilliseconds;
                         TrickledBytes++;
                     }
                     while (reply.Kind == MockReply.Kinds.Trickle && !_stopping.WaitOne(reply.IntervalMs));
