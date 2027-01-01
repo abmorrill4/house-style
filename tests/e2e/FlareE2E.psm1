@@ -5,6 +5,7 @@ Set-StrictMode -Version 2
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "..\..\scripts\FlareApp.ps1")
 . (Join-Path $PSScriptRoot "Reuse.ps1")
+. (Join-Path $PSScriptRoot "MessageBox.ps1")
 
 # FlaUI, restored from NuGet by flaui\FlaUI.Deps.csproj on first use. Unlike the UI Automation client in .NET
 # Framework, its calls time out, so an unresponsive Flare fails a call instead of blocking the run.
@@ -609,36 +610,6 @@ function Test-PaneOnScreen {
     $w = Get-FlareWindow
     $titles = $w.FindAllDescendants($script:Cf.ByFrameworkId("WPF").And($script:Cf.ByControlType($script:CT::Text)))
     return [bool]@($titles | Where-Object { $_.Name -like "House Style Issues*" -and -not $_.Properties.IsOffscreen.ValueOrDefault }).Count
-}
-
-function Add-E2EWin {
-    if (-not ("E2EWin" -as [type])) {
-        Add-Type -Name E2EWin -Namespace "" -MemberDefinition @"
-[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr FindWindow(string cls, string title);
-[DllImport("user32.dll")] public static extern System.IntPtr GetDlgItem(System.IntPtr h, int id);
-[DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr h, uint msg, System.IntPtr w, System.IntPtr l);
-"@
-    }
-}
-
-<# Whether House Style's message box for an action is showing: the condition to wait on before answering or reading it. #>
-function Test-MessageBox([Parameter(Mandatory)][string]$Action) {
-    Add-E2EWin
-    [E2EWin]::FindWindow("#32770", "House Style $([char]0x2014) $Action") -ne [IntPtr]::Zero
-}
-
-<# Answers a message box House Style shows (title "House Style - <Action>", with an em dash) by its button. Message boxes
-   are Windows' own dialogs, which the hook can't reach, and owned ones don't expose their buttons to UI Automation, so the
-   box gets the button's command directly (OK and Yes are 1 and 6, Cancel and No are 2 and 7). #>
-function Confirm-MessageBox([Parameter(Mandatory)][string]$Action, [string]$Button = "OK") {
-    Add-E2EWin
-    $id = @{ OK = 1; Cancel = 2; Yes = 6; No = 7 }[$Button]
-    if (-not $id) { throw "Unknown message box button $Button" }
-    $title = "House Style $([char]0x2014) $Action"
-    $h = Wait-Until { $w = [E2EWin]::FindWindow("#32770", $title); if ($w -ne [IntPtr]::Zero) { $w } } 15 "the $Action message box"
-    # In a box whose only button is OK, Windows gives that button the Cancel command.
-    if ($Button -eq "OK" -and [E2EWin]::GetDlgItem($h, 1) -eq [IntPtr]::Zero) { $id = 2 }
-    [void][E2EWin]::PostMessage($h, 0x0111, [IntPtr]$id, [IntPtr]::Zero)   # WM_COMMAND
 }
 
 function Save-E2EScreenshot([Parameter(Mandatory)][string]$Name) {

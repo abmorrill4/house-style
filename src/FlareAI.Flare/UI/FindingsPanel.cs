@@ -2533,6 +2533,9 @@ namespace FlareAI.Flare.UI
             _worker.CancelAsync();
         }
 
+        /// <summary>The status line when a lint's results couldn't be shown.</summary>
+        internal const string NotShown = "House Style couldn't finish showing the issues. Click Lint Again.";
+
         private void StartProject()
         {
             _status.Text = "Linting " + Plural.Of(_files.Count, "file") + "…";

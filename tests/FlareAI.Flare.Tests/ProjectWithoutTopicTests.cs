@@ -58,6 +58,75 @@ namespace FlareAI.Flare.Tests
             }, 60000);
         }
 
+        /// <summary>
+        /// An error after the list was filled left the line at "Linting 252 of 252 files…" for good, and went to Flare, which
+        /// showed its own error box (a live test of 0.3.26).
+        /// </summary>
+        [Fact]
+        public void AnErrorWhileTheIssuesAreShown_IsNotFlares_AndThePaneSaysSo()
+        {
+            var content = System.IO.Path.Combine(_root, "proj", "Content");
+            System.IO.Directory.CreateDirectory(content);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_root, "proj", "Billpay.flprj"), "");
+            var file = System.IO.Path.Combine(content, "t.htm");
+            System.IO.File.WriteAllText(file, "<html><body><h1>Fees</h1><p>Please utilize the menu.</p></body></html>");
+
+            UiThread.Run(() =>
+            {
+                var project = new ClosedProject(ProjectAdapter.For(System.IO.Path.Combine(_root, "proj")));
+                var style = new FlareAI.Core.Style.StyleEngine(new[] { StyleGuideFolder() }, StyleGuideFolder());
+                var runner = new ActionRunner(new ScriptedLlmClient(), PromptBuilder.For(style, project.SourcePath), 1024, style, project.SourcePath);
+                var panel = FindingsPanel.ForProject(runner, project, () => runner, p => null, new List<string> { file }, "Billpay");
+                Exception escaped = null;
+                ThreadExceptionEventHandler flares = (s, e) => escaped = e.Exception;
+                Action<FindingsPanel> filled = p => { if (p == panel) project.Gone = true; };   // raised once the list is filled
+                Application.ThreadException += flares;   // in place of UiThread's: this test reads it
+                FindingsPanel.Changed += filled;
+                try
+                {
+                    using (var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false, ClientSize = new Size(320, 700) })
+                    {
+                        panel.Dock = DockStyle.Fill;
+                        form.Controls.Add(panel);
+                        form.Show();
+                        panel.Begin();
+                        var clock = System.Diagnostics.Stopwatch.StartNew();
+                        while (clock.ElapsedMilliseconds < 30000 && (!project.Gone || panel.IsBusy)) { Application.DoEvents(); Thread.Sleep(10); }
+                        Assert.True(project.Gone, "the list was never filled");
+                        project.Gone = false;   // the pane can be read again
+                        Assert.True(escaped == null, "the error went to Flare: " + escaped);
+                        Assert.False(panel.IsBusy);
+                        Assert.Contains(All(panel).OfType<Label>(), l => l.Text == FindingsPanel.NotShown);
+                        Assert.DoesNotContain(All(panel).OfType<Label>(), l => l.Text.StartsWith("Linting ", StringComparison.Ordinal));
+                    }
+                }
+                finally { FindingsPanel.Changed -= filled; Application.ThreadException -= flares; }
+            }, 60000);
+        }
+
+        /// <summary>A project whose file can't be told any more, as a Flare document answers once it is gone.</summary>
+        private sealed class ClosedProject : IDocumentAdapter
+        {
+            private readonly IDocumentAdapter _p;
+            public bool Gone;
+            public ClosedProject(IDocumentAdapter p) { _p = p; }
+            public string SourcePath { get { if (Gone) throw new NullReferenceException(); return _p.SourcePath; } }
+            public bool IsEditableTopic { get { return _p.IsEditableTopic; } }
+            public TextView TextView { get { return _p.TextView; } }
+            public System.Xml.XmlDocument Document { get { return _p.Document; } }
+            public string SelectionText { get { return _p.SelectionText; } }
+            public IList<System.Xml.XmlNode> SelectionNodes { get { return _p.SelectionNodes; } }
+            public void ReplaceBlocks(string operationName, IList<System.Xml.XmlNode> oldNodes, IList<System.Xml.XmlNode> newNodes) { _p.ReplaceBlocks(operationName, oldNodes, newNodes); }
+            public void InsertBlocks(string operationName, System.Xml.XmlNode parent, int index, IList<System.Xml.XmlNode> newNodes) { _p.InsertBlocks(operationName, parent, index, newNodes); }
+            public bool SelectText(System.Xml.XmlText run, int start, int length) { return _p.SelectText(run, start, length); }
+            public bool SelectNode(System.Xml.XmlNode node) { return _p.SelectNode(node); }
+            public bool InsertVariable(string name) { return _p.InsertVariable(name); }
+            public void Edit(string operationName, Action body) { _p.Edit(operationName, body); }
+            public bool ReplaceSpan(System.Xml.XmlText run, int start, int length, string replacement) { return _p.ReplaceSpan(run, start, length, replacement); }
+            public void ChangeDescription(string operationName, Action<IHeadNodes> change) { _p.ChangeDescription(operationName, change); }
+            public string VariableValue(string qualifiedName) { return _p.VariableValue(qualifiedName); }
+        }
+
         [Fact]
         public void TheReportBeforeABuild_RunsOnTheOpenProject_WithNoTopic()
         {
