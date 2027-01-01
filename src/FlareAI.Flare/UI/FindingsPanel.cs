@@ -470,7 +470,7 @@ namespace FlareAI.Flare.UI
             split.SplitterMoved += (s, e) => { if (_draggingSplitter && !_laying && _drawerOpen) { _drawerWriterLogical = PaneRows.Logical(split.Panel2.Height, Dpi); RequestLayout(); } _draggingSplitter = false; };
 
             var bar = _paneBar = new FlowLayoutPanel { WrapContents = true, Padding = new Padding(0, 4, 0, 0) };
-            _recheck = Btn(bar, "Lint Again", (s, e) => { if (!_showFailed) _aiOnStart = true; Start(); });   // after a failure it repeats the same lint, with AI only if that one had it
+            _recheck = Btn(bar, "Lint Again", (s, e) => { if (!_showFailed) _aiOnStart = true; Start(); });   // after a failure, AI only if the lint that failed had it
             _exemptions = Btn(bar, "Exemptions", (s, e) => ShowExemptions()); _exemptions.Visible = false;   // on the main bar, so a topic lint shows it too; shown once the project has any
             _ignoredBtn = Btn(_files != null ? _viewBar : bar, "Ignored Issues", (s, e) => ShowIgnored()); _ignoredBtn.Visible = false;   // the view bar in Lint Project, else the main bar
             _ignore = Btn(bar, "Disable Rule…", (s, e) => { var r = CurrentRule(); if (r != null) _session.TurnOffRule(r); else _session.TurnOffRule(); });
@@ -2607,6 +2607,8 @@ namespace FlareAI.Flare.UI
             try { UpdateButtons(); } catch (Exception ex) { Diagnostics.Log(what + ": buttons", ex); }
             _recheck.Enabled = true;
             _status.Text = NotShown;
+            _cost.Text = AiCost.Session();   // calls under way when it failed
+            try { ShowRequestNote(); } catch (Exception ex) { Diagnostics.Log(what + ": request notice", ex); }   // told once, so not lost
         }
 
         /// <summary>The writer's first Lint Project starts with the top rules (Show All Rules lists the rest); later ones list every rule.</summary>
@@ -3615,18 +3617,18 @@ namespace FlareAI.Flare.UI
             {
                 var auto = _session.AutomaticCandidates().Count;
                 _acceptAll.Text = "Fix All (" + auto + ")…";
-                _acceptAll.Enabled = auto > 0 && !busy;
+                _acceptAll.Enabled = auto > 0 && !busy && !_showFailed;   // never issues the writer may not have seen
                 _bulk.Visible = false;
             }
             else
             {
                 var mech = _session.FixAllCandidates().Count;
                 _acceptAll.Text = "Fix All (" + mech + ")";
-                _acceptAll.Enabled = mech > 0;
+                _acceptAll.Enabled = mech > 0 && !_showFailed;
             }
             var exact = _session.WriteAllCandidates().Count;
             _bulk.Text = "Change All Issues (" + exact + ")";
-            _bulk.Enabled = exact > 0 && _files == null;
+            _bulk.Enabled = exact > 0 && _files == null && !_showFailed;
             _recheck.Enabled = !_reviewing && !busy;
             var r = CurrentRule();
             _ignore.Enabled = (f != null || r != null) && !busy;
