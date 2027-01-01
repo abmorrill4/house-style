@@ -1,24 +1,28 @@
-# The signed release, started by hand: gh workflow run release.yml [-f version=x.y.z] [-f dry_run=true]
-# build (tests, unsigned stage) -> sign (Azure Artifact Signing of the FlareAI.* PE files and Install.ps1) -> package (zip, installer exe)
+# The signed release of one commit of main, the one that passed the live tests. scripts/release.ps1 starts it when the owner asks:
+#   gh workflow run release.yml -f commit=<full id> [-f version=x.y.z] [-f dry_run=true]
+# main may have moved on since the tests: the commit is what is built, signed and tagged, never main's newest.
+# build (is this commit fit to release, unsigned stage) -> sign (Azure Artifact Signing of the FlareAI.* PE files and Install.ps1) -> package (zip, installer exe)
 # -> sign-exe -> rsa (signs checksums.txt with the update key) -> publish (verifies everything, then draft, publish, tag).
+# An open issue with the label hold-releases stops it, in build and again right before publishing (scripts/release/releases.mjs).
 # Only sign, sign-exe and rsa run in the "release" environment (main only). Publishing creates the tag, so a failed run burns no
 # version. dry_run goes through the draft release, then deletes it: no tag, no published release.
 name: release
+run-name: ${{ inputs.dry_run && 'Dry run' || 'Release' }} ${{ inputs.commit }}   # GitHub shows main's newest commit beside a run, not the one it releases
 on:
   workflow_dispatch:
     inputs:
+      commit:
+        description: 'The full id of the commit that passed the live tests. It has to be on main'
+        required: true
+        type: string
       version:
-        description: 'x.y.z (empty: the next patch after the latest release)'
+        description: 'x.y.z (empty: the next patch after the newest release tag)'
         required: false
         type: string
       dry_run:
         description: 'Run everything up to the draft release, then delete the draft'
         type: boolean
         default: false
-      expected_sha:
-        description: 'The commit that was checked (empty: no check). The run fails if main is elsewhere'
-        required: false
-        type: string
 
 permissions: {}   # each job asks for its own
 
@@ -33,60 +37,45 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      actions: read    # what build.yml said about the commit
+      statuses: read   # what the live tests said about it
+      issues: read     # holds
     outputs:
-      version: ${{ steps.v.outputs.version }}
+      commit: ${{ steps.c.outputs.commit }}
+      version: ${{ steps.c.outputs.version }}
     steps:
-      - name: Expected commit
-        shell: bash
-        env:
-          EXPECTED_SHA: ${{ inputs.expected_sha }}
-        run: |
-          if [ -n "$EXPECTED_SHA" ] && [ "$EXPECTED_SHA" != "$GITHUB_SHA" ]; then
-            echo "::error::main is at $GITHUB_SHA, not the checked commit. Nothing was released."; exit 1
-          fi
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.sha }}   # main as it is now. The next step moves to the commit, once it is known to be on main
           fetch-depth: 0   # release notes come from tags
           persist-credentials: false
 
-      - name: Version
-        id: v
+      # Every later job uses this step's outputs, so nothing that failed a check in releases.mjs is ever signed.
+      - name: Commit and version
+        id: c
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
           INPUT_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          [ -n "$(git tag -l 'v*')" ] || { echo "No v* tags in the checkout."; exit 1; }
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          latest=${latest#v}
-          if [ -n "$INPUT_VERSION" ]; then
-            v="$INPUT_VERSION"
-          else
-            IFS=. read -r a b c <<< "$latest"
-            v="$a.$b.$((c + 1))"
-          fi
-          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a plain x.y.z version: $v"; exit 1; }
-          if [ "$v" = "$latest" ] || [ "$(printf '%s\n%s\n' "$latest" "$v" | sort -V | tail -1)" != "$v" ]; then
-            echo "$v is not newer than $latest."; exit 1
-          fi
-          if [ -n "$(git tag -l "v$v")" ]; then echo "Tag v$v exists."; exit 1; fi
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-          echo "Releasing $v (latest is $latest)."
+          untested=(); if [ "$DRY_RUN" = true ]; then untested=(--untested); fi
+          version=$(node scripts/release/releases.mjs check "$COMMIT" --version "$INPUT_VERSION" "${untested[@]}")
+          git checkout --quiet --detach "$COMMIT"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version from $COMMIT."
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
 
-      - name: Test
-        run: dotnet test FlareAI.sln -c Release
-
       - name: Stage
         shell: pwsh
         env:
-          VERSION: ${{ steps.v.outputs.version }}
+          VERSION: ${{ steps.c.outputs.version }}
         run: ./scripts/package.ps1 -Version $env:VERSION -StageOnly
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -107,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.build.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -164,7 +153,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.build.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -213,7 +202,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.build.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -304,13 +293,16 @@ jobs:
     permissions:
       contents: write   # the release and its tag
       actions: write    # start pages.yml
+      issues: read      # holds
+      statuses: read    # what the live tests said about the commit
     env:
       VERSION: ${{ needs.build.outputs.version }}
+      COMMIT: ${{ needs.build.outputs.commit }}
       DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.build.outputs.commit }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -367,9 +359,13 @@ jobs:
         run: |
           $tag = "v$env:VERSION"
           $files = "dist/HouseStyle-$env:VERSION.zip", "dist/HouseStyle-Setup.exe", "dist/checksums.txt", "dist/checksums.txt.sig"
-          gh release create $tag @files --title "House Style $env:VERSION" --notes-file release-body.md --draft --target $env:GITHUB_SHA
+          gh release create $tag @files --title "House Style $env:VERSION" --notes-file release-body.md --draft --target $env:COMMIT
           if ($LASTEXITCODE) { throw "Couldn't create the draft." }
           if ($env:DRY_RUN -eq 'true') { Write-Host "Dry run: draft created, not published."; exit 0 }
+          # Asked again here, because a hold, a withdrawal or a newer release can come while this runs, and failed jobs can
+          # be run again much later.
+          node ./scripts/release/releases.mjs check $env:COMMIT --version $env:VERSION
+          if ($LASTEXITCODE) { throw "This commit may not be released any more. Nothing was released." }
           gh release edit $tag --draft=false --latest
           if ($LASTEXITCODE) { throw "Couldn't publish." }
 

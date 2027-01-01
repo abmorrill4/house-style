@@ -83,7 +83,7 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
   validated https address and branch name.
 - **Updates must be signed, and only `release.yml` makes them.** Don't weaken `UpdateStager`'s signature check or the
   `contents: read` default in `build.yml` (see `src/FlareAI.Core/Update/CLAUDE.md`). Releases run only when asked,
-  from `main`. What protects them: the `release` environment deploys only from `main` and holds the signing keys, the
+  from a commit on `main` that passed the live tests. What protects them: the `release` environment deploys only from `main` and holds the signing keys, the
   Azure login and the RSA key sit in separate jobs (`sign`, `sign-exe`, `rsa`), `publish` holds no secrets, and the
   tag ruleset blocks moving or deleting `v*` tags. CI fails if another workflow uses `environment: release`,
   `pull_request_target` or `workflow_run`. No agent ever holds a token. Don't add another way to tag.
@@ -109,7 +109,7 @@ pwsh scripts/test.ps1                                                        # t
 ## Git, GitHub and releases
 - **Branches and PRs.** One branch and PR per task into `main`, merged with merge commits (no auto-merge). Required
   checks are `build` and `feedback-worker`. Commit messages are a short summary line plus a body listing what changed and why.
-- **Issues** use labels `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
+- **Issues** use labels `hold-releases` (an open one stops every release), `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
   label, plus one origin label: `from:tester`, `from:owner` or `from:research`. Never copy a tester report's text or a
   tester's name into a public issue. The `fix-a-fault` skill says how to triage one.
 - **The roadmap** is the project board at https://github.com/users/abmorrill4/projects/2. There are no phases,

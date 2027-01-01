@@ -211,13 +211,14 @@ Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
 | What is waiting to be released, and whether anything blocks it (no VM, a few seconds) | `scripts\release.ps1 -Status` |
 | Release | `scripts\release.ps1` (`-Version x.y.z`, `-DryRun`, `-CheckOnly`, `-NoAi`) |
 | Run only the tests with no recent pass on this commit | `scripts\release.ps1 -Rerun` |
+| Hold releases, or take a bad one back | `node scripts/release/releases.mjs`, see `.claude/skills/release-house-style/reference.md` |
 
 1. Merge what should ship, then update the main checkout: `git -C E:\HouseStyle\repos\house-style switch main` and
    `git pull`.
 2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout in the background. It takes the whole
    live suite (about 40 minutes) plus the release run (about 10 minutes).
-3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, a commit whose CI has not passed, or `changes/` notes that
-   break the copy rules. It prints
+3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, a commit whose CI has not passed, `changes/` notes that
+   break the copy rules, and a hold. It prints
    what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts `release.yml`
    only if every test ran and passed on the plugin build made from that commit. The `ai-*` tests need a key (see "The AI key"). Until paid AI is allowed, use `-NoAi` and the second command under "No paid AI". `-NoAi` leaves them out and
    records that.
@@ -228,10 +229,11 @@ Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
    `-Status`.
 6. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
    setting. When every test did, none is run.
-7. If `main` moves during the tests, the results are saved for the commit that was tested and nothing is released.
-   Pull and run the check again. The new commit starts with no passes. If the checkout itself changes during the tests,
-   no pass is saved.
+7. If `main` moves during the tests, the commit that was tested is still the one released, and `-Rerun` still works on it
+   until you pull. The exception is a changed file in `.github/workflows`, because GitHub refuses the tag then. Pull and run the check again.
+   If the checkout itself changes during the tests, no pass is saved.
 8. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
+   The result also goes on the commit as its `live-tests` status on GitHub. `release.yml` releases no commit without a success there.
 9. After a release it lists what is left to do by hand (advisories to publish, tester reports to close). It does
    neither.
 

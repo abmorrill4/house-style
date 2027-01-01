@@ -33,6 +33,14 @@ if ($env:HS_FAKE_MOVE) {
 }
 exit [int]$env:HS_FAKE_TEST
 '@
+# releases.mjs check, as release.ps1 sees it: what it was asked goes into a file, and HS_FAKE_REFUSE says no before or after the tests.
+$check = @'
+import { appendFileSync } from 'node:fs';
+const args = process.argv.slice(2);
+appendFileSync(process.env.HS_FAKE_ASKED, `${args.join(' ')}\n`);
+if (process.env.HS_FAKE_REFUSE === (args.includes('--untested') ? 'before' : 'after')) { console.error('releases: releases are on hold (#7).'); process.exit(1); }
+console.log(args[3]);
+'@
 function Row($test, $passed, $kind = "", $build = "@BUILD@", $extra = "") { "{""test"":""$test"",""passed"":$(if ($passed) { 'true' } else { 'false' }),""kind"":""$kind"",""error"":""boom"",""version"":""0.1.0+$build""$extra}" }
 function Rows { "[$($args -join ',')]" }
 $pass = Rows (Row "toast" $true) (Row "ai-fix" $true)
@@ -55,6 +63,7 @@ function New-ReleaseRepo {
     Copy-Item "$source\tests\e2e\Reuse.ps1" "$r\tests\e2e"   # Vm.psm1 loads it
     Copy-Item "$source\scripts\release\Build-WhatsNew.ps1" "$r\scripts\release"
     Set-Content "$r\tests\e2e\vm.ps1" $stub
+    Set-Content "$r\scripts\release\releases.mjs" $check
     New-Item -ItemType Directory -Force "$r\tests\e2e\media" | Out-Null
     Set-Content "$r\tests\e2e\media\media.mjs" 'if (process.env.HS_FAKE_STALE) { console.log(`Retake shot ${process.env.HS_FAKE_STALE}. ${process.argv.slice(2).join(" ")}`); process.exit(1) }'
     New-Item -ItemType Directory -Force "$r\tests\e2e\tests", "$r\.github\workflows" | Out-Null
@@ -71,7 +80,7 @@ function New-ReleaseRepo {
 }
 
 Describe 'release.ps1' {
-    AfterAll { Remove-Variable hsDispatched, hsCalls, hsWatch, hsRepo, hsEnd, hsRunSha, hsCi, hsBusy, hsCiState -Scope Global -ErrorAction SilentlyContinue }
+    AfterAll { Remove-Variable hsDispatched, hsCalls, hsWatch, hsRepo, hsEnd, hsStatuses, hsNoStatus, hsCi, hsBusy, hsCiState -Scope Global -ErrorAction SilentlyContinue }
     $env:HS_FAKE_LOG = Join-Path $TestDrive 'vm.log'
     $global:hsDispatched = $null
     $global:hsWatch = 0
@@ -88,12 +97,13 @@ Describe 'release.ps1' {
             else { "[{""status"":""$global:hsCiState"",""conclusion"":""$global:hsCi"",""url"":""https://x/ci""}]" }
         }
         elseif ($line -like 'run list --workflow release.yml --limit 5*') { "[{""status"":""$global:hsBusy"",""url"":""https://x/runs/5""}]" }
+        elseif ($line -like 'api repos/*/statuses/*') {
+            if ($global:hsNoStatus) { $global:LASTEXITCODE = 1 } else { $global:hsStatuses += $line -replace '^api repos/abmorrill4/house-style/statuses/' }
+        }
         elseif ($line -like 'api *') { '[{"ghsa_id":"GHSA-aaaa","state":"draft","severity":"high","summary":"Draft one"},{"ghsa_id":"GHSA-bbbb","state":"published","severity":"low","summary":"Old one"}]' }
         elseif ($line -like 'run list*') {
-            $sha = git -C $global:hsRepo rev-parse HEAD
-            $old = "{""databaseId"":6,""headSha"":""$sha"",""url"":""https://x/runs/6"",""createdAt"":""2027-01-01T00:00:00Z"",""event"":""workflow_dispatch""}"
-            if ($global:hsRunSha) { $sha = $global:hsRunSha }
-            $new = "{""databaseId"":7,""headSha"":""$sha"",""url"":""https://x/runs/7"",""createdAt"":""2027-01-02T00:00:00Z"",""event"":""workflow_dispatch""}"
+            $old = "{""databaseId"":6,""url"":""https://x/runs/6"",""createdAt"":""2027-01-01T00:00:00Z"",""event"":""workflow_dispatch""}"
+            $new = "{""databaseId"":7,""url"":""https://x/runs/7"",""createdAt"":""2027-01-02T00:00:00Z"",""event"":""workflow_dispatch""}"
             if ($global:hsDispatched) { "[$old,$new]" } else { "[$old]" }
         }
         elseif ($line -like 'run view*') {
@@ -112,11 +122,13 @@ Describe 'release.ps1' {
         $global:hsCalls = @()
         $global:hsWatch = 0
         $global:hsEnd = "success"
-        $global:hsRunSha = $null
+        $global:hsStatuses = @()
+        $global:hsNoStatus = $false
         $global:hsCi = "success"
         $global:hsBusy = "completed"
         $global:hsCiState = "completed"
         $env:HS_FAKE_FLARE = "21.0.0.1"; $env:HS_FAKE_DIRTY = ""; $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_COMMIT = ""; $env:HS_FAKE_NOFETCH = ""
+        $env:HS_FAKE_REFUSE = ""; $env:HS_FAKE_ASKED = Join-Path $made.Root 'asked.log'
         $script:locks = Join-Path $made.Root 'locks'
         $env:HS_FAKE_STATUS = 0; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         Remove-Item $env:HS_FAKE_LOG -ErrorAction SilentlyContinue
@@ -130,6 +142,8 @@ Describe 'release.ps1' {
         Set-Location (Split-Path $global:hsRepo)
         $LASTEXITCODE
     }
+    # The last live-tests status set, as "state description".
+    function LastStatus { if ($global:hsStatuses.Count) { $global:hsStatuses[-1] -replace '^[0-9a-f]{40} -f state=(\w+) -f context=live-tests -f description=', '$1 ' } }
     function VmLog { @(Get-Content $env:HS_FAKE_LOG -ErrorAction SilentlyContinue) }
 
     It 'asks the live model, and names the tests that ran on saved answers' {
@@ -171,6 +185,7 @@ Describe 'release.ps1' {
         $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail
         Run | Should Be 1
         $script:output | Should Match 'toast \(test\): boom'
+        LastStatus | Should Be 'failure The live tests failed: toast'
         $script:output | Should Match ([regex]::Escape($script:results) + '\\\d{8}-\d{6}-\d{3}\\toast')
         $global:hsDispatched | Should BeNullOrEmpty
     }
@@ -199,15 +214,64 @@ Describe 'release.ps1' {
     It 'dispatches and watches when everything passed' {
         Run | Should Be 0
         $head = git -C $global:hsRepo rev-parse HEAD
-        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f expected_sha=$head"
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head -f version=0.3.5"
         $script:output | Should Match 'released v0.3.5'
         ($global:hsCalls -contains 'run watch 7 --exit-status') | Should Be $true
+        $global:hsStatuses.Count | Should Be 1
+        $global:hsStatuses[0] | Should Match "^$head "
+        LastStatus | Should Be 'success Every live test passed (2 tests).'
+    }
+    It 'asks releases.mjs before the tests and again after them, and releases nothing when it says no' {
+        $head = git -C $global:hsRepo rev-parse HEAD
+        $env:HS_FAKE_REFUSE = "before"
+        Run | Should Be 1
+        $script:output | Should Match 'on hold \(#7\)'
+        VmLog | Should BeNullOrEmpty
+        Get-Content $env:HS_FAKE_ASKED | Should Be "check $head --version 0.3.5 --untested"
+        Run @{ Status = $true } | Should Be 1
+        $script:output | Should Match 'BLOCKED: .*on hold \(#7\)'
+        Remove-Item $env:HS_FAKE_ASKED
+        Run @{ CheckOnly = $true } | Should Be 0
+        Test-Path $env:HS_FAKE_ASKED | Should Be $false
+        $env:HS_FAKE_REFUSE = "after"
+        Run @{ Rerun = $true } | Should Be 1
+        $script:output | Should Match 'on hold \(#7\)'
+        @(Get-Content $env:HS_FAKE_ASKED)[-1] | Should Be "check $head --version 0.3.5"
+        LastStatus | Should Match '^success'
+        $global:hsDispatched | Should BeNullOrEmpty
+    }
+    It 'releases nothing when releases.mjs can not run' {
+        git -C $global:hsRepo rm -q scripts/release/releases.mjs; git -C $global:hsRepo commit -q -m "Gone"; git -C $global:hsRepo push -q origin main
+        Run | Should Be 1
+        $script:output | Should Match 'releases\.mjs refused it'
+        VmLog | Should BeNullOrEmpty
+    }
+    It 'says nothing about the commit when the VM ran no test' {
+        $env:HS_FAKE_TEST = 201; $env:HS_FAKE_ROWS = ""
+        Run | Should Be 1
+        LastStatus | Should BeNullOrEmpty
+    }
+    It 'releases nothing when GitHub does not take the result, and a rerun goes on from there' {
+        $global:hsNoStatus = $true
+        Run | Should Be 1
+        $script:output | Should Match 'needs the live-tests status'
+        $global:hsDispatched | Should BeNullOrEmpty
+        $global:hsNoStatus = $false
+        Run @{ Rerun = $true } | Should Be 0
+        $script:output | Should Match 'No test is run'
+        $global:hsDispatched | Should Match 'commit='
+    }
+    It 'releases without the ai-* tests when told to, and says so on the commit' {
+        $env:HS_FAKE_ROWS = $aiOnly
+        Run @{ NoAi = $true } | Should Be 0
+        LastStatus | Should Be 'success Every live test but the ai-* ones passed (1 tests).'
+        $global:hsDispatched | Should Match 'commit='
     }
     It 'passes -Version, -DryRun and -NoAi through' {
         $env:HS_FAKE_ROWS = $aiOnly
         Run @{ Version = '0.4.0'; DryRun = $true; NoAi = $true } | Should Be 0
         $head = git -C $global:hsRepo rev-parse HEAD
-        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f expected_sha=$head -f version=0.4.0 -f dry_run=true"
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head -f version=0.4.0 -f dry_run=true"
         $script:output | Should Match 'WITHOUT the ai-\* tests'
         $script:output | Should Match 'dry run passed'
         (VmLog)[1] | Should Be 'test toast'
@@ -228,12 +292,6 @@ Describe 'release.ps1' {
         $global:hsWatch = 1
         Run | Should Be 0
         $script:output | Should Match 'released v0.3.5'
-    }
-    It 'finds the run although main moved, and says the commit check stopped it' {
-        $global:hsRunSha = '0000000000000000000000000000000000000000'; $global:hsWatch = 1; $global:hsEnd = "failure"
-        Run | Should Be 1
-        $script:output | Should Match 'commit check, nothing was released'
-        ($global:hsCalls -contains 'run watch 7 --exit-status') | Should Be $true
     }
     It 'stops when a test has no result, although the exit code is 0' {
         $env:HS_FAKE_ROWS = $toastOk
@@ -334,7 +392,7 @@ Describe 'release.ps1' {
         $script:output | Should Match 'passed: .*\\toast'
         $script:output | Should Match 'gh issue create -R abmorrill4/house-style .*--label bug --label area:e2e --label from:owner'
         @($global:hsCalls | Where-Object { $_ -like 'issue create*' }).Count | Should Be 0
-        $global:hsDispatched | Should Match 'expected_sha='
+        $global:hsDispatched | Should Match 'commit='
         Run @{ Status = $true } | Should Be 0
         $script:output | Should Match 'FLAKY[^\n]*toast'
     }
@@ -342,6 +400,7 @@ Describe 'release.ps1' {
         FailOnce
         $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $toastBad
         Run @{ Rerun = $true } | Should Be 1
+        LastStatus | Should Be 'failure The live tests failed: toast'
         Remove-Item $env:HS_FAKE_LOG
         $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         foreach ($with in @{}, @{ Rerun = $true }) {
@@ -378,7 +437,7 @@ Describe 'release.ps1' {
         VmLog | Should Be 'status'
         $script:output | Should Match 'No test is run'
         $script:output | Should Not Match 'FLAKY'
-        $global:hsDispatched | Should Match 'expected_sha='
+        $global:hsDispatched | Should Match 'commit='
     }
     It 'runs everything again when the Flare version or the AI setting differs' {
         PassCheck
@@ -418,16 +477,15 @@ Describe 'release.ps1' {
         $null = Run @{ Rerun = $true; CheckOnly = $true }
         (VmLog)[1] | Should Be 'test ai-fix,toast'
     }
-    It 'says main moved during the check, and saves the passes for the commit it tested' {
+    It 'releases the commit it tested when main moved during the tests' {
         $env:HS_FAKE_MOVE = "1"
         $head = git -C $global:hsRepo rev-parse HEAD
-        Run | Should Be 1
+        Run | Should Be 0
         $now = git -C $global:hsRepo rev-parse origin/main
         $now | Should Not Be $head
-        $script:output | Should Match "passed for commit $head \(2 tests\), but main is now ahead at $now\."
-        $script:output | Should Match 'Pull, then run the check again'
-        $script:output | Should Not Match 'Pull or push'
-        $global:hsDispatched | Should BeNullOrEmpty
+        $script:output | Should Match "main is now ahead at $now\."
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head -f version=0.3.5"
+        $global:hsStatuses[-1] | Should Match "^$head -f state=success"
         $record = Get-Content (Records)[-1].FullName -Raw | ConvertFrom-Json
         $record.commit | Should Be $head
         $record.passed | Should Be $true
@@ -444,12 +502,15 @@ Describe 'release.ps1' {
         Run @{ Status = $true } | Should Be 0
         $script:output | Should Match 'has not been checked'
     }
-    It 'says main moved when tests failed too, and does not offer -Rerun' {
+    It 'gives a failed test its rerun although main moved, and releases the commit it tested' {
         $env:HS_FAKE_MOVE = "1"; $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail
+        $head = git -C $global:hsRepo rev-parse HEAD
         Run | Should Be 1
-        $script:output | Should Match 'The live tests failed \(exit 1\)'
-        $script:output | Should Match 'main moved from [0-9a-f]{40} to [0-9a-f]{40} during the check\. Pull, then run the check again\.'
-        $script:output | Should Not Match '-Rerun'
+        Run | Should Be 1
+        $script:output | Should Match 'is not origin/main'
+        $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $toastOk
+        Run @{ Rerun = $true } | Should Be 0
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head -f version=0.3.5"
     }
     It 'records no pass when HEAD moved during the tests' {
         $env:HS_FAKE_COMMIT = "1"
@@ -512,7 +573,7 @@ Describe 'release.ps1' {
         $script:output | Should Match 'report #3: would close'
         $script:output | Should Not Match 'report #4|CLOSED SOMETHING'
         $script:output | Should Match 'gh issue close N .*Fixed in House Style 0\.3\.5'
-        @($global:hsCalls | Where-Object { $_ -like 'api*' -and $_ -match '-X|--method|-f ' }).Count | Should Be 0
+        @($global:hsCalls | Where-Object { $_ -like 'api*' -and $_ -notlike 'api repos/*/statuses/*' -and $_ -match '-X|--method|-f ' }).Count | Should Be 0
     }
     It 'fails on a parameter it does not know, before doing anything' {
         foreach ($typo in '-WhatIf', '-DryRunn', '-Dry-Run', 'extra words') {
