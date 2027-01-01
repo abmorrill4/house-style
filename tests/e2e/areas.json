@@ -7,7 +7,7 @@
     "src/FlareAI.Core/Feedback/*", "src/FlareAI.Core/Logging/*", "src/FlareAI.Core/Output/*", "src/FlareAI.Core/Update/*", "src/FlareAI.Flare/Logging/*"],
   "areas": [
     { "paths": ["src/FlareAI.Flare/FlareDocumentAdapter.cs", "src/FlareAI.Core/Editing/*"],
-      "tests": ["ai-conversation*", "ai-description", "ai-insert-at-cursor", "ai-rewrite-selected-text", "ai-twin-rewrite", "ai-write-introduction", "alt-text-tracked", "fix-by-hand", "insert-spike", "space-*", "twin-*", "fix-all-overlap", "variable-insert", "walk-rule"] },
+      "tests": ["ai-conversation*", "ai-description", "ai-insert-at-cursor", "ai-rewrite-selected-text", "ai-twin-rewrite", "ai-write-introduction", "alt-text-tracked", "fix-by-hand", "insert-spike", "save-refused", "space-*", "twin-*", "fix-all-overlap", "variable-insert", "walk-rule"] },
     { "paths": ["src/FlareAI.Core/Llm/*", "src/FlareAI.Core/Prompts/*", "src/FlareAI.Core/providers.json", "src/FlareAI.Core/Actions/PromptBuilder.cs", "src/FlareAI.Core/Actions/Conversation.cs"],
       "tests": ["ai-*", "settings-providers"] },
     { "paths": ["src/FlareAI.Core/Actions/Fix*", "src/FlareAI.Core/Actions/Grammar*", "src/FlareAI.Core/Actions/Corrections.cs", "src/FlareAI.Core/Actions/*.json", "src/FlareAI.Core/Nlp/*"],

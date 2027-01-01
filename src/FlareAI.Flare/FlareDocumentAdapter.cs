@@ -82,6 +82,9 @@ namespace FlareAI.Flare
             _doc.Close();
         }
 
+        /// <summary>Whether Flare itself still counts unsaved changes in a file. Tests put their own answer here.</summary>
+        internal Func<string, bool> HasUnsavedChanges { get; set; } = path => MainWindow != null && new FlareOpenTopics(MainWindow).IsUnsaved(path);
+
         /// <summary>A change was made through this adapter, so there is something to lose if a save fails.</summary>
         private bool _changed;
 
