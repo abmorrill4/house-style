@@ -215,17 +215,48 @@ jobs:
           Import-Module Pester -MaximumVersion 3.99 -Force
           Invoke-Pester tests/release, tests/e2e, tests/publish-guide -EnableExit
 
+  # Refuses a pull request that skipped a step, and tries the tool on its own good and bad cases. It reads the record in
+  # process/records/ and GitHub's result for the cases commit. On main there is no record to read, so only the cases run.
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # First, before anything from the branch runs, because a branch's own code could change what this step sees.
+      - name: The record against the change
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # main's own copy judges the change, so a branch can't loosen the rule it has to pass.
+        run: |
+          git rev-parse --verify refs/remotes/origin/main > /dev/null
+          if [ -z "$(git ls-tree refs/remotes/origin/main process/hs.py)" ]; then
+            echo "::notice::main has no playbook yet, so nothing can judge this change but the agent that reads it."; exit 0
+          fi
+          git show refs/remotes/origin/main:process/hs.py > "$RUNNER_TEMP/hs.py"
+          python3 "$RUNNER_TEMP/hs.py" check --base refs/remotes/origin/main --head "$HEAD_SHA" --github api
+      - name: The tool's own good and bad cases
+        if: ${{ !cancelled() }}
+        run: python3 process/test_hs.py && python3 process/test_measure.py
+
   build:
     # The required check. It passes only when every job above passed.
     if: always()
-    needs: [test, package, scripts, docs, docs-copy]
+    needs: [test, package, scripts, docs, docs-copy, process]
     runs-on: ubuntu-latest
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          [ "$RESULTS" = "success success success success success" ]
+          [ "$RESULTS" = "success success success success success success" ]
 
   feedback-worker:
     # The Cloudflare Worker that receives in-app reports (#124). Tests only; the owner deploys it by hand (see its README).

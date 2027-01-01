@@ -11,7 +11,7 @@ npm run check   # names on user pages, and pages missing a next-release note
 ```
 
 The rules for writing pages, the pull request checks, how to allow a name and the note for features that aren't released
-yet are in the "Docs site" section of `../CLAUDE.md`.
+yet are in `CLAUDE.md` beside this file.
 
 The `docs-ok` label is read when the check runs, so after adding it, re-running the job is enough.
 

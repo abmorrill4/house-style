@@ -650,7 +650,7 @@ namespace FlareAI.Flare.Tests
                         }
                         ResetSession();
                     }
-            }, timeoutMs: Recording ? 600000 : 60000, rule: state.Contains("short rule") ? "Say the fact directly." : null);
+            }, rule: state.Contains("short rule") ? "Say the fact directly." : null);
         }
 
         private static bool IsInDetails(Control c)
@@ -814,14 +814,16 @@ namespace FlareAI.Flare.Tests
 
         // ---- many resizes ----------------------------------------------------------------------------------------
 
-        /// <summary>The seed is fixed, so a failure comes back. A pane that never returns fails when the watchdog runs out.</summary>
+        // A busy machine made this fail once with nothing wrong: one resize took 1.7 seconds and did a 30th of a second's work, and
+        // 52 seconds ran out for all of them together. So each resize is judged by the work it does, as the budgets below are.
+        /// <summary>The seed is fixed, so a failure comes back. A pane that never returns fails when its step runs out of time.</summary>
         [Fact]
         public void RandomResizes_NeverHang()
         {
             int count;
             if (!int.TryParse(Environment.GetEnvironmentVariable("HOUSESTYLE_PANE_RESIZES"), out count)) count = 150;
             var at = "";
-            var worst = 0L; var worstAt = "";
+            var worst = 0.0; var worstAt = "";
             WithPanes(6, open =>
             {
                 var random = new Random(630);
@@ -831,15 +833,16 @@ namespace FlareAI.Flare.Tests
                         {
                             int w = random.Next(120, 901), h = random.Next(120, 901);
                             at = view + " " + pane.Panel.Size + " to " + w + "x" + h + " (resize " + i + ")";
-                            var clock = Stopwatch.StartNew();
+                            var work = Cycles();
                             pane.Resize(w, h);
-                            if (clock.ElapsedMilliseconds > worst) { worst = clock.ElapsedMilliseconds; worstAt = at; }
-                            Assert.True(clock.ElapsedMilliseconds < 2000, at + " took " + clock.ElapsedMilliseconds + " ms");
+                            work = (Cycles() - work) / 1e6;
+                            if (work > worst) { worst = work; worstAt = at; }
+                            Assert.True(work < 5000, at + " took " + work.ToString("0") + " million cycles");   // about 2 seconds of nothing else
                             var left = LeftBehind(pane.Panel).ToList();
                             Assert.True(left.Count == 0, at + ": " + string.Join(", ", left));
                         }
-            }, 30000 + count * 150);
-            _out.WriteLine((count / 3 + 1) * 3 + " resizes, slowest " + worst + " ms: " + worstAt);
+            });
+            _out.WriteLine((count / 3 + 1) * 3 + " resizes, the most work " + worst.ToString("0") + " million cycles: " + worstAt);
         }
 
         [Theory]
@@ -988,9 +991,10 @@ namespace FlareAI.Flare.Tests
 
         /// <summary>
         /// Hands <paramref name="body"/> a way to open project reports with <paramref name="issues"/> issues, one a topic. The
-        /// pane isn't docked, so a small screen (the hosted runner's) can't limit its size.
+        /// pane isn't docked, so a small screen (the hosted runner's) can't limit its size. Each step has a time limit of its own
+        /// (<see cref="HangMs"/>) and the whole has none, because how long a test takes says only how busy the machine is.
         /// </summary>
-        private void WithPanes(int issues, Action<Func<View, Size, Pane>> body, int timeoutMs = 60000, string topic = null, string rule = null)
+        private void WithPanes(int issues, Action<Func<View, Size, Pane>> body, string topic = null, string rule = null)
         {
             var project = System.IO.Path.Combine(_root, "p" + _projects++);
             var content = System.IO.Path.Combine(project, "Content", "billpay");
@@ -1001,7 +1005,7 @@ namespace FlareAI.Flare.Tests
             // A pane that hangs in one test hangs in the others too. They would only make the report late.
             Assert.True(_hung == null, "Not run: a pane hung in a test before this one. " + _hung);
             _atClock = null; _slowest = 0; _slowestStep = "";
-            UiThread.Run(() => body((view, size) => { At("opening " + view + " at " + size); return Open(files, view, size, topic == null, rule); }), timeoutMs, t => Stuck(), Hangs);
+            UiThread.Run(() => body((view, size) => { At("opening " + view + " at " + size); return Open(files, view, size, topic == null, rule); }), int.MaxValue, t => Stuck(), Hangs);
             _out.WriteLine("slowest step: " + _slowestStep);
         }
 

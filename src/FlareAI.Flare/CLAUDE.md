@@ -12,8 +12,8 @@
   Packaging excludes every `B3.*` file.
 - **UI** is WinForms in `UI/`. It must work at Flare's narrow docked pane width. Follow the copy rules in the root
   CLAUDE.md, and put user-facing strings through the existing forms' patterns, not new ad-hoc dialogs.
-- **Prove a UI or editor change in real Flare on a test VM** (`tests\e2e\vm.ps1`, see "Live check in real Flare" in
-  the root CLAUDE.md) before calling it done. Unit tests use `TestKit`'s fake editor, which can't catch Flare's own
+- **Prove a UI or editor change in real Flare on a test VM** (`tests\e2e\vm.ps1`, see
+  `tests/e2e/README.md`) before calling it done. Unit tests use `TestKit`'s fake editor, which can't catch Flare's own
   quirks.
 - **UI tests** (`tests/FlareAI.Flare.Tests`).
   - Run with visual styles on, as Flare does. `UiThread.Run` turns them on for every UI test, so run each test's body

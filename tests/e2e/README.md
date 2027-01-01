@@ -20,7 +20,7 @@ To write a test, copy `tests\lint-menu.ps1`, then prove it with `vm.ps1 test -Te
 - Assert on the outcome, such as the topic text, the issues listed and any dialog that opened. A screenshot alone tests
   nothing.
 - Cover the obvious cases, the empty topic and no open topic included.
-- Follow "Tests and claims" and the VM rules under "The loop" in the root `CLAUDE.md`.
+- Follow `process/playbook.md`, "Prove a test can fail" in `docs/testing/TEST-DESIGN.md`, and "The Flare VM" below.
 
 Each failure is a **VM failure** or a **test failure**:
 - **VM failure:** Flare itself never came up (no main window, or the licensing wizard stuck), or it hung before the
@@ -132,8 +132,22 @@ the change.
 later verbs with the same name drive it. It ends at `stop`, after `-Minutes` (45) or after `-IdleMinutes` (10) without a
 command, and then the guest is cleaned. Start it when you are ready to drive, and `stop` before reading or fixing.
 
-Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need a key (see "The AI key").
+Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need a key (see "No paid AI" first).
 Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.
+
+### No paid AI
+
+Until `process/log.md` says that Arthur has allowed paid AI, no run may reach a real model. Never pass `-Live` or `-Record`,
+and don't use `local-flare.ps1` or `docs-update -Record`. A made-up key in the shell is found before the real one on this PC, so set it first:
+
+```powershell
+$env:ANTHROPIC_API_KEY = $null; $env:HOUSESTYLE_TEST_BIFROST_KEY = "none"; $env:HOUSESTYLE_TEST_BIFROST_URL = "http://127.0.0.1:9"
+powershell.exe -NoProfile -File tests\e2e\vm.ps1 test -All -NoAi
+powershell.exe -NoProfile -File tests\e2e\vm.ps1 test -Test ai-conversation,ai-conversation-earlier-reply,ai-empty-topic,ai-fix-grammar-learning,ai-fix-grammar-suggestions,ai-rule-replacement,ai-text-view-refused,ai-twin-rewrite
+```
+
+`-NoAi` leaves out every `ai-*` test, and the second line brings back the eight that need no real answer. The other eleven have no saved answers
+yet. They don't run, and the results say `"no paid AI"` for them. Piece W0.18 makes all this the default.
 
 ### The AI key
 
@@ -205,7 +219,7 @@ Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
 3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, a commit whose CI has not passed, or `changes/` notes that
    break the copy rules. It prints
    what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts `release.yml`
-   only if every test ran and passed on the plugin build made from that commit. The `ai-*` tests need a key (see "The AI key"). `-NoAi` leaves them out and
+   only if every test ran and passed on the plugin build made from that commit. The `ai-*` tests need a key (see "The AI key"). Until paid AI is allowed, use `-NoAi` and the second command under "No paid AI". `-NoAi` leaves them out and
    records that.
 4. Tests that failed last time run first, then tests changed since the last release, then the rest. A test failure does
    not stop the others, so one run names every broken test. A VM or install failure stops it.
