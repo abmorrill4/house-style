@@ -33,11 +33,12 @@ namespace FlareAI.Core.Tests
         /// </summary>
         private const int EndsWithinMs = 30000;
 
-        /// <summary>A call is waiting without end when it still waits after bytes have come for three timeouts.</summary>
-        private const int TrickledForMs = 3 * TimeoutMs;
+        /// <summary>A call waits without end when it still waits after bytes have come for three timeouts, and a few more after that.</summary>
+        private const int LongEnoughMs = 3 * TimeoutMs;
+        private const int AFewBytes = 5;
 
         /// <summary>
-        /// How often a known hang is looked for. One is proof. On a busy computer the server can go quiet for a whole timeout,
+        /// How many times a known hang is looked for. One is proof. On a busy computer the server can go quiet for a whole timeout,
         /// and the call then ends as it should, which says nothing about the fault, so only a call that ends every time does.
         /// </summary>
         private const int HangTries = 10;
@@ -94,7 +95,7 @@ namespace FlareAI.Core.Tests
         {
             string fault;
             Known.TryGetValue(client + "/" + behaviour, out fault);
-            if (fault == "hang") { StillHangs(client, behaviour); return; }
+            if (fault == "hang" && behaviour == "trickles") { StillHangs(client); return; }
 
             Call call;
             string outcome, shown;
@@ -117,30 +118,38 @@ namespace FlareAI.Core.Tests
                 Assert.True(outcome == "readable error", client + ", " + behaviour + ": " + outcome + ". " + shown);
         }
 
-        /// <summary>Passes once the call is seen waiting on while bytes keep coming. Fails when it ended every time: the fault is fixed.</summary>
-        private void StillHangs(string client, string behaviour)
+        /// <summary>Passes once a call is seen waiting on while bytes keep coming. Fails when it ended every time: the fault is fixed.</summary>
+        private void StillHangs(string client)
         {
+            var outcome = "";
             var tries = "";
             for (var attempt = 0; attempt < HangTries; attempt++)
             {
                 Call call;
                 bool waiting;
-                string outcome;
                 using (var server = new MockLlmServer())
                 {
-                    Serve(server, client, Reply(server, client, behaviour));
+                    Serve(server, client, MockReply.Trickle());
                     call = new Call(client, server, CancellationToken.None);
-                    SpinWait.SpinUntil(() => server.TrickledForMs >= TrickledForMs || call.Ended(0), EndsWithinMs);
-                    waiting = server.TrickledForMs >= TrickledForMs && !call.Ended(0);
+                    waiting = WaitsUntil(call, () => server.TrickledForMs >= LongEnoughMs);
+                    // After a computer stood still for that long, the next byte can go out before the call has had its chance to end.
+                    var sent = server.TrickledBytes;
+                    waiting = waiting && WaitsUntil(call, () => server.TrickledBytes >= sent + AFewBytes);
                     outcome = waiting ? "hang" : call.Outcome();
                     tries += " [" + server.TrickledBytes + " bytes in " + server.TrickledForMs + " ms, " + outcome + " at " + call.RunningMs + " ms: " + call.Shown() + "]";
                 }
                 Assert.True(call.Ended(EndsWithinMs), "The call was still running after the server stopped.");
-                _out.WriteLine(client + " | " + behaviour + " |" + tries);
-                if (waiting) return;
+                if (waiting) { _out.WriteLine(client + " | trickles |" + tries); return; }
                 if (outcome != "readable error") break;   // no busy computer does that
             }
-            Assert.True(false, "A known fault changed. Expected \"hang\", and the call was never seen waiting while bytes came. If it is fixed, remove " + client + "/" + behaviour + " from Known (#638)." + tries);
+            Assert.True(false, "A known fault changed. Expected \"hang\", got \"" + outcome + "\" and never saw the call wait while bytes kept coming. If it is fixed, remove " + client + "/trickles from Known (#638)." + tries);
+        }
+
+        /// <summary>Whether this happens while the call is still waiting. Returns as soon as it has happened or the call has ended.</summary>
+        private static bool WaitsUntil(Call call, Func<bool> happened)
+        {
+            SpinWait.SpinUntil(() => happened() || call.Ended(0), EndsWithinMs);
+            return happened() && !call.Ended(0);
         }
 
         /// <summary>
