@@ -182,15 +182,17 @@ def check(base, head, github=None, rows=None, passes=None, gone=()):
     named_ok = {x.split(",")[0].strip() for x in f["Case changed"] if x.partition(",")[2].strip()}; excused = {p for p in {*files, *(changed(base, c) if c else ())} if p in named_ok or any(re.search(r"[.-]recordings?/$", x) and p.startswith(x) for x in named_ok)}
     log = "\n".join(mine.get(LOG, [])); says = lambda w: kind == "release" and re.search(r"^\+%s " % w, log, re.M); ice = frozen(base); reopen = says("Open again"); urgent = not reopen and (says("Frozen") or ice and kind == "release")
     if ice and says("Frozen"): say("form", "main is frozen already. Another urgent fix adds no Frozen line and goes back no further")
-    goal, clash, sides = None, set(), []                                                   # what the shipped folders have to be: the last release, or later the waiting work and the urgent fixes merged
-    if urgent and not ice: goal = last_tag(start) or cant("no v* tag to go back to")
+    goal, clash, sides = None, set(), []                                         # what the shipped folders have to be: the last release, or later the waiting work and the urgent fixes merged
+    if urgent and not ice:
+        goal = last_tag(start) or cant("no v* tag to go back to"); since = [p for p in changed(start, base) if SHIPPED.match(p)]
+        if since: say("form", "main took in %s after this branch started. Bring in main, and go back again" % since[0])
     elif reopen:
         if not frozen(start): cant("main isn’t frozen, so there’s nothing to open again")
         goal, clash, *sides = opened(start)
     put_back = lambda commit, p: bool(goal) and p not in clash and SHIPPED.match(p) and tree(commit).get(p) == tree(goal).get(p)
     if goal:
         now, main = tree(h), tree(start); every = sorted(p for p in {*now, *main, *tree(goal)} if SHIPPED.match(p) and not (reopen and p in named_ok))
-        wrong = [p for p in every if (now.get(p) in (None, main.get(p), *(tree(x).get(p) for x in (goal, *sides))) if p in clash else now.get(p) != tree(goal).get(p) and (reopen or now.get(p) == main.get(p)))]
+        wrong = [p for p in every if (not joined(goal, h, p) or now.get(p) in (main.get(p), *(tree(x).get(p) for x in sides)) if p in clash else now.get(p) != tree(goal).get(p) and (reopen or now.get(p) == main.get(p)))]
         if wrong: say("form", "%s: %d files, such as %s%s" % ("still holds work that no release has" if urgent else "isn’t the waiting work and the urgent fixes put together", len(wrong), wrong[0], "" if urgent else ". Say why in “Case changed: %s, …” if it has to differ" % wrong[0]))
     if undo: pass
     elif cases.startswith("none, "):
@@ -291,6 +293,15 @@ def kind_for(rows):
     """What a branch's record calls itself, from the kinds of its pieces."""
     k = {r["Kind"].strip() for r in rows}; return "feature" if "feature" in k else "fix" if "fix" in k else None
 def last_tag(ref): return sha(run("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", ref).stdout.strip() or "no-tag")
+def joined(made, commit, path):
+    """Whether a file both sides changed still has every line that git could merge, in order, and no marker."""
+    text = (show(commit, path) or "").split("\n"); rest = iter(text); inside_ = False
+    if any(re.match(r"(<{7}|={7}|>{7})( |$)", l) for l in text): return False
+    for l in (show(made, path) or "").split("\n"):
+        if l.startswith("<<<<<<< "): inside_ = True
+        elif l.startswith(">>>>>>> "): inside_ = False
+        elif not inside_ and l not in rest: return False
+    return True
 def opened(ref):
     """Main before the freeze and main now, merged from the last release on: the tree, and the files where both changed the same lines."""
     before = sha(git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", ref, "--", LOG).strip() + "^1") or cant("can’t find the commit that froze main"); was = last_tag(before) or cant("no v* tag to go back to")
@@ -422,8 +433,8 @@ def tried(landing, passes, ref): return all(result(passes, t, landing[0]) == "pa
 FORM = ("Ready", "Writes", "Unproven", "Hostile reader", "Cases", "Most likely fault")
 JOIN = r"(?:(?:%s)(?:,? and |, | to |: ?))*" % ITEM.pattern.replace(r"\b", "")
 def heading(t, item): return re.search(r"^(#+) %s%s(?![\w.]*\d).*$" % (JOIN, re.escape(item)), t, re.M) or re.search(r"^(#+) [^(\n]*\((?:%s)?%s(?![\w.]*\d).*$" % (JOIN, re.escape(item)), t, re.M)
-def plan_for(plans, item):
-    for n in sorted(os.listdir(plans)):
+def plan_for(plans, item, first=""):
+    for n in sorted(os.listdir(plans), key=lambda n: (not n.startswith(first.strip() or " "), n)):      # the plan the list names, then any other
         if re.match(r"\d\d-.*\.md$", n):
             with open(os.path.join(plans, n), encoding="utf-8-sig") as fh: t = fh.read()
             if section(t, item): return n, t
@@ -454,7 +465,7 @@ def plan_ready(t, item, shared=False):
 def small(r): return r["Kind"].strip() == "fix" and r["Risk"].strip() == "low"
 def ready_in(plans, rows, ref=None):
     def ready(i):
-        n, t = plan_for(plans, i); ask = unanswered(rows[i], ref)
+        n, t = plan_for(plans, i, rows[i].get("Plan") or ""); ask = unanswered(rows[i], ref)
         if PAID in rows[i]["Waits for"] and not paid(ref): return [R("paid", "%s waits until Arthur allows paid AI" % i)]
         if ask: return [R("plan", "%s waits for Flare’s answer to %s" % (i, ", ".join(ask)))]
         if small(rows[i]):
@@ -524,11 +535,11 @@ def order(rows):
 def brief(item, rows, plans, ref=None):
     r = rows.get(item) or cant("%s isn’t on the list" % item); group = [x for x in rows.values() if x["Branch"].strip() and x["Branch"] == r["Branch"]] or [r]; no, texts = [], []
     for x in group:
-        n, t = plan_for(plans, x["Item"]); no += ready_in(plans, rows, ref)(x["Item"])
+        n, t = plan_for(plans, x["Item"], x.get("Plan") or ""); no += ready_in(plans, rows, ref)(x["Item"])
         if not x["Approved by (his message)"].strip(): no.append(R("list", "nobody approved " + x["Item"]))
         s = section(t, x["Item"]) if t else None
         if s and s not in [y for _, y in texts]: texts.append((n, s))
-        whole = x.get("Part of", "").strip(); n, t = plan_for(plans, whole) if whole else (None, None)
+        whole = x.get("Part of", "").strip(); n, t = plan_for(plans, whole, x.get("Plan") or "") if whole else (None, None)
         if t and section(t, whole) not in [y for _, y in texts]: texts.append((n + ", the whole piece " + whole + ". Build only the part above", section(t, whole)))
     if not r["Branch"].strip(): no.append(R("list", item + " has no branch name"))
     if no: return no, None
@@ -640,7 +651,7 @@ def main(argv):
         return refuse(check(a.base, a.head, runs_from(a.github, a.repo))[0], "The record holds." if a.github else "The record holds. Whether the cases failed first on GitHub wasn’t read: add --github api")
     if a.cmd == "open-again":
         made, clash, *_ = opened(sha(a.base)) if frozen(a.base) else cant("main isn’t frozen"); print("git restore --source=%s --staged --worktree -- src styleguide tools tests corpus ref installer changes Directory.Build.props" % made)
-        [print("Put both changes together by hand: " + p) for p in sorted(clash)]; return 0
+        [print("Put both changes together by hand: " + p) for p in sorted(clash) if SHIPPED.match(p)]; return 0
     if a.cmd == "waits":
         w = all_waits(sha(a.head) or cant("no such commit")); [print("%4d %s" % (n, p)) for p, n in sorted(w.items(), key=lambda x: (-x[1], x[0]))]; print("%d fixed waits left in %d files" % (sum(w.values()), len(w))); return 0
     if a.cmd == "plan":
@@ -691,7 +702,7 @@ def main(argv):
     ready = ready_in(plans, rows, a.base); pick, why = choose(rows, done, ok, busy, taken, ready, max(0, a.n - len(set(busy.values()))), bad_nights(passes()) >= 2)
     print("Under way: " + (", ".join(sorted(busy)) or "nothing")); [print("START %s on %s: %s" % (", ".join(g), rows[g[0]]["Branch"].strip(), "; ".join(rows[i]["Title"] for i in g))) for g in pick]
     in_plan = collections.defaultdict(list)
-    for i in rows: in_plan[(plan_for(plans, i)[0] or "")[:2]].append(i)
+    for i in rows: in_plan[(plan_for(plans, i, rows[i].get("Plan") or "")[0] or "")[:2]].append(i)
     for g, items in sorted(in_plan.items()):
         if g and {i in ok for i in items if paid(a.base) or PAID not in rows[i]["Waits for"]} == {True} and not re.search(r"^- Tried group %s\b" % g, show(a.base, LOG) or "", re.M): print("FINISHED group %s: have it tried as a whole, look back, and add “- Tried group %s <date>” to the log" % (g, g))
     blocks = collections.Counter(x for w in why.values() if w.startswith("waits for") for x in ITEM.findall(w)); rest = collections.Counter(re.sub(r"^(waits for|same file).*", r"\1 …", re.sub(r"^\S+: ", "", w)) for w in why.values())

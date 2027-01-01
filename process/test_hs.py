@@ -116,6 +116,14 @@ class Check(unittest.TestCase):
     def test_open_again_with_work_changed_on_the_way(self): r = self.r; self.forward(*self.NEW); r.put("tests/New.cs", "Fact new\nFact bent\n"); r.code = r.save(); r.record(Kind="release", Arthur="2026-12-31, “Yes”"); os.replace("process/records/piece.md", "process/records/forward.md"); r.g("checkout", "main", "--", "process/records/piece.md"); self.refuses("form")
     def test_the_command_for_opening_again(self):
         self.forward(*self.NEW); self.assertEqual(0, hs.main(["open-again", "--base", "origin/main"]))
+    def test_an_urgent_release_that_main_overtook(self): r = self.r; self.went_back(); r.save(); r.g("switch", "-q", "main"); r.put("src/Late.cs", "late\n"); r.save(); r.main(); r.g("switch", "-q", "urgent"); self.refuses("form")
+    def test_both_changes_joined_by_hand(self):
+        r = self.r; say = lambda t: (r.put("src/J.cs", t), r.save())[1]; made = say("one\n<<<<<<< a\nx\n=======\ny\n>>>>>>> b\ntwo\nthree\n")
+        for text, ok in (("one\nx y\ntwo\nthree\n", True), ("one\nx y\nthree\n", False), ("one\nx y\nthree\ntwo\n", False), ("one\n<<<<<<< a\nx y\ntwo\nthree\n", False)): self.assertEqual(ok, hs.joined(made, say(text), "src/J.cs"), text)
+    def test_the_plan_the_list_names_comes_first(self):
+        d = tempfile.mkdtemp()
+        for n in ("07-old", "21-new"): open("%s/%s.md" % (d, n), "w").write("## 9.3 A piece\ntext\n")
+        self.assertEqual(["21-new.md", "07-old.md"], [hs.plan_for(d, "9.3", x)[0] for x in ("21", "")])
     def test_open_again_without_the_new_note(self): self.refuses("form", self.forward(*self.NEW[1:]))
     def test_urgent_release_that_keeps_a_note(self): self.went_back("changes/n.md"); self.refuses("form")
     def test_open_again_without_the_note(self): self.refuses("form", self.forward("changes", *self.NEW))

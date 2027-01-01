@@ -22,5 +22,6 @@ unreleased but the fix, go straight to step 2.
 3. **If a live test fails,** it's a fault. The script allows one more try on that commit. After a second failure, a new commit is needed.
 4. **Urgent, with step 1:** a second pull request, also `Kind: release` with his words, brings the other work back. `python3 process/hs.py
    open-again` merges it with the urgent fixes, prints the one command that puts the result in place, and names each file where both changed the
-   same lines, which you put together by hand. Add `Open again <date>` to the log. The tool works out the same result and refuses any other. Then merging starts again.
+   same lines, which you put together by hand
+   and name in the brief of the agent that looks. Add `Open again <date>` to the log. The tool works out the same result and refuses any other. Then merging starts again.
 5. **Look at the release page** and at What's new, and publish any advisory it fixes. Report the version, the commit, the test count, and which `ai-` tests didn't run.
