@@ -45,6 +45,7 @@ Describe "Confirm-MessageBox" {
         }
         ($open -join "; ") | Should Be ""
     }
+    # A box caught with only some of its buttons is too rare to meet here: the helper's order for that is by reasoning.
     It "presses OK and not Cancel in a box that has both, every time" {
         $wrong = @()
         foreach ($i in 1..40) {

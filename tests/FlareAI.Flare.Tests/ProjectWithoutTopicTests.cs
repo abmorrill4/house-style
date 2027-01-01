@@ -98,6 +98,11 @@ namespace FlareAI.Flare.Tests
                         Assert.False(panel.IsBusy);
                         Assert.Contains(All(panel).OfType<Label>(), l => l.Text == FindingsPanel.NotShown);
                         Assert.DoesNotContain(All(panel).OfType<Label>(), l => l.Text.StartsWith("Linting ", StringComparison.Ordinal));
+                        // Nothing changes every issue while the writer may not see them all, whatever row is picked.
+                        All(panel).OfType<ListView>().First().Items[0].Selected = true;
+                        Application.DoEvents();
+                        var fixAll = All(panel).OfType<Button>().Single(b => b.Text.StartsWith("Fix All (1)", StringComparison.Ordinal));
+                        Assert.False(fixAll.Enabled);
                     }
                 }
                 finally { FindingsPanel.Changed -= filled; Application.ThreadException -= flares; }
