@@ -42,7 +42,7 @@ jobs:
       issues: read     # holds
     outputs:
       commit: ${{ steps.c.outputs.commit }}
-      version: ${{ steps.v.outputs.version }}
+      version: ${{ steps.c.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,63 +50,23 @@ jobs:
           fetch-depth: 0   # release notes come from tags
           persist-credentials: false
 
-      # Every later job uses this step's output, so nothing that failed a check here is ever signed.
-      - name: Commit
+      # Every later job uses this step's outputs, so nothing that failed a check in releases.mjs is ever signed.
+      - name: Commit and version
         id: c
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ inputs.commit }}
+          INPUT_VERSION: ${{ inputs.version }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          # How many hold issues stop a commit: the open ones, and any withdrawal since it was merged, because the commit has
-          # the fault too. The publish job asks the same.
-          stops() { echo "[.[] | select(.state == \"open\" or ((.title | endswith(\" is withdrawn\")) and (.created_at | fromdate) > $(git show -s --format=%ct "$1")))] | length"; }
-          no() { echo "::error::$1 Nothing was released."; exit 1; }
-          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || no "The commit has to be a full commit id."
-          # On main itself: not a commit of a branch that was merged, and not one GitHub only knows from a fork.
-          git rev-list --first-parent "$GITHUB_SHA" > "$RUNNER_TEMP/main"
-          grep -Fxq "$COMMIT" "$RUNNER_TEMP/main" || no "$COMMIT is not a commit of main."
-          git tag -l 'v*' --sort=-v:refname > "$RUNNER_TEMP/tags"
-          newest=$(grep -Em1 '^v[0-9]+\.[0-9]+\.[0-9]+$' "$RUNNER_TEMP/tags") || no "There is no release tag."
-          if [ "$(git rev-parse "$newest^{commit}")" = "$COMMIT" ] || ! git merge-base --is-ancestor "$newest" "$COMMIT"; then no "$COMMIT has nothing newer than $newest."; fi
-          # GitHub refuses this workflow a tag on a commit whose workflow files differ from main's.
-          git diff --quiet "$COMMIT" "$GITHUB_SHA" -- .github/workflows || no "main's workflows changed after $COMMIT. Test the newest commit."
-          # build.yml ran the whole test suite on this commit when it reached main, so this run doesn't.
-          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$COMMIT&branch=main&event=push&status=success" --jq .total_count)
-          [ "$green" -ge 1 ] || no "build.yml has not passed on $COMMIT."
-          if [ "$DRY_RUN" != true ]; then
-            # The newest live-tests status, which release.ps1 sets when the live tests passed on the build of this commit.
-            live=$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/statuses?per_page=100" --jq '[.[] | select(.context == "live-tests")][0].state')
-            [ "$live" = success ] || no "The live tests have not passed on $COMMIT (${live:-no result})."
-            holds=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=all&labels=hold-releases&per_page=100" --jq "$(stops "$COMMIT")")
-            [ "$holds" = 0 ] || no "Releases are on hold, or $COMMIT is older than a withdrawal."
-          fi
+          untested=(); if [ "$DRY_RUN" = true ]; then untested=(--untested); fi
+          version=$(node scripts/release/releases.mjs check "$COMMIT" --version "$INPUT_VERSION" "${untested[@]}")
           git checkout --quiet --detach "$COMMIT"
           echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
-
-      - name: Version
-        id: v
-        shell: bash
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          # The newest tag, not the latest release: after a withdrawal the latest is an older one.
-          newest=$(grep -Em1 '^v[0-9]+\.[0-9]+\.[0-9]+$' "$RUNNER_TEMP/tags"); newest=${newest#v}
-          if [ -n "$INPUT_VERSION" ]; then
-            v="$INPUT_VERSION"
-          else
-            IFS=. read -r a b c <<< "$newest"
-            v="$a.$b.$((c + 1))"
-          fi
-          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a plain x.y.z version: $v"; exit 1; }
-          if [ "$v" = "$newest" ] || [ "$(printf '%s\n%s\n' "$newest" "$v" | sort -V | tail -1)" != "$v" ]; then
-            echo "$v is not newer than $newest."; exit 1
-          fi
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-          echo "Releasing $v (the newest is $newest)."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version from $COMMIT."
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -115,7 +75,7 @@ jobs:
       - name: Stage
         shell: pwsh
         env:
-          VERSION: ${{ steps.v.outputs.version }}
+          VERSION: ${{ steps.c.outputs.version }}
         run: ./scripts/package.ps1 -Version $env:VERSION -StageOnly
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -334,6 +294,7 @@ jobs:
       contents: write   # the release and its tag
       actions: write    # start pages.yml
       issues: read      # holds
+      statuses: read    # what the live tests said about the commit
     env:
       VERSION: ${{ needs.build.outputs.version }}
       COMMIT: ${{ needs.build.outputs.commit }}
@@ -401,13 +362,10 @@ jobs:
           gh release create $tag @files --title "House Style $env:VERSION" --notes-file release-body.md --draft --target $env:COMMIT
           if ($LASTEXITCODE) { throw "Couldn't create the draft." }
           if ($env:DRY_RUN -eq 'true') { Write-Host "Dry run: draft created, not published."; exit 0 }
-          # Asked again here, because a hold or a withdrawal can come while this runs, and failed jobs can be run again
-          # much later. An answer that isn't a plain 0 counts as one.
-          $merged = git show -s --format=%ct $env:COMMIT
-          $holds = gh api "repos/$env:GITHUB_REPOSITORY/issues?state=all&labels=hold-releases&per_page=100" --jq "[.[] | select(.state == `"open`" or ((.title | endswith(`" is withdrawn`")) and (.created_at | fromdate) > $merged))] | length"
-          if ($LASTEXITCODE -or "$holds" -ne "0") { throw "Releases are on hold, or this commit is older than a withdrawal. Nothing was released." }
-          $newer = @(git tag -l 'v*' | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' -and [version]$_.Substring(1) -ge [version]$env:VERSION })
-          if ($newer.Count) { throw "$($newer[0]) is out already. Nothing was released." }
+          # Asked again here, because a hold, a withdrawal or a newer release can come while this runs, and failed jobs can
+          # be run again much later.
+          node ./scripts/release/releases.mjs check $env:COMMIT --version $env:VERSION
+          if ($LASTEXITCODE) { throw "This commit may not be released any more. Nothing was released." }
           gh release edit $tag --draft=false --latest
           if ($LASTEXITCODE) { throw "Couldn't publish." }
 

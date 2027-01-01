@@ -27,9 +27,9 @@
   - Keep `environment: release` on `sign`, `sign-exe` and `rsa` only (it deploys only from `main`), and `persist-credentials: false`.
   - Keep the signing order: sign the `FlareAI.*` PE files and `Install.ps1`, then zip and build the exe from them, then sign
     the exe, then write and RSA-sign `checksums.txt`. A signature failure stops the run; never fall back to unsigned.
-  - Keep the commit check in `build` (on `main` itself, newer than the newest tag, CI and the live tests passed, no hold),
-    and give every later job that step's output, never the input.
-  - Keep the version check (plain x.y.z, newer than the newest tag) and the verify step in `publish`,
+  - Keep `releases.mjs check` in `build`, before anything is built, and in `publish`, right before publishing (on `main` itself, newer than the
+    newest tag, CI and the live tests passed, no hold, no withdrawn fault, a plain and newer version). Give every later job its outputs, never the inputs.
+  - Keep the verify step in `publish`,
     which checks the signatures and the RSA signature with the key built into `FlareAI.Core.dll`.
   - `UpdateStager` checks every `FlareAI.*` DLL and EXE; the release signs the same set (`scripts/release/Get-SignFiles.ps1`).
 - **Never delete a junction recursively.** The layout uses junctions (`Junction.Remove`). Remember the Flare 2026

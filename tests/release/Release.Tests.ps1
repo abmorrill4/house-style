@@ -28,18 +28,18 @@ if ($env:HS_FAKE_NOFETCH) { git -C $repo remote set-url origin (Join-Path $repo 
 if ($env:HS_FAKE_COMMIT) { git -C $repo commit -q --allow-empty -m "Local" }
 if ($env:HS_FAKE_MOVE) {
     $origin = "$(git -C $repo remote get-url origin)"
-    $tree = "main^{tree}"; $parent = @("-p", "main")
-    if ($env:HS_FAKE_MOVE -eq "replace") { $parent = @() }
-    if ($env:HS_FAKE_MOVE -eq "workflow") {   # the same tree without its workflow
-        $env:GIT_INDEX_FILE = Join-Path (Split-Path $origin) "moved.index"
-        git -C $origin read-tree main; git -C $origin --work-tree=. update-index --force-remove .github/workflows/build.yml
-        $tree = git -C $origin write-tree
-        $env:GIT_INDEX_FILE = ""
-    }
-    $next = git -C $origin -c user.name=t -c user.email=t@example.com commit-tree $tree @parent -m "Merged during the check"
+    $next = git -C $origin -c user.name=t -c user.email=t@example.com commit-tree "main^{tree}" -p main -m "Merged during the check"
     git -C $origin update-ref refs/heads/main $next
 }
 exit [int]$env:HS_FAKE_TEST
+'@
+# releases.mjs check, as release.ps1 sees it: what it was asked goes into a file, and HS_FAKE_REFUSE says no before or after the tests.
+$check = @'
+import { appendFileSync } from 'node:fs';
+const args = process.argv.slice(2);
+appendFileSync(process.env.HS_FAKE_ASKED, `${args.join(' ')}\n`);
+if (process.env.HS_FAKE_REFUSE === (args.includes('--untested') ? 'before' : 'after')) { console.error('releases: releases are on hold (#7).'); process.exit(1); }
+console.log(args[3]);
 '@
 function Row($test, $passed, $kind = "", $build = "@BUILD@", $extra = "") { "{""test"":""$test"",""passed"":$(if ($passed) { 'true' } else { 'false' }),""kind"":""$kind"",""error"":""boom"",""version"":""0.1.0+$build""$extra}" }
 function Rows { "[$($args -join ',')]" }
@@ -63,6 +63,7 @@ function New-ReleaseRepo {
     Copy-Item "$source\tests\e2e\Reuse.ps1" "$r\tests\e2e"   # Vm.psm1 loads it
     Copy-Item "$source\scripts\release\Build-WhatsNew.ps1" "$r\scripts\release"
     Set-Content "$r\tests\e2e\vm.ps1" $stub
+    Set-Content "$r\scripts\release\releases.mjs" $check
     New-Item -ItemType Directory -Force "$r\tests\e2e\media" | Out-Null
     Set-Content "$r\tests\e2e\media\media.mjs" 'if (process.env.HS_FAKE_STALE) { console.log(`Retake shot ${process.env.HS_FAKE_STALE}. ${process.argv.slice(2).join(" ")}`); process.exit(1) }'
     New-Item -ItemType Directory -Force "$r\tests\e2e\tests", "$r\.github\workflows" | Out-Null
@@ -79,7 +80,7 @@ function New-ReleaseRepo {
 }
 
 Describe 'release.ps1' {
-    AfterAll { Remove-Variable hsDispatched, hsCalls, hsWatch, hsRepo, hsEnd, hsStatuses, hsHolds, hsNoStatus, hsCi, hsBusy, hsCiState -Scope Global -ErrorAction SilentlyContinue }
+    AfterAll { Remove-Variable hsDispatched, hsCalls, hsWatch, hsRepo, hsEnd, hsStatuses, hsNoStatus, hsCi, hsBusy, hsCiState -Scope Global -ErrorAction SilentlyContinue }
     $env:HS_FAKE_LOG = Join-Path $TestDrive 'vm.log'
     $global:hsDispatched = $null
     $global:hsWatch = 0
@@ -98,11 +99,6 @@ Describe 'release.ps1' {
         elseif ($line -like 'run list --workflow release.yml --limit 5*') { "[{""status"":""$global:hsBusy"",""url"":""https://x/runs/5""}]" }
         elseif ($line -like 'api repos/*/statuses/*') {
             if ($global:hsNoStatus) { $global:LASTEXITCODE = 1 } else { $global:hsStatuses += $line -replace '^api repos/abmorrill4/house-style/statuses/' }
-        }
-        elseif ($line -like 'api repos/*/issues*') {
-            if ($global:hsHolds -eq "unreadable") { $global:LASTEXITCODE = 1 }
-            elseif ($env:HS_FAKE_HOLD -and (Test-Path $env:HS_FAKE_LOG)) { '[{"number":8,"state":"open","title":"Releases are on hold","created_at":"2020-01-01T00:00:00Z"}]' }   # it came once the VM was in use
-            else { $global:hsHolds }
         }
         elseif ($line -like 'api *') { '[{"ghsa_id":"GHSA-aaaa","state":"draft","severity":"high","summary":"Draft one"},{"ghsa_id":"GHSA-bbbb","state":"published","severity":"low","summary":"Old one"}]' }
         elseif ($line -like 'run list*') {
@@ -127,12 +123,12 @@ Describe 'release.ps1' {
         $global:hsWatch = 0
         $global:hsEnd = "success"
         $global:hsStatuses = @()
-        $global:hsHolds = "[]"
         $global:hsNoStatus = $false
         $global:hsCi = "success"
         $global:hsBusy = "completed"
         $global:hsCiState = "completed"
         $env:HS_FAKE_FLARE = "21.0.0.1"; $env:HS_FAKE_DIRTY = ""; $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_COMMIT = ""; $env:HS_FAKE_NOFETCH = ""
+        $env:HS_FAKE_REFUSE = ""; $env:HS_FAKE_ASKED = Join-Path $made.Root 'asked.log'
         $script:locks = Join-Path $made.Root 'locks'
         $env:HS_FAKE_STATUS = 0; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         Remove-Item $env:HS_FAKE_LOG -ErrorAction SilentlyContinue
@@ -218,38 +214,42 @@ Describe 'release.ps1' {
     It 'dispatches and watches when everything passed' {
         Run | Should Be 0
         $head = git -C $global:hsRepo rev-parse HEAD
-        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head"
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head -f version=0.3.5"
         $script:output | Should Match 'released v0.3.5'
         ($global:hsCalls -contains 'run watch 7 --exit-status') | Should Be $true
         $global:hsStatuses.Count | Should Be 1
         $global:hsStatuses[0] | Should Match "^$head "
         LastStatus | Should Be 'success Every live test passed (2 tests).'
     }
-    It 'releases nothing on hold, before the tests or when the hold came during them, and says why' {
-        $global:hsHolds = '[{"number":7,"state":"open","title":"Some words","created_at":"2020-01-01T00:00:00Z"}]'
+    It 'asks releases.mjs before the tests and again after them, and releases nothing when it says no' {
+        $head = git -C $global:hsRepo rev-parse HEAD
+        $env:HS_FAKE_REFUSE = "before"
         Run | Should Be 1
         $script:output | Should Match 'on hold \(#7\)'
-        $script:output | Should Not Match 'Some words'
         VmLog | Should BeNullOrEmpty
-        Run @{ CheckOnly = $true } | Should Be 0
-        LastStatus | Should Match '^success'
-        $env:HS_FAKE_HOLD = "1"; $global:hsHolds = "[]"; Remove-Item $env:HS_FAKE_LOG
-        try { Run @{ Rerun = $true } | Should Be 1 } finally { $env:HS_FAKE_HOLD = "" }
-        $script:output | Should Match 'on hold \(#8\)'
-        LastStatus | Should Match '^success'
-        $global:hsHolds = "unreadable"
-        Run @{ Rerun = $true } | Should Be 1
-        $script:output | Should Match "Couldn't read whether releases are on hold"
+        Get-Content $env:HS_FAKE_ASKED | Should Be "check $head --version 0.3.5 --untested"
         Run @{ Status = $true } | Should Be 1
+        $script:output | Should Match 'BLOCKED: .*on hold \(#7\)'
+        Remove-Item $env:HS_FAKE_ASKED
+        Run @{ CheckOnly = $true } | Should Be 0
+        Test-Path $env:HS_FAKE_ASKED | Should Be $false
+        $env:HS_FAKE_REFUSE = "after"
+        Run @{ Rerun = $true } | Should Be 1
+        $script:output | Should Match 'on hold \(#7\)'
+        @(Get-Content $env:HS_FAKE_ASKED)[-1] | Should Be "check $head --version 0.3.5"
+        LastStatus | Should Match '^success'
         $global:hsDispatched | Should BeNullOrEmpty
     }
-    It 'never releases a commit older than a withdrawal, though the fix has lifted the hold' {
-        $global:hsHolds = '[{"number":9,"state":"closed","title":"House Style 0.3.4 is withdrawn","created_at":"2099-01-01T00:00:00Z"}]'
+    It 'releases nothing when releases.mjs can not run' {
+        git -C $global:hsRepo rm -q scripts/release/releases.mjs; git -C $global:hsRepo commit -q -m "Gone"; git -C $global:hsRepo push -q origin main
         Run | Should Be 1
-        $script:output | Should Match 'older than the withdrawal in #9'
-        $global:hsDispatched | Should BeNullOrEmpty
-        $global:hsHolds = '[{"number":9,"state":"closed","title":"House Style 0.3.4 is withdrawn","created_at":"2020-01-01T00:00:00Z"},{"number":10,"state":"closed","title":"Releases are on hold","created_at":"2099-01-01T00:00:00Z"}]'
-        Run | Should Be 0
+        $script:output | Should Match 'releases\.mjs refused it'
+        VmLog | Should BeNullOrEmpty
+    }
+    It 'says nothing about the commit when the VM ran no test' {
+        $env:HS_FAKE_TEST = 201; $env:HS_FAKE_ROWS = ""
+        Run | Should Be 1
+        LastStatus | Should BeNullOrEmpty
     }
     It 'releases nothing when GitHub does not take the result, and a rerun goes on from there' {
         $global:hsNoStatus = $true
@@ -484,23 +484,12 @@ Describe 'release.ps1' {
         $now = git -C $global:hsRepo rev-parse origin/main
         $now | Should Not Be $head
         $script:output | Should Match "main is now ahead at $now\."
-        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head"
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head -f version=0.3.5"
         $global:hsStatuses[-1] | Should Match "^$head -f state=success"
         $record = Get-Content (Records)[-1].FullName -Raw | ConvertFrom-Json
         $record.commit | Should Be $head
         $record.passed | Should Be $true
         (@($record.passedTests) -join ',') | Should Be 'toast,ai-fix'
-    }
-    It 'releases nothing when a workflow changed on main during the tests, or the commit is gone from main' {
-        foreach ($case in @{ how = "workflow"; say = 'with a changed workflow' }, @{ how = "replace"; say = 'is no longer on main' }) {
-            $env:HS_FAKE_MOVE = $case.how
-            Run @{ } | Should Be 1
-            $script:output | Should Match $case.say
-            $global:hsDispatched | Should BeNullOrEmpty
-            LastStatus | Should BeNullOrEmpty
-            $env:HS_FAKE_MOVE = ""
-            git -C $global:hsRepo fetch -q origin; git -C $global:hsRepo reset -q --hard origin/main
-        }
     }
     It 'does not count the passes of the older commit for the newer one' {
         $env:HS_FAKE_MOVE = "1"
@@ -521,7 +510,7 @@ Describe 'release.ps1' {
         $script:output | Should Match 'is not origin/main'
         $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $toastOk
         Run @{ Rerun = $true } | Should Be 0
-        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head"
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f commit=$head -f version=0.3.5"
     }
     It 'records no pass when HEAD moved during the tests' {
         $env:HS_FAKE_COMMIT = "1"
