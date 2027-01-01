@@ -46,9 +46,11 @@ function Get-ChangedTests([string[]]$AllTests) {
     if (-not $base) { Unusable "no common commit with origin/main (git fetch origin)" }
     $changed = @(git -C $script:Repo -c core.quotePath=false diff --name-only --no-renames $base) +
         @(git -C $script:Repo -c core.quotePath=false ls-files -o --exclude-standard)
-    $s = Select-ChangedTests $changed $AllTests
+    $map = Get-Content (Join-Path $script:Repo "tests\e2e\areas.json") -Raw | ConvertFrom-Json
+    $s = Select-ChangedTests $changed $AllTests $map
     if ($s.All) { Say "vm: running every test, because $($s.Because) changed" }
-    else { Say "vm: $(@($s.Tests).Count) of $($AllTests.Count) tests for $($changed.Count) changed files. Name others with -Test. A release runs all" }
+    else { Say "vm: $(@($s.Tests).Count) of $($AllTests.Count) tests for $($changed.Count) changed files (release.ps1 still runs all)" }
+    if (@($s.Unmapped).Count) { Say "vm: no area in tests\e2e\areas.json for $(@($s.Unmapped) -join ', '). Name a test with -Test, or use -All, when it reaches further than the smoke tests." }
     $s.Tests
 }
 

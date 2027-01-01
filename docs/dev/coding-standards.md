@@ -65,7 +65,7 @@ What the protection does and doesn't cover, so nobody promises more:
   and private paths never go in code, tests or commits.
 
 ## PowerShell in this repo
-- Scripts run on Windows PowerShell 5.1. `scripts/release/releases.mjs` is Node, because it also runs where there is no Windows. A `.ps1` with any non-ASCII character needs a UTF-8 BOM.
+- Scripts run on Windows PowerShell 5.1. A `.ps1` with any non-ASCII character needs a UTF-8 BOM.
 - Pester tests use Pester 3 syntax (`Should Be`, not `Should -Be`).
 - Never pass untrusted text to `Invoke-Expression` or build a command line from it.
 

@@ -6,19 +6,18 @@ gethousestyle.com. This file is for development sessions. Area notes load on the
 `src/FlareAI.Flare/CLAUDE.md`, `src/FlareAI.Core/Update/CLAUDE.md`, `tools/feedback-worker/CLAUDE.md`.
 
 ## The loop
-The owner asks for a change in chat and you make it. What you merge goes to writers by itself once every live test passes,
-so merge only what is finished ("Releases").
+The owner asks for a change in chat and you make it. Nothing is released on its own.
 | Step | What you do | Command |
 |---|---|---|
 | 1. Branch | A short branch from `origin/main` | `git fetch origin; git switch -c <topic> origin/main` |
 | 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
 | 3. Fast check | Obvious cases first, then build, the narrowest tests and everything, all offline on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
-| 4. Live check | In real Flare on the test VM, run the live tests you add or edit and the three quick ones, or all of them after a package update. `-Changed` picks them. Name others with `-Test` when you doubt something. Don't go there to find out what already fails offline. Repeat from step 2 until it's right | `vm.ps1 test -Changed` (or `-Test <names>`), see below |
+| 4. Live check | Run only the live tests for what you changed, in real Flare on the test VM. Don't go there to find out what already fails offline. Repeat from step 2 until it's right | `vm.ps1 test -Test <names>` (or `-Changed`), see below |
 | 5. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
 | 6. Review | A fresh-context subagent review (the `pre-merge-review` skill). The reviewer builds, runs and tries to break the change. Fix what it finds and review again if the change grows. A fault found twice means stop and rethink the design, not patch again | |
-| 7. Docs media | Only after the review passes. If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check warns until you do (see "Docs site"). Items whose only stale part is their frame (the ribbon around what they show) are retaken on main after merge. A code fix this step forces gets a narrow review of that fix. Retaken media alone does not | `vm.ps1 docs-update -NoPublish`, see `tests/e2e/media/README.md` |
-| 8. Merge | After the required checks pass. A change to updates, the installer, signing or the release steps also waits for the owner's yes, because a broken updater can't be fixed by an update. Read the security scan too and fix what it finds first, though GitHub does not require it. After merging, make the videos a retaken clip replaced Private. If the merge left frame-stale media, the next VM slot runs `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
-| 9. Release | Nothing to do. The release job runs every live test and releases. If they fail on your change, fix it or take it out | `node scripts/release/releases.mjs status`, see "Releases" |
+| 7. Full live run and docs media | Only after the review passes. Run every live test. If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check warns until you do (see "Docs site"). Items whose only stale part is their frame (the ribbon around what they show) are retaken on main after merge. A code fix this step forces gets a narrow review of that fix. Retaken media alone does not | `vm.ps1 test -All`, `vm.ps1 docs-update -NoPublish`, see `tests/e2e/media/README.md` |
+| 8. Merge | After the required checks pass. Read the security scan too and fix what it finds first, though GitHub does not require it. After merging, make the videos a retaken clip replaced Private. If the merge left frame-stale media, the next VM slot runs `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
+| 9. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run
 `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
@@ -81,7 +80,7 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
 | `tools/` | `FlareAI.Mcp` (the engine over MCP), `FlareAI.Updater` (swaps installs), `feedback-worker` (Cloudflare Worker), and dev tools that don't ship: `Bench`, `GuideCompiler`, `Labeler`, `CorpusKit`, `Scoring`, `RefStubs`, `FixtureGen`, `google-style`. |
 | `tests/` | `FlareAI.Core.Tests` (unit), `FlareAI.Integration.Tests` (end to end over `TestKit`'s fake editor, recorded LLM and workspace), `RuleFixtures` (one fixture per lint rule, a ratchet), plus GuideCompiler, Labeler, Scoring and Flare tests. |
 | `corpus/` | About 1,940 test topics, generated and from real documentation, for Bench and the integration tests. This is data. Don't read it wholesale. |
-| `scripts/` | Bootstrap, install, run Flare, package, the release steps (`release.ps1`, `release/`), Confluence publisher. |
+| `scripts/` | Bootstrap, install, run Flare, package, release `Install.ps1`/`.cmd`, Confluence publisher. |
 | `site/` | gethousestyle.com: static GitHub Pages, deployed by `pages.yml` on pushes to `main`. |
 | `docs-site/` | The documentation site (Astro Starlight), published at gethousestyle.com/docs/ by `pages.yml`. See "Docs site" below. |
 | `PLAN.md` | The original plan and architecture notes, at the repo root. |
@@ -121,8 +120,8 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
   `Actions/GitProcess`, from an empty folder outside any repository, and gets nothing from a guide folder but a
   validated https address and branch name.
 - **Updates must be signed, and only `release.yml` makes them.** Don't weaken `UpdateStager`'s signature check or the
-  `contents: read` default in `build.yml` (see `src/FlareAI.Core/Update/CLAUDE.md`). Releases
-  come only from commits on `main` that passed every live test. What protects them: the `release` environment deploys only from `main` and holds the signing keys, the
+  `contents: read` default in `build.yml` (see `src/FlareAI.Core/Update/CLAUDE.md`). Releases run only when asked,
+  from `main`. What protects them: the `release` environment deploys only from `main` and holds the signing keys, the
   Azure login and the RSA key sit in separate jobs (`sign`, `sign-exe`, `rsa`), `publish` holds no secrets, and the
   tag ruleset blocks moving or deleting `v*` tags. CI fails if another workflow uses `environment: release`,
   `pull_request_target` or `workflow_run`. No agent ever holds a token. Don't add another way to tag.
@@ -189,30 +188,33 @@ pwsh scripts/test.ps1                                                        # t
 ## Git, GitHub and releases
 - **Branches and PRs.** One branch and PR per task into `main`, merged with merge commits (no auto-merge). Required
   checks are `build` and `feedback-worker`. Commit messages are a short summary line plus a body listing what changed and why.
-- **Issues** use labels `hold-releases` (it stops every release, see "Releases"), `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
+- **Issues** use labels `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
   label, plus one origin label: `from:tester`, `from:owner` or `from:research`.
+- **An issue made from a tester report** starts with `Source report: house-style-reports#N`, one line per report. After a
+  release, `release.ps1` lists the open `problem` and `false-positive` reports whose issues are all closed. Close those, and
+  close by hand the ones it never lists: crash reports (`error`) and reports no issue names. Never copy a report's text or
+  a tester's name into a public issue.
+- **Triage a new report** by first running `pwsh scripts/related.ps1 -Report N` in the private `house-style-factory` repo.
+  It lists the reports, issues and merged pull requests about the same rule or topic. Then say which it is:
+  - Fixed. Name the pull request and the release.
+  - Already tracked. Name the issue and add a `Source report` line to it.
+  - Decided before. Name the earlier report and why. A one-off closed earlier comes back here if more reports arrive.
+  - New. Only a report that is none of these becomes an issue.
 - **The roadmap** is the project board at https://github.com/users/abmorrill4/projects/2. There are no phases,
   milestones or themes. Every open issue has its own `When` (Now, Next, Later) on the board, and its `area:*` label puts it in a product area.
 - **Release notes.** CI fails a PR that changes `src/` or `styleguide/` without a `changes/<name>.md` note
   (`changes/README.md`) unless it has the `no-notes` label. A hand-written `docs/release-notes/x.y.z.md` goes first.
 
 ### Releases
-- **Releases go out by themselves.** Every 30 minutes a job on the owner's PC (`scripts/release/auto.ps1`) looks for a merged change with a `changes/` note.
-  It runs `scripts/release.ps1`, which runs every live test on main's newest commit and starts `release.yml` for that commit only if they all pass.
-  There is at most one release every four hours. Main may move on meanwhile. The commit that was tested is the one that ships.
-  Never start `release.yml` directly, and run `release.ps1` by hand only when the owner asks.
-- **Holding them.** When the owner says to hold releases, run `node scripts/release/releases.mjs hold --why "..."`. It opens an issue labeled `hold-releases`, and nothing goes out while one is open. Run `lift` only on the owner's word. The reason is public.
-- **A bad release.** Run `releases.mjs withdraw 0.3.25 --to 0.3.24 --why "..."` at once. New downloads and update checks get the older version again, and releases are held by an issue. A copy that already has the bad version needs a fix with a higher number. Put "Fixes #" and that issue's number in the pull request that fixes it. Merging it lifts the hold, and the fix goes out without the four-hour wait. A commit merged before the withdrawal is never released, because it has the fault too. If main has the fix already, close the issue and merge anything. A session that may not change releases gets only as far as the hold and says how to finish.
-- **Failed live tests** hold back every release until a new commit. Fix the change that broke them or revert it, before other work.
+- **Releases run only when the owner asks.** Start one with `powershell.exe -NoProfile -File scripts\release.ps1` from a clean, current `main`. It prints what will ship, runs every live test on the VM and starts `release.yml` only if they all pass. `-CheckOnly` runs the same check without releasing. Never start `release.yml` directly.
 - **One kept Flare.** Live tests share one Flare (`tests/e2e/README.md`). Until three full checks of three commits, AI tests included,
   match a run with a Flare per test with every test passing in both, `release.ps1` runs both, the per-test run decides, and a check takes nearly twice as long.
-- **What is waiting.** `releases.mjs status` says what waits and why, from anywhere. `release.ps1 -Status` on the PC adds draft advisories and the last check's results.
-- **A failed check** names every failed test. A test gets one rerun per commit (`-Rerun` runs only what has not passed). The job makes that rerun itself. Two failures block the release until a new commit. A test that passed only on its rerun is flaky: file it with the printed `gh issue create` command and find why. Details are in `tests/e2e/README.md`.
+- **What is waiting.** `release.ps1 -Status` lists the changes since the last release, draft advisories and anything blocking, without the VM.
+- **A failed check** names every failed test. A test gets one rerun per commit (`-Rerun` runs only what has not passed). Two failures block the release until a new commit. A test that passed only on its rerun is flaky: file it with the printed `gh issue create` command and find why. Details are in `tests/e2e/README.md`.
 - **The VM health check** (`tests\e2e\vm.ps1 health`) runs daily from the `HouseStyleVmHealth` task on the owner's PC and tells the owner through Den Den. After a Flare renewal, update `G:\HouseStyle\vm\health.json`.
-- **Nobody has to watch the job.** `releases.mjs tell` reads GitHub and the history, not the job, so a release that has waited a day is told to the owner whatever stopped it, the PC being off included. The VM health check says so too.
-- **Options.** `release.ps1 -Version x.y.z` picks the version (default is the next patch). `-DryRun` makes a draft release and deletes it.
+- **Options.** `-f version=x.y.z` picks the version (default is the next patch). `-f dry_run=true` makes a draft release and deletes it.
   Watch with `gh run watch <id> --exit-status`, retry with `gh run rerun <id> --failed`, then publish any advisories it fixes.
-- **What it does.** It refuses a commit that isn't on main, that CI or the live tests haven't passed, or while releases are held. It signs the `FlareAI.*` DLLs and EXEs and `Install.ps1` with Azure Artifact Signing, builds
+- **What it does.** It signs the `FlareAI.*` DLLs and EXEs and `Install.ps1` with Azure Artifact Signing, builds
   `HouseStyle-<ver>.zip` and `HouseStyle-Setup.exe` (signed), signs `checksums.txt` with the RSA key, verifies and publishes. Publishing creates the tag, so a failed run burns no version. Never push a tag yourself.
 - **Signing needs** the `release` environment's secrets (`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID`,
   `SIGNING_ACCOUNT`, `UPDATE_SIGNING_KEY`) and variables (`SIGNING_ENDPOINT`, `SIGNING_PROFILE`). The signing identity

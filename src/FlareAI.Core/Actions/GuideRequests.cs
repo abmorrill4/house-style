@@ -170,6 +170,16 @@ namespace FlareAI.Core.Actions
             return team == null || string.IsNullOrEmpty(team.FeedbackFolder) ? null : Path.Combine(team.FeedbackFolder, "requests");
         }
 
+        /// <summary>
+        /// Makes the requests folder when the team's first request or decision goes into it. The feedback folder itself is the
+        /// team's to make: when it isn't there (offline, renamed), one made here would be on this PC alone, and nobody would see it.
+        /// </summary>
+        private static void MakeFolder(Team team)
+        {
+            if (!Directory.Exists(team.FeedbackFolder)) throw GuideWriteException.UnreachableFeedback(team.FeedbackFolder);
+            Directory.CreateDirectory(Folder(team));
+        }
+
         private static string Outbox { get { return Paths.In("requests-outbox"); } }
         private static string LedgerPath { get { return Paths.In("requests.json"); } }
 
@@ -209,9 +219,14 @@ namespace FlareAI.Core.Actions
             {
                 try
                 {
-                    Directory.CreateDirectory(folder);
+                    MakeFolder(team);
                     WriteNew(Path.Combine(folder, r.Id + ".json"), json);
                     return true;
+                }
+                catch (GuideWriteException ex)
+                {
+                    Diagnostics.Log("request " + Diagnostics.Path(folder), ex);
+                    problem = "House Style can't reach " + team.FeedbackFolder;
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
@@ -376,7 +391,7 @@ namespace FlareAI.Core.Actions
             if (earlier != null) { r.Decision = earlier; r.Status = earlier.Status; return earlier; }
             try
             {
-                Directory.CreateDirectory(folder);
+                MakeFolder(team);
                 WriteNew(path, JsonConvert.SerializeObject(d, Formatting.Indented));
             }
             catch (IOException) when (File.Exists(path))
@@ -562,7 +577,7 @@ namespace FlareAI.Core.Actions
             {
                 try
                 {
-                    Directory.CreateDirectory(folder);
+                    MakeFolder(team);
                     var target = Path.Combine(folder, Path.GetFileName(file));
                     if (!File.Exists(target)) File.Copy(file, target);
                     File.Delete(file);

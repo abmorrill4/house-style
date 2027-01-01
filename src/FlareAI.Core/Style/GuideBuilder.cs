@@ -451,7 +451,7 @@ namespace FlareAI.Core.Style
             }
             Directory.CreateDirectory(Path.GetDirectoryName(topicPath));
             var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) };
-            using (var w = XmlWriter.Create(topicPath, settings)) doc.Save(w);
+            GuideLayer.WriteWhole(doc, topicPath, settings);
             return added + reviewed.Count;
         }
 

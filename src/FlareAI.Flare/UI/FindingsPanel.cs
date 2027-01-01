@@ -257,6 +257,7 @@ namespace FlareAI.Flare.UI
         private readonly Func<string, IDocumentAdapter> _open;
         private readonly ReviewCache _cache;
         private bool _aiOnStart;
+        private bool _showFailed;   // the issues of this lint couldn't be shown
         /// <summary>Review Again with AI: the first lint doesn't use saved reviews. Lint Again does, as always.</summary>
         public bool FreshReview { get; set; }
         private int _savedUnits, _earlierUnits;
@@ -469,7 +470,7 @@ namespace FlareAI.Flare.UI
             split.SplitterMoved += (s, e) => { if (_draggingSplitter && !_laying && _drawerOpen) { _drawerWriterLogical = PaneRows.Logical(split.Panel2.Height, Dpi); RequestLayout(); } _draggingSplitter = false; };
 
             var bar = _paneBar = new FlowLayoutPanel { WrapContents = true, Padding = new Padding(0, 4, 0, 0) };
-            _recheck = Btn(bar, "Lint Again", (s, e) => { _aiOnStart = true; Start(); });
+            _recheck = Btn(bar, "Lint Again", (s, e) => { if (!_showFailed) _aiOnStart = true; Start(); });   // after a failure, AI only if the lint that failed had it
             _exemptions = Btn(bar, "Exemptions", (s, e) => ShowExemptions()); _exemptions.Visible = false;   // on the main bar, so a topic lint shows it too; shown once the project has any
             _ignoredBtn = Btn(_files != null ? _viewBar : bar, "Ignored Issues", (s, e) => ShowIgnored()); _ignoredBtn.Visible = false;   // the view bar in Lint Project, else the main bar
             _ignore = Btn(bar, "Disable Rule…", (s, e) => { var r = CurrentRule(); if (r != null) _session.TurnOffRule(r); else _session.TurnOffRule(); });
@@ -2398,6 +2399,7 @@ namespace FlareAI.Flare.UI
                 _guidedSaved = _session.Filter;
                 _session.Filter = ReviewFilter.All;   // in memory only: ReviewViewPrefs is not saved
             }
+            _showFailed = false;
             _session.Clear(); UpdateIgnored(); _list.Items.Clear(); _list.Groups.Clear(); _lintNote = null;
             _aiOff = FlareAI.Core.Settings.PluginSettings.Load().AiOff; _aiSwitchedOff = false; _aiHidden = false; _aiOffNote.Visible = false;
             _reviewing = true; _progress.Visible = true; _progress.Style = ProgressBarStyle.Marquee; _status.Text = "Linting…";
@@ -2449,7 +2451,7 @@ namespace FlareAI.Flare.UI
                     Diagnostics.Log("Review: " + _savedUnits + " of " + units.Count + " units from saved reviews, " + (_aiOnStart ? done - _savedUnits : 0) + " sent");
                 if (_worker.CancellationPending) e.Cancel = true;
             };
-            _worker.ProgressChanged += (s, e) =>
+            _worker.ProgressChanged += (s, e) => ShowFound("Lint topic", () =>
             {
                 if (IsDisposed) return;
                 var p = (object[])e.UserState;
@@ -2466,8 +2468,8 @@ namespace FlareAI.Flare.UI
                 }
                 else _status.Text = Summary();
                 _cost.Text = AiCost.Session();
-            };
-            _worker.RunWorkerCompleted += (s, e) =>
+            });
+            _worker.RunWorkerCompleted += (s, e) => ShowLinted("Lint topic", e.Error, () =>
             {
                 if (IsDisposed) return;
                 RestoreGuidedFilter();
@@ -2510,7 +2512,7 @@ namespace FlareAI.Flare.UI
                 UpdateButtons();
                 UpdateChecklist();
                 GettingStarted.Did(TourEvent.TopicLinted);
-            };
+            });
             _worker.RunWorkerAsync();
         }
 
@@ -2533,12 +2535,15 @@ namespace FlareAI.Flare.UI
             _worker.CancelAsync();
         }
 
+        /// <summary>The status line when a lint's results couldn't be shown.</summary>
+        internal const string NotShown = "House Style couldn't finish showing the issues. Click Lint Again.";
+
         private void StartProject()
         {
             _status.Text = "Linting " + Plural.Of(_files.Count, "file") + "…";
             _worker.DoWork += (s, e) => { _requestNote = _session.CheckRequests(); GuideUpdates.Refresh(Team.Current); e.Result = _runner.LintFiles(_files, (done, total) => _worker.ReportProgress(done * 100 / Math.Max(1, total), done + " of " + total)); };
             _worker.ProgressChanged += (s, e) => { if (!IsDisposed) _status.Text = "Linting " + e.UserState + " files…"; };
-            _worker.RunWorkerCompleted += (s, e) =>
+            _worker.RunWorkerCompleted += (s, e) => ShowLinted("Lint project", e.Error, () =>
             {
                 if (IsDisposed || e.Cancelled) return;
                 _reviewing = false; _progress.Visible = false;
@@ -2571,8 +2576,39 @@ namespace FlareAI.Flare.UI
                 }
                 UpdateButtons();
                 UpdateChecklist();
-            };
+            });
             _worker.RunWorkerAsync();
+        }
+
+        /// <summary>
+        /// Shows issues a lint found. Windows Forms calls this from Flare's message loop, where an error that gets out is shown
+        /// by Flare as its own. After an error the list can't be trusted, so the lint is stopped and the rest isn't shown.
+        /// </summary>
+        private void ShowFound(string what, Action show)
+        {
+            if (_showFailed) return;
+            try { show(); }
+            catch (Exception ex)
+            {
+                _showFailed = true;
+                Diagnostics.Log(what + ": showing the issues", ex);
+                if (_worker.IsBusy) _worker.CancelAsync();
+                if (!IsDisposed) ErrorReporter.Background(this, "House Style couldn't show the issues it found.", ex);
+            }
+        }
+
+        /// <summary>The end of a lint: what it found, or that it couldn't be shown (the pane never stays at "Linting…").</summary>
+        private void ShowLinted(string what, Exception error, Action show)
+        {
+            if (_showFailed && error != null) Diagnostics.Log(what, error);   // show would have logged it
+            ShowFound(what, show);
+            if (!_showFailed || IsDisposed) return;
+            _reviewing = false; _progress.Visible = false; _stop.Visible = false;
+            try { UpdateButtons(); } catch (Exception ex) { Diagnostics.Log(what + ": buttons", ex); }
+            _recheck.Enabled = true;
+            _status.Text = NotShown;
+            _cost.Text = AiCost.Session();   // calls under way when it failed
+            try { ShowRequestNote(); } catch (Exception ex) { Diagnostics.Log(what + ": request notice", ex); }   // told once, so not lost
         }
 
         /// <summary>The writer's first Lint Project starts with the top rules (Show All Rules lists the rest); later ones list every rule.</summary>
@@ -3377,7 +3413,7 @@ namespace FlareAI.Flare.UI
         private void ShowResult(BatchResult result)
         {
             var many = result.Changed.Count + result.Skipped.Count + result.Failed.Count > 1;
-            if (!many && result.Skipped.Count == 0 && result.Failed.Count == 0) return;
+            if (!many && result.Skipped.Count == 0 && result.Failed.Count == 0 && result.UnsavedFiles == 0) return;
             var text = result.Report().Replace("\r\n", "\n").Replace("\n", "\r\n");
             _result.Text = text;
             _resultHeight = Math.Min(140, 18 * (text.Split('\n').Length + 1));
@@ -3581,18 +3617,18 @@ namespace FlareAI.Flare.UI
             {
                 var auto = _session.AutomaticCandidates().Count;
                 _acceptAll.Text = "Fix All (" + auto + ")…";
-                _acceptAll.Enabled = auto > 0 && !busy;
+                _acceptAll.Enabled = auto > 0 && !busy && !_showFailed;   // never issues the writer may not have seen
                 _bulk.Visible = false;
             }
             else
             {
                 var mech = _session.FixAllCandidates().Count;
                 _acceptAll.Text = "Fix All (" + mech + ")";
-                _acceptAll.Enabled = mech > 0;
+                _acceptAll.Enabled = mech > 0 && !_showFailed;
             }
             var exact = _session.WriteAllCandidates().Count;
             _bulk.Text = "Change All Issues (" + exact + ")";
-            _bulk.Enabled = exact > 0 && _files == null;
+            _bulk.Enabled = exact > 0 && _files == null && !_showFailed;
             _recheck.Enabled = !_reviewing && !busy;
             var r = CurrentRule();
             _ignore.Enabled = (f != null || r != null) && !busy;

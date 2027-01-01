@@ -425,26 +425,52 @@ Describe "A test run" {
     }
 }
 
+# The repo's own areas.json against its own tests and source.
 Describe "Tests picked for a change" {
     InModuleScope Vm {
         $repo = (Resolve-Path (Join-Path (Get-Module Vm).ModuleBase "..\..\..")).Path   # an earlier block moves $script:Repo
+        $map = Get-Content (Join-Path $repo "tests\e2e\areas.json") -Raw | ConvertFrom-Json
         $all = @(Get-ChildItem (Join-Path $repo "tests\e2e\tests") -Filter *.ps1 | ForEach-Object BaseName)
-        function Pick([string[]]$Files) { $r = Select-ChangedTests $Files $all; if ($r.All) { "all" } else { ($r.Tests | Sort-Object) -join "," } }
-        $quick = ($script:QuickTests | Sort-Object) -join ","
-        It "has quick tests that exist" { foreach ($t in $script:QuickTests) { "$t $($all -contains $t)" | Should Be "$t True" } }
-        It "runs the quick ones for a change to the plugin, the guide or the harness" {
-            foreach ($f in "src/FlareAI.Flare/Plugin.cs", "src/New/A.cs", "styleguide/Company/x.json", "tests/e2e/FlareE2E.psm1", "tests\e2e\vm\guest\test.ps1", "scripts/FlareApp.ps1", "src/FlareAI.Flare/whats-new.md", "corpus/DigitalBanking/x.flprj") { "$f $(Pick $f)" | Should Be "$f $quick" }
+        function Pick([string[]]$Files) { Select-ChangedTests $Files $all $map }
+        It "names only tests and source paths that exist" {
+            foreach ($t in @($map.smoke) + @($map.areas | ForEach-Object { $_.tests })) { "$t $(@($all -like $t).Count -gt 0)" | Should Be "$t True" }
+            foreach ($p in @($map.areas | ForEach-Object { $_.paths })) { "$p $(Test-Path (Join-Path $repo $p))" | Should Be "$p True" }
         }
-        It "adds the tests the change adds or edits, by their recording too" {
-            Pick "tests/e2e/tests/toast.ps1", "tests/e2e/tests/ai-conversation.recording/x.0.body", "tests/e2e/tests/gone.ps1" | Should Be ((@($script:QuickTests) + "toast" + "ai-conversation" | Sort-Object) -join ",")
+        It "runs a changed test, its recording too, with the smoke set" {
+            $r = Pick "tests/e2e/tests/toast.ps1", "tests/e2e/tests/ai-conversation.recording/x.0.body"
+            $r.All | Should Be $false
+            (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) + "toast" + "ai-conversation" | Sort-Object) -join ",")
         }
-        It "runs everything for a package update of what ships" {
-            foreach ($f in "src/FlareAI.Core/FlareAI.Core.csproj", "tools/FlareAI.Updater/FlareAI.Updater.csproj", "Directory.Build.props", "lib/x.dll") { "$f $(Pick "src/a.cs", $f)" | Should Be "$f all" }
-            Pick "tests/FlareAI.Core.Tests/FlareAI.Core.Tests.csproj" | Should Be ""
+        It "runs an area's tests for its source" {
+            $r = Pick "src/FlareAI.Flare/UI/Toast.cs"
+            $r.All | Should Be $false
+            ($r.Tests -contains "toast") | Should Be $true
+            $r.Tests.Count | Should Be (@($map.smoke).Count + 1)
         }
-        It "runs nothing for docs, notes, workflows, release scripts and unit tests" {
-            Pick "docs-site/src/a.md", "changes/x.md", "tests/FlareAI.Core.Tests/ATests.cs", "src/FlareAI.Flare/CLAUDE.md", "tests/e2e/vm/Vm.Tests.ps1", "tests/e2e/README.md", ".github/workflows/build.yml",
-                "scripts/release.ps1", "scripts/release/releases.mjs", "CLAUDE.md", "tests/e2e/media/shots.json", "tools/feedback-worker/package.json" | Should Be ""
+        It "runs everything when the harness, the fixture or a project file changes" {
+            foreach ($f in "tests/e2e/FlareE2E.psm1", "tests/e2e/vm/guest/test.ps1", "src/FlareAI.Flare/FlareAI.Flare.csproj", "corpus/DigitalBanking/x.flprj") { "$f $((Pick $f).All)" | Should Be "$f True" }
+        }
+        It "runs everything for a source or harness file no area names, and for the shared ones" {
+            foreach ($f in "src/New/A.cs", "tests/e2e/New.ps1", "src/FlareAI.Flare/Plugin.cs", "src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/UI/PanelHost.cs", "src/FlareAI.Core/Actions/ActionRunner.cs",
+                "src/FlareAI.Core/Settings/PluginSettings.cs", "tests/e2e/Reuse.ps1", "tests/e2e/vm/Turn.ps1", "tests/e2e/vm.ps1") { "$f $((Pick $f).All)" | Should Be "$f True" }
+        }
+        It "has an entry for every source folder" {
+            $patterns = @($map.everything) + @($map.areas | ForEach-Object { $_.paths })
+            $folders = @(Get-ChildItem (Join-Path $repo "src") -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
+                    ForEach-Object { $_.DirectoryName.Substring($repo.Length + 1).Replace('\', '/') } | Sort-Object -Unique)
+            $folders.Count -gt 5 | Should Be $true
+            foreach ($d in $folders) { "$d $([bool]@($patterns | Where-Object { $_ -match "^$d/[^/]+$" }).Count)" | Should Be "$d True" }
+        }
+        It "names a file outside the source that no area has, and runs the smoke set for it" {
+            $r = Pick "notes/new-thing.txt"
+            $r.All | Should Be $false
+            (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) | Sort-Object) -join ",")
+            $r.Unmapped.Count | Should Be 1
+        }
+        It "runs nothing for docs, notes and unit tests" {
+            $r = Pick "docs-site/src/a.md", "changes/x.md", "tests/FlareAI.Core.Tests/ATests.cs", "src/FlareAI.Flare/CLAUDE.md", "tests/e2e/vm/Vm.Tests.ps1"
+            $r.All | Should Be $false
+            @($r.Tests).Count | Should Be 0
         }
     }
 }
@@ -627,3 +653,21 @@ Describe "A Flare that will not close" {
         (Get-Content "$here\..\FlareE2E.psm1" -Raw) | Should Match 'Stop-FlareForRestore'
     }
 }
+
+Describe "Files the harness and the plugin build read" {
+    $map = Get-Content "$here\..\areas.json" -Raw | ConvertFrom-Json
+
+    It "runs everything for each" {
+        $all = "lint-menu", "one-go-to", "setup-team-guide", "toast"
+        foreach ($f in "scripts/FlareApp.ps1", "scripts/install-plugin.ps1", "scripts/Find-Flare.ps1", "scripts/bootstrap.ps1", "ref/B3.AppKit/B3.AppKit.cs", "tools/FlareAI.Updater/Program.cs", "Directory.Build.props", "FlareAI.sln") {
+            "$f $((& (Get-Module Vm) { param($f, $all, $map) Select-ChangedTests @($f) $all $map } $f $all $map).All)" | Should Be "$f True"
+        }
+    }
+    It "has every script the harness loads under everything" {
+        $loaded = Get-ChildItem "$here\.." -Recurse -Include *.ps1, *.psm1 | Where-Object { $_.Name -notlike "*.Tests.ps1" } |
+            ForEach-Object { [regex]::Matches((Get-Content $_.FullName -Raw), '(?<=(\.|&|Join-Path \$repo)\s*\(?[^\r\n]{0,60})scripts\\[\w-]+\.ps1') } | ForEach-Object { $_.Value.Replace("\", "/") } | Sort-Object -Unique
+        @($loaded) -contains "scripts/FlareApp.ps1" | Should Be $true
+        foreach ($f in $loaded) { "$f $(@($map.everything | Where-Object { $f -like $_ }).Count -gt 0)" | Should Be "$f True" }
+    }
+}
+

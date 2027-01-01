@@ -1,5 +1,4 @@
-# health: whether the VM is usable, plus the expiry dates and a release that is stuck, and a Den Den notice to the owner
-# when the answer changes.
+# health: whether the VM is usable, plus the expiry dates, and a Den Den notice to the owner when the answer changes.
 #
 # Files in G:\HouseStyle\vm:
 #   health.json         what the guests can't say: { "flareSubscriptionEnds": "yyyy-MM-dd" }. Edit it after a renewal.
@@ -43,7 +42,6 @@ function Get-HealthFaults([datetime]$Now, [string[]]$Known) {
     }
     catch { $faults += "${vm}: the status check itself failed: $($_.Exception.Message)" }
     $faults += @(Get-WeeklyFreshFault)
-    $faults += @(Get-ReleaseFault)
     $config = Join-Path $script:VmDir "health.json"
     try {
         $ends = [datetime]::ParseExact((Get-Content $config -Raw -ErrorAction Stop | ConvertFrom-Json).flareSubscriptionEnds, "yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture)
@@ -53,18 +51,6 @@ function Get-HealthFaults([datetime]$Now, [string[]]$Known) {
     }
     catch { $faults += "can't read the Flare subscription end date from $config ($($_.Exception.Message))" }
     @($faults)
-}
-
-# A change that has waited a day for a release, whatever stopped it. The owner's channel says so too, from a check that
-# doesn't run on this PC. This one is for the day that one is broken.
-function Read-ReleaseState { $ErrorActionPreference = "Continue"; node (Join-Path $script:Repo "scripts\release\releases.mjs") status --json | Out-String }
-function Get-ReleaseFault {
-    try {
-        $s = Read-ReleaseState | ConvertFrom-Json
-        if (-not $s -or -not $s.PSObject.Properties["stuck"]) { throw "no answer from releases.mjs" }
-        if ($s.stuck) { "a release has been stuck for $([int]$s.hours) hours: $($s.why)" }
-    }
-    catch { "can't tell whether a release is stuck ($($_.Exception.Message))" }
 }
 
 # A fault without its counts and dates, so "ends in 29 days" is the same fault tomorrow.

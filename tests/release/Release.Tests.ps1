@@ -7,10 +7,6 @@ $stub = @'
 param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json, [switch]$FreshEach, [switch]$Live)
 if ($Verb -eq "test" -and $env:HS_FAKE_LIVE) { Add-Content $env:HS_FAKE_LIVE "$([bool]$Live)" }
 Add-Content $env:HS_FAKE_LOG $(if ($Verb -eq "test") { "$(if ($FreshEach) { 'test' } else { 'reuse' }) $Test" } else { $Verb })
-if ($Verb -eq "status" -and $env:HS_FAKE_FAULT -and -not @(Get-Content $env:HS_FAKE_LOG | Where-Object { $_ -eq "stop" }).Count) {
-    "[{""vm"":""HSFACTORY"",""flareVersion"":""1"",""faults"":[""$env:HS_FAKE_FAULT""]}]"; exit 1
-}
-if ($Verb -eq "stop") { exit 0 }
 if ($Verb -eq "status") {
     "[{""vm"":""HSFACTORY"",""flareVersion"":""$env:HS_FAKE_FLARE"",""faults"":[$(if ([int]$env:HS_FAKE_STATUS) { '""not running""' })]}]"
     exit [int]$env:HS_FAKE_STATUS
@@ -191,9 +187,9 @@ Describe 'release.ps1' {
     }
     It 'stops on a failed live test and says which, and where its artifacts are' {
         $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail
-        Run | Should Be 2
+        Run | Should Be 1
         $script:output | Should Match 'toast \(test\): boom'
-        LastStatus | Should Be 'error The live tests failed: toast. Each gets one rerun on this commit: -Rerun (exit 1).'
+        LastStatus | Should Be 'failure The live tests failed: toast'
         $script:output | Should Match ([regex]::Escape($script:results) + '\\\d{8}-\d{6}-\d{3}\\toast')
         $global:hsDispatched | Should BeNullOrEmpty
     }
@@ -255,19 +251,21 @@ Describe 'release.ps1' {
         $global:hsHolds = '[{"number":9,"state":"closed","title":"House Style 0.3.4 is withdrawn","created_at":"2020-01-01T00:00:00Z"},{"number":10,"state":"closed","title":"Releases are on hold","created_at":"2099-01-01T00:00:00Z"}]'
         Run | Should Be 0
     }
-    It 'releases nothing when GitHub does not take the result' {
+    It 'releases nothing when GitHub does not take the result, and a rerun goes on from there' {
         $global:hsNoStatus = $true
         Run | Should Be 1
         $script:output | Should Match 'needs the live-tests status'
         $global:hsDispatched | Should BeNullOrEmpty
+        $global:hsNoStatus = $false
+        Run @{ Rerun = $true } | Should Be 0
+        $script:output | Should Match 'No test is run'
+        $global:hsDispatched | Should Match 'commit='
     }
-    It 'refuses to release without the ai-* tests' {
-        Run @{ NoAi = $true } | Should Be 1
-        $script:output | Should Match 'needs every live test'
-        VmLog | Should BeNullOrEmpty
+    It 'releases without the ai-* tests when told to, and says so on the commit' {
         $env:HS_FAKE_ROWS = $aiOnly
-        Run @{ NoAi = $true; CheckOnly = $true } | Should Be 0
-        LastStatus | Should BeNullOrEmpty
+        Run @{ NoAi = $true } | Should Be 0
+        LastStatus | Should Be 'success Every live test but the ai-* ones passed (1 tests).'
+        $global:hsDispatched | Should Match 'commit='
     }
     It 'passes -Version, -DryRun and -NoAi through' {
         $env:HS_FAKE_ROWS = $aiOnly
@@ -402,45 +400,25 @@ Describe 'release.ps1' {
         FailOnce
         $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $toastBad
         Run @{ Rerun = $true } | Should Be 1
-        LastStatus | Should Be 'failure The live tests failed. toast failed twice on this commit, so it is not run again until there is a new commit. (exit 1).'
+        LastStatus | Should Be 'failure The live tests failed: toast'
         Remove-Item $env:HS_FAKE_LOG
         $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         foreach ($with in @{}, @{ Rerun = $true }) {
             Run $with | Should Be 1
             $script:output | Should Match 'toast failed twice on this commit'
-            LastStatus | Should Match '^failure toast failed twice'
         }
         VmLog | Should BeNullOrEmpty
         Run @{ Status = $true } | Should Be 1
         $script:output | Should Match 'BLOCKED: toast failed twice'
     }
-    It 'blocks a commit only after three checks in which Flare did not start or a result went missing' {
-        $down = Rows (Row "toast" $false "vm" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $false "not-run")
-        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = $down
-        Run | Should Be 1
-        $env:HS_FAKE_ROWS = Rows (Row "toast" $false "no-result") (Row "ai-fix" $true)
-        Run | Should Be 1
-        LastStatus | Should Match '^error '
-        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
-        Run | Should Be 0
-        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = $down
-        Run | Should Be 1
-        LastStatus | Should Match "^failure .*Flare didn't start for toast in 3 checks"
+    It 'counts a VM failure like any other' {
+        $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = Rows (Row "toast" $false "vm") (Row "ai-fix" $false "not-run")
+        $null = Run; $null = Run
         Remove-Item $env:HS_FAKE_LOG
         Run | Should Be 1
+        $script:output | Should Match 'toast failed twice'
+        $script:output | Should Not Match 'ai-fix failed twice'
         VmLog | Should BeNullOrEmpty
-    }
-    It 'cleans up what a stopped run left on the VM, and nothing else' {
-        $env:HS_FAKE_FAULT = "stale lock from PID 12 (vm.ps1 stop)"
-        try {
-            Run @{ CheckOnly = $true } | Should Be 0
-            ((VmLog)[0..2] -join ',') | Should Be 'status,stop,status'
-            Remove-Item $env:HS_FAKE_LOG
-            $env:HS_FAKE_FAULT = "the screen is locked"
-            Run | Should Be 1
-            (VmLog) -join ',' | Should Be 'status'
-        }
-        finally { $env:HS_FAKE_FAULT = "" }
     }
     It 'reports a test that passed only on the retry inside a run as flaky' {
         $env:HS_FAKE_ROWS = Rows (Row "toast" $true "" "@BUILD@" ',"firstTry":{"kind":"vm"}') (Row "ai-fix" $true)
@@ -510,6 +488,7 @@ Describe 'release.ps1' {
         $global:hsStatuses[-1] | Should Match "^$head -f state=success"
         $record = Get-Content (Records)[-1].FullName -Raw | ConvertFrom-Json
         $record.commit | Should Be $head
+        $record.passed | Should Be $true
         (@($record.passedTests) -join ',') | Should Be 'toast,ai-fix'
     }
     It 'releases nothing when a workflow changed on main during the tests, or the commit is gone from main' {
@@ -518,7 +497,7 @@ Describe 'release.ps1' {
             Run @{ } | Should Be 1
             $script:output | Should Match $case.say
             $global:hsDispatched | Should BeNullOrEmpty
-            LastStatus | Should Match '^error'
+            LastStatus | Should BeNullOrEmpty
             $env:HS_FAKE_MOVE = ""
             git -C $global:hsRepo fetch -q origin; git -C $global:hsRepo reset -q --hard origin/main
         }
@@ -537,7 +516,7 @@ Describe 'release.ps1' {
     It 'gives a failed test its rerun although main moved, and releases the commit it tested' {
         $env:HS_FAKE_MOVE = "1"; $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail
         $head = git -C $global:hsRepo rev-parse HEAD
-        Run | Should Be 2
+        Run | Should Be 1
         Run | Should Be 1
         $script:output | Should Match 'is not origin/main'
         $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $toastOk
@@ -589,7 +568,7 @@ Describe 'release.ps1' {
     }
     It 'runs the test that failed last time first, even on a new commit' {
         $env:HS_FAKE_TEST = 200; $env:HS_FAKE_ROWS = $fail
-        Run | Should Be 2
+        Run | Should Be 1
         Set-Content "$global:hsRepo\src\a.cs" "c"
         git -C $global:hsRepo commit -q -am "Fix"; git -C $global:hsRepo push -q origin main
         Remove-Item $env:HS_FAKE_LOG

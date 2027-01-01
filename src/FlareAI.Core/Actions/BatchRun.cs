@@ -10,6 +10,11 @@ namespace FlareAI.Core.Actions
     /// </summary>
     public sealed class BatchRun
     {
+        /// <summary>
+        /// A batch stops when Flare couldn't save this many files. Each stays open, and Flare crashes with about 100 open topics.
+        /// </summary>
+        internal const int MostUnsaved = 10;
+
         private readonly ReviewSession _session;
         private readonly List<List<StyleFinding>> _files;
         private readonly string _operation;
@@ -53,6 +58,7 @@ namespace FlareAI.Core.Actions
             {
                 _session.ApplyFile(_files[_next], _operation, Result);
                 _next++;
+                if (Result.UnsavedFiles >= MostUnsaved) _cancelled = true;
                 if (_next < _files.Count && !_cancelled) return true;
             }
             Finish();

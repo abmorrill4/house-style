@@ -1181,7 +1181,7 @@ namespace FlareAI.Core.Actions
             var r = json["replacement"];
             var replacement = r == null || r.Type == JTokenType.Null ? null : (string)r;
             if (replacement != null) replacement = RunText.Unescape(replacement, f.Excerpt);
-            if (replacement != null && RunText.AddsMarkup(replacement, f.Excerpt)) replacement = null;
+            if (replacement != null && (RunText.AddsMarkup(replacement, f.Excerpt) || !XmlChars.Fine(replacement))) replacement = null;
             var why = (string)json["why"];
             // A word the rule and the text don't contain is the writer's to choose, not the model's to invent.
             var outside = known && replacement != null
@@ -1252,6 +1252,16 @@ namespace FlareAI.Core.Actions
             return new AssistText { Named = XhtmlFragment.Serialize(AssistSource(blocks, topicPath, values)), Values = values };
         }
 
+        /// <summary>Why there is nothing to draft topic metadata from, or null. Asked before the window opens.</summary>
+        public string AssistRefusal(IDocumentAdapter doc)
+        {
+            var refusal = TopicRefusal(doc);
+            if (refusal != null || BlockSelector.FindBody(doc.Document).SelectSingleNode(".//@*[local-name()='conditions'] | .//*[local-name()='snippetBlock' or local-name()='snippetText']") == null) return refusal;
+            var leftOut = new List<string>();
+            var left = AssistSource(PickAllBlocks(doc), doc.SourcePath, new Dictionary<string, string>(StringComparer.Ordinal), leftOut);
+            return leftOut.Count == 0 || left.Any(n => n.InnerText.Trim().Length > 0) ? null : "All of this topic's text has a condition, so House Style didn't draft from it.";
+        }
+
         public TopicAssist Assist(AssistText source)
         {
             var glossary = "";
@@ -1311,20 +1321,37 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// A copy of the blocks as the description is drafted from them: deletions left out, each variable written as
-        /// <c>[%=Set.Name%]</c> (its value goes into <paramref name="values"/>), and each included snippet's text in its place.
+        /// <c>[%=Set.Name%]</c> (its value goes into <paramref name="values"/>), text under a condition left out, and each included snippet's text in its place.
         /// </summary>
-        private IList<XmlNode> AssistSource(IList<XmlNode> blocks, string topicPath, IDictionary<string, string> values)
+        private IList<XmlNode> AssistSource(IList<XmlNode> blocks, string topicPath, IDictionary<string, string> values, List<string> leftOut = null)
         {
             var copy = TrackedChanges.WithoutDeletions(blocks);
             if (copy.Count == 0) return copy;
             var holder = copy[0].OwnerDocument.CreateElement("body");
             foreach (var b in copy) holder.AppendChild(b.CloneNode(true));
+            WithoutConditioned(holder, leftOut);
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            Expand(holder, topicPath, values, seen, 0);
+            Expand(holder, topicPath, values, seen, 0, leftOut);
             return holder.ChildNodes.Cast<XmlNode>().ToList();
         }
 
-        private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
+        /// <summary>
+        /// Takes out what has a condition: it can be internal, and a description, a keyword or a search answer shows in every
+        /// output. The text taken out goes into <paramref name="leftOut"/>.
+        /// </summary>
+        private static void WithoutConditioned(XmlElement holder, List<string> leftOut)
+        {
+            foreach (var e in holder.SelectNodes(".//*").Cast<XmlElement>().ToList())
+                if (e.GetAttribute("conditions", BlockSelector.MadCapNs).Trim().Length > 0) TakeOut(e, e.InnerText + (e.SelectSingleNode("descendant-or-self::*[local-name()='snippetBlock' or local-name()='snippetText' or local-name()='variable']") == null ? "" : e.Name), leftOut);
+        }
+
+        private static void TakeOut(XmlNode n, string text, List<string> leftOut)
+        {
+            if (leftOut != null && text.Trim().Length > 0) leftOut.Add(text);
+            n.ParentNode.RemoveChild(n);
+        }
+
+        private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth, List<string> leftOut)
         {
             var doc = holder.OwnerDocument;
             var ns = new XmlNamespaceManager(doc.NameTable);
@@ -1348,9 +1375,13 @@ namespace FlareAI.Core.Actions
                 {
                     var body = BlockSelector.FindBody(FlareAI.Core.Editing.SafeXml.Load(path, true));
                     if (body == null) continue;
+                    var all = new List<string>();
+                    TextLines.AddConditions(body, all);   // the whole snippet's
+                    if (all.Count > 0) { TakeOut(s, body.InnerText, leftOut); continue; }
                     var inner = doc.CreateElement("div");
                     foreach (var c in TrackedChanges.WithoutDeletions(body.ChildNodes.Cast<XmlNode>().ToList())) inner.AppendChild(doc.ImportNode(c, true));
-                    Expand(inner, path, values, seen, depth + 1);
+                    WithoutConditioned(inner, leftOut);
+                    Expand(inner, path, values, seen, depth + 1, leftOut);
                     while (inner.FirstChild != null) s.ParentNode.InsertBefore(inner.FirstChild, s);
                     s.ParentNode.RemoveChild(s);
                 }
@@ -1665,52 +1696,92 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// Applies the replacements of fixable findings as word-level tracked changes in one undoable operation.
-        /// Every finding is re-located right before its edit (each edit changes the text nodes), right-most first.
-        /// Returns how many were applied.
+        /// Every finding is placed again right before its edit (each edit changes the text nodes), right-most first. Of two
+        /// fixes that share words only the right-most is made. Returns how many were applied.
         /// </summary>
         public int ApplyFixes(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName)
         {
-            var n = 0;
+            int leftOut;
+            return ApplyFixes(doc, findings, operationName, out leftOut);
+        }
+
+        /// <summary>As the overload without it; <paramref name="leftOut"/> is how many weren't made because they share words with one that was.</summary>
+        public int ApplyFixes(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName, out int leftOut)
+        {
+            int n = 0, left = 0;
+            leftOut = 0;
             if (doc.TextView != TextView.None) return 0;   // its XML may be out of date: nothing is written, nothing goes stale
-            WriteTracked(doc.SourcePath,() => n = ApplyFixesNow(doc, findings, operationName));
+            WriteTracked(doc.SourcePath,() => n = ApplyFixesNow(doc, findings, operationName, out left));
+            leftOut = left;
             return n;
         }
 
-        private int ApplyFixesNow(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName)
+        private int ApplyFixesNow(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName, out int leftOut)
         {
+            leftOut = 0;
             var order = new Dictionary<XmlNode, int>();
             var body = BlockSelector.FindBody(doc.Document);
             if (body == null) return 0;
             var all = TextRuns.Of(new List<XmlNode> { body });
             for (var i = 0; i < all.Count; i++) order[all[i]] = i;
 
-            var todo = new List<KeyValuePair<StyleFinding, long>>();
+            var places = new List<FixPlace>();
             foreach (var f in findings)
             {
                 XmlText run; int start; int pos;
                 if (!f.CanFix) continue;
                 if (FindingLocator.TryLocate(doc.Document, f, out run, out start) && order.TryGetValue(run, out pos))
-                    todo.Add(new KeyValuePair<StyleFinding, long>(f, (long)pos * 1000000 + start));
+                    places.Add(new FixPlace { Finding = f, Run = run, RunOrder = pos, Start = start });
                 else f.IsStale = true; // can't be placed safely: surface "Text changed", don't skip silently
             }
-            todo.Sort((a, b) => b.Value.CompareTo(a.Value));
+            // Right-most first, so the text of the fixes still to come stays where it is.
+            var todo = new List<FixPlace>();
+            var inTheWay = new List<FixPlace>();   // for each fix left out, the one that takes its words
+            foreach (var place in places.OrderByDescending(x => x.RunOrder).ThenByDescending(x => x.Start))
+            {
+                var next = todo.Count == 0 ? null : todo[todo.Count - 1];
+                if (next != null && next.Run == place.Run && next.Start < place.Start + place.Finding.Excerpt.Length) inTheWay.Add(next);
+                else todo.Add(place);
+            }
             if (todo.Count == 0) return 0;
 
             var applied = 0;
-            var text = todo;
-            if (text.Count > 0)
-                doc.Edit(operationName, () =>
+            var earlier = TrackedChanges.IdsInUse(doc.Document);
+            doc.Edit(operationName, () =>
+            {
+                foreach (var place in todo)
                 {
-                    foreach (var item in text)
-                    {
-                        var f = item.Key;
-                        XmlText run; int start;
-                        if (!FindingLocator.TryLocate(doc.Document, f, out run, out start)) { f.IsStale = true; continue; }
-                        if (doc.ReplaceSpan(run, start, f.Excerpt.Length, f.Replacement)) { f.IsFixed = true; f.Written = true; applied++; }
-                    }
-                });
-            Diagnostics.Log("Applied " + operationName + ": " + applied + "/" + todo.Count + " text fix(es)");
+                    var f = place.Finding;
+                    XmlText run; int start;
+                    if (!StillThere(doc.Document, place, earlier, out run, out start)) { f.IsStale = true; continue; }
+                    if (doc.ReplaceSpan(run, start, f.Excerpt.Length, f.Replacement)) { f.IsFixed = true; f.Written = true; applied++; }
+                }
+            });
+            leftOut = inTheWay.Count(x => x.Finding.IsFixed);
+            Diagnostics.Log("Applied " + operationName + ": " + applied + "/" + places.Count + " text fix(es), " + leftOut + " left out");
             return applied;
+        }
+
+        /// <summary>Where a fix goes, worked out before the first one is written.</summary>
+        private sealed class FixPlace
+        {
+            public StyleFinding Finding;
+            public XmlText Run;
+            public int RunOrder, Start;
+        }
+
+        /// <summary>
+        /// The fix's own place while its operation runs. Until the operation ends, nothing in the topic says which words it has
+        /// deleted, so a search can find the fix's words in them or in another sentence. A place counts only when it is the
+        /// planned one, or has the same text before it and isn't in a change this operation made.
+        /// </summary>
+        private static bool StillThere(XmlDocument doc, FixPlace place, HashSet<string> earlier, out XmlText run, out int start)
+        {
+            run = place.Run; start = place.Start;
+            var excerpt = place.Finding.Excerpt;
+            bool exact;
+            var planned = TextRuns.BlockOf(run) != null && start + excerpt.Length <= run.Value.Length && string.CompareOrdinal(run.Value, start, excerpt, 0, excerpt.Length) == 0;
+            return (planned || (FindingLocator.TryLocate(doc, place.Finding, out run, out start, out exact) && exact)) && !TrackedChanges.IsInNewChange(run, earlier);
         }
 
         // ---- rewrite / ask ---------------------------------------------------------------------
@@ -2003,9 +2074,22 @@ namespace FlareAI.Core.Actions
         /// <summary>Tells the writer a paragraph was left alone because only part of its rewording could be made.</summary>
         private static string NotPartly(XmlNode block)
         {
+            return "House Style left \"" + Opening(block) + "\" as it was because only part of the suggested change could be made.";
+        }
+
+        private static string Opening(XmlNode block)
+        {
             var text = block.InnerText.Trim();
-            return "House Style left \"" + (text.Length > 40 ? text.Substring(0, 37) + "…" : text) +
-                   "\" as it was because only part of the suggested change could be made.";
+            return text.Length > 40 ? text.Substring(0, 37) + "…" : text;
+        }
+
+        /// <summary>
+        /// Said when text is left alone because its parts have different conditions, or only some have one. A rewording moves words
+        /// between the parts, and what is internal would show in every output.
+        /// </summary>
+        private static string PartHasCondition(XmlNode block)
+        {
+            return "House Style left \"" + Opening(block) + "\" as it was because not all of it has the same conditions.";
         }
 
         /// <summary>Why a change right after <paramref name="element"/> is left to the writer.</summary>
@@ -2083,6 +2167,7 @@ namespace FlareAI.Core.Actions
                     GrammarTrace?.Invoke("spacing", units[i].Map, changes[i]);
                     return;
                 }
+                if (units[i].Map.PartlyConditioned) { changes[i] = new Dictionary<string, string>(); return; }
                 var schema = Contracts.RewriteSchema;
                 changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                 if (errors.Count > 0)
@@ -2099,6 +2184,8 @@ namespace FlareAI.Core.Actions
                     if (retryErrors.Count > 0) Diagnostics.Log(task + ": still " + retryErrors.Count + " breach(es); kept the valid changes");
                 }
             });
+
+            if (!correctsOnly) foreach (var u in units.Where(u => u.Map.PartlyConditioned)) proposal.Held.Add(PartHasCondition(u.Block));
 
             // A change that couldn't be used, in either answer, and isn't made some other way: the writer is told.
             for (var i = 0; i < units.Count; i++)

@@ -39,15 +39,15 @@ Open a topic in the XML Editor, and then try again.
 
 **Change**, **Change All**, **Go To**, **Rewrite**, **Ask AI** changes, **Topic Metadata** and **Write an Introduction** don't work on a topic that's open as text. Switch from the Text Editor to the XML Editor. If the message says to close the file in the Internal Text Editor, close it there and open it in the XML Editor.
 
-::next-release[House Style leaves a topic that's open as text unchanged and asks you to use the XML Editor.]{version="0.3.23"}
-
 ## "Couldn't read your unsaved changes"
 
 House Style linted the saved file instead. This can happen when the markup in the Text Editor is unfinished. Finish the markup, or save the file, and lint again.
 
 ## House Style refused a change
 
-House Style refuses any AI result that would drop or change a variable, cross-reference, snippet or condition. Nothing in the topic changes. Try a narrower instruction or make the change yourself, and [report it](/docs/troubleshooting/#report-a-problem).
+::next-release[House Style leaves a paragraph alone when only part of it has a condition.]{version="0.3.26"}
+
+House Style refuses any AI result that would drop or change a variable, cross-reference, snippet, condition or the words in inline code. It also leaves a paragraph, list or table alone when only part of it has a condition. In Ask AI, that goes for all the text you selected. Nothing in the topic changes. Try a narrower instruction or make the change yourself, and [report it](/docs/troubleshooting/#report-a-problem).
 
 ## A paragraph with a variable can't be restructured
 

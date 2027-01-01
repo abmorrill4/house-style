@@ -47,7 +47,7 @@ The summary line counts both kinds.
 
 One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VM `HSFACTORY`, which
 runs Flare 2026. Flare on the VM is activated to 2027-12-07. The Windows evaluation on it ends 2027-03-23 and has one
-reset left.
+reset left. The VM has Java, because Flare can't open a topic with an equation (`code-not-changed`) without it.
 
 Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
 and passes back output and the exit code. The credential and lock files are in `G:\HouseStyle\vm`.
@@ -72,10 +72,11 @@ retried), or its results folder when there is none.
 
 ### Only what the branch changed
 
-`test -Changed` runs the tests this branch adds or edits and three quick ones (`$QuickTests` in `vm\Lib.ps1`). A package
-update of what ships runs every test, because Flare loads its own copies of some packages. `-DryRun` only prints the
-selection and uses no VM. Name other tests with `-Test` when a change reaches further. `release.ps1` always runs every
-test, so a fault these miss holds back the release.
+`test -Changed` runs the tests this branch added or edited, the tests of the areas its source files are in
+([areas.json](areas.json)) and the smoke tests. A change to the harness, the fixture or a project file runs every test.
+A file under `src` or `tests/e2e` that no area names runs every test too, and another
+unmapped file is listed. `-DryRun` only prints the selection and
+uses no VM. Add a path to `areas.json` when a new area has its own tests. `release.ps1` always runs every test.
 
 ### Looking through a window
 
@@ -189,52 +190,41 @@ Style tab.
 
 ## Release
 
-A job on the PC with the test VM releases House Style when a change waits, at most every four hours. "Releases" in
-the root `CLAUDE.md` says when and how to stop it.
+Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
 
 | Do this | Command |
 |---|---|
-| What waits, and what it waits for (anywhere) | `node scripts/release/releases.mjs status` |
-| The same from the PC, with the last check's results | `scripts\release.ps1 -Status` |
-| Hold releases, and let them go | `node scripts/release/releases.mjs hold --why "..."`, `lift` |
-| Go back from a bad release | `node scripts/release/releases.mjs withdraw 0.3.25 --to 0.3.24 --why "..."` |
-| Turn the job on or off (elevated, on the PC) | `scripts\release\auto.ps1 -Install`, `-Uninstall` |
-| Release by hand, only when the owner asks | `scripts\release.ps1` (`-Version x.y.z`, `-DryRun`, `-CheckOnly`, `-NoAi`, `-Rerun`) |
+| What is waiting to be released, and whether anything blocks it (no VM, a few seconds) | `scripts\release.ps1 -Status` |
+| Release | `scripts\release.ps1` (`-Version x.y.z`, `-DryRun`, `-CheckOnly`, `-NoAi`) |
+| Run only the tests with no recent pass on this commit | `scripts\release.ps1 -Rerun` |
 
-1. The job is the scheduled task `HouseStyleRelease`, every 30 minutes. It works in a checkout of its own,
-   `house-style-release` beside the main one, and resets it to `origin/main` before each release, so never work there. Its log is
-   `E:\HouseStyle\e2e\vm\release\job.log`. The PC has to be on and its owner signed in.
-2. It asks `releases.mjs` whether a release is due and runs `release.ps1`. That refuses a checkout that isn't `main`, clean
-   and equal to `origin/main`, a commit whose CI has not passed, `changes/` notes that break the copy rules, and a hold.
-   It prints what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts
-   `release.yml` only if every test ran and passed on the plugin build made from that commit. The `ai-*` tests need a
-   key (see "The AI key").
-3. Tests that failed last time run first, then tests changed since the last release, then the rest. A test failure does
+1. Merge what should ship, then update the main checkout: `git -C E:\HouseStyle\repos\house-style switch main` and
+   `git pull`.
+2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout in the background. It takes the whole
+   live suite (about 40 minutes) plus the release run (about 10 minutes).
+3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, a commit whose CI has not passed, or `changes/` notes that
+   break the copy rules. It prints
+   what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts `release.yml`
+   only if every test ran and passed on the plugin build made from that commit. The `ai-*` tests need a key (see "The AI key"). `-NoAi` leaves them out and
+   records that.
+4. Tests that failed last time run first, then tests changed since the last release, then the rest. A test failure does
    not stop the others, so one run names every broken test. A VM or install failure stops it.
-4. A test gets one rerun per commit, which the job makes at once. A second failure blocks the release until there is a
-   new commit. A test that passed only on its rerun is reported as flaky with both screenshots and the command to file
-   it, here and in `-Status`. A Flare that didn't start, or a run that left no result, blocks it only after three checks, because it is mostly the VM's fault.
-5. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
+5. A test gets one rerun per commit. A second failure blocks the release until there is a new commit. A test that
+   passed only on its rerun is reported as flaky with both screenshots and the command to file it, here and in
+   `-Status`.
+6. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
    setting. When every test did, none is run.
-6. The result goes on the commit as its `live-tests` status on GitHub: `success`, `failure` (it needs a new commit) or `error`
-   (the job tries again). `release.yml` releases no commit without a success. It is public, so it has no paths.
-7. If `main` moves during the tests, the commit that was tested is still released, and `main` waits for the next one. The
-   exception is a changed file in `.github/workflows`, because GitHub refuses the tag then. The job tests the newest commit instead.
-   If the checkout itself changes during the tests, no pass is saved.
+7. If `main` moves during the tests, the results are saved for the commit that was tested and nothing is released.
+   Pull and run the check again. The new commit starts with no passes. If the checkout itself changes during the tests,
+   no pass is saved.
 8. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
 9. After a release it lists what is left to do by hand (advisories to publish, tester reports to close). It does
    neither.
 
-**Telling the owner.** A check outside this PC runs `releases.mjs tell --file <file>` every hour and passes on what it prints: each new
-version, a release that has been stuck for a day, a withdrawal that isn't finished, and a forgotten hold. It runs it again with `--ack` once that is posted.
-
-**The way back without a session.** On the page of the last good release on GitHub, select Edit, tick **Set as the latest
-release** and save. Then open a new issue with the label `hold-releases` and the title "House Style 0.3.25 is withdrawn", or the next release goes out on top of the bad one.
-
 ## Health check
 
 The scheduled task `HouseStyleVmHealth` runs `vm.ps1 health` daily at 9:00 as the owner. It sends the owner a Den Den
-notice when the VM has a fault, a release has been stuck for a day, or the Windows evaluation or Flare subscription ends within 30 days, updates it when that
+notice when the VM has a fault or the Windows evaluation or Flare subscription ends within 30 days, updates it when that
 changes and weekly while it lasts, and updates and closes it when it clears. While a session or a run holds the VM, only
 the faults that outlast it are reported (no such VM, Windows expiry, guest password, disk space).
 

@@ -29,7 +29,7 @@ namespace FlareAI.Core.Actions
             // The personal log keeps the full path. The shared copy keeps the file name only: a full path usually holds the writer's Windows account.
             var line = Line(at, writer, decision, reason, f, path);
             var personal = Append(PersonalPath, line);
-            var shared = team == null ? null : Append(team.SharedFeedbackFile, Line(at, writer, decision, reason, f, FileNameOnly(path)));
+            var shared = team == null ? null : Append(team.SharedFeedbackFile, Line(at, writer, decision, reason, f, FileNameOnly(path)), true);
             return shared ?? personal;
         }
 
@@ -60,14 +60,15 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>Null when written (or there is nowhere to write), else the path.</summary>
-        private static string Append(string path, string line)
+        /// <param name="shared">The team's folder: when it isn't there, one made here would be on this PC alone.</param>
+        private static string Append(string path, string line, bool shared = false)
         {
             if (string.IsNullOrEmpty(path)) return null;
             lock (Gate)
             {
                 try
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    if (!shared) Directory.CreateDirectory(Path.GetDirectoryName(path));
                     File.AppendAllText(path, line + Environment.NewLine, ProjectRules.NoBom);
                     return null;
                 }
