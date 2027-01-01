@@ -11,6 +11,9 @@
 6. After Flare exits, `tools/FlareAI.Updater` swaps `%LOCALAPPDATA%\HouseStyle\current`, using `UpdateSwap` and
    `UpdateLayout`.
 
+**Going back.** An install takes only a newer version than its own, so making an older release the latest
+(`scripts/release/releases.mjs withdraw`) stops the spread of a bad one and brings nobody back. The fix needs a higher number.
+
 **Don't break these:**
 - **The signature is required.** Never add an "unsigned is OK" path, a dev bypass that ships in release builds, or
   a second trusted key without the owner asking.
@@ -24,7 +27,9 @@
   - Keep `environment: release` on `sign`, `sign-exe` and `rsa` only (it deploys only from `main`), and `persist-credentials: false`.
   - Keep the signing order: sign the `FlareAI.*` PE files and `Install.ps1`, then zip and build the exe from them, then sign
     the exe, then write and RSA-sign `checksums.txt`. A signature failure stops the run; never fall back to unsigned.
-  - Keep the version check (plain x.y.z, newer than the latest release, tag not existing) and the verify step in `publish`,
+  - Keep the commit check in `build` (on `main` itself, newer than the newest tag, CI and the live tests passed, no hold),
+    and give every later job that step's output, never the input.
+  - Keep the version check (plain x.y.z, newer than the newest tag) and the verify step in `publish`,
     which checks the signatures and the RSA signature with the key built into `FlareAI.Core.dll`.
   - `UpdateStager` checks every `FlareAI.*` DLL and EXE; the release signs the same set (`scripts/release/Get-SignFiles.ps1`).
 - **Never delete a junction recursively.** The layout uses junctions (`Junction.Remove`). Remember the Flare 2026
