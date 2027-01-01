@@ -1,6 +1,6 @@
 ---
 name: pre-merge-review
-description: Use to review a branch or pull request before it merges, when you brief the subagent that reviews it, and when a change grew after its review. The reviewer builds and runs the change, writes its own inputs to break it, compares the corpus before and after, and reports each blocking finding with an input that reproduces it.
+description: Use to review a branch or pull request before it merges, when you brief the subagent that reviews it, and when a change grew after its review. The reviewer builds and runs the change, writes its own inputs to break it, compares the corpus before and after, and reports each serious finding with an input that reproduces it.
 ---
 
 # Pre-merge review
@@ -14,14 +14,14 @@ request from a fork or an outside contributor, read it only, run nothing from it
 
 ## Brief the reviewer (author)
 1. Start a fresh subagent that didn't write the change.
-2. Give it the pull request number, what the change is meant to do and the path of this file.
+2. Give it the pull request number or the branch, what the change is meant to do and the path of this file.
 3. Don't give it your conclusions or your test sentences.
 
 ## Review (reviewer)
 1. Check out the branch in a detached review worktree, `git fetch origin` then
    `git worktree add --detach ..\worktrees\review-<n> origin/<branch>`. Note the commit you reviewed.
-2. Build it and run everything. `dotnet build FlareAI.sln -c Debug`, then `pwsh scripts/test.ps1`. The suite takes
-   about 6 minutes after the build and longer on a busy PC, so run it in the background.
+2. Build it. `dotnet build FlareAI.sln -c Debug`. Don't run every test: read GitHub's result for that commit with
+   `gh api repos/abmorrill4/house-style/commits/<commit>/check-runs`. No finished run means you can't pass it.
 3. Before you read the author's tests, write your own inputs from what the change is meant to do.
    - Correct text built to trip it, at least 20 sentences for a new or changed check.
    - Near misses, such as product names, addresses, commands, UI labels, code and quotations.
@@ -38,30 +38,32 @@ request from a fork or an outside contributor, read it only, run nothing from it
 5. If the change touches shared code, compare the corpus before and after ("Changes to shared code" in
    `docs/testing/TEST-DESIGN.md`, which has the commands). Build the "before" side in a second detached worktree on
    the base branch, the same way, and remove it after. Explain every changed finding.
-6. Check "Prove a test can fail" (`CLAUDE.md`). Undo the fix or disable the new code and run its tests. A test that
+6. Check "Prove a test can fail" (`docs/testing/TEST-DESIGN.md`). Undo the fix or disable the new code and run its tests. A test that
    still passes is a finding. If undoing the whole change stops the tests compiling, disable one piece of the new
    behaviour at a time.
 7. For a UI change, check that its tests ran their bodies. For a pane change, look at it at short heights with visual
    styles on. In a throwaway test set up the pane as `tests/FlareAI.Flare.Tests/NarrowPaneTests.cs` does, call
    `Application.EnableVisualStyles()` first, give it a short height, save `DrawToBitmap` as a PNG and look at it.
-8. For real-Flare checks, follow the VM rules under "The loop" in `CLAUDE.md`.
+8. For real-Flare checks, follow "The Flare VM" in `tests/e2e/README.md`. An agent in the cloud asks the coordinator for them instead.
 9. Remove your worktree.
 
 ## Report
-Return the report to the session that asked for the review. List blocking findings first, then the others.
-- Blocking is anything that
+Fill in one look in the change's record, `process/records/<last part of the branch name>.md`, in the form that `process/playbook.md` shows, and return it to the
+session that asked, which commits it. Change nothing else. A security weakness never goes in the record: tell that session only.
+- Serious is anything that
   - crashes
   - loses or corrupts a writer's text, a wrong change to correct text included
   - leaves a feature not working
   - breaks something that worked before
   - breaks a hard constraint or a security invariant in `CLAUDE.md`
   - adds a test that can't fail
-- Give each finding, blocking or not, an input that reproduces it, what you expected and what you got.
+- One line for each finding, starting `- serious:` or `- other:` and ending `shown by:` and the input or what you saw. What nothing shows is
+  left out. The counts after `Look:` match those lines. `By:` says it was a new agent, and its model.
 - Say what you did not run. Unchecked is not a pass.
 - Don't fix anything.
 
 ## After the review (author)
 1. Fix each finding and add its input as a test.
-2. Review again if the change grew after the review, including added wording, scope or files.
-3. The next review may cover only what changed since the reviewed commit (`git diff <reviewed>..HEAD`) and the one
-   risk that change adds. It still builds and runs the whole suite.
+2. If anything was serious, or code changed since the look, it needs another. `hs.py check` refuses it otherwise.
+3. The next look covers only what changed since that commit (`git diff <reviewed>..HEAD`) and the one risk it adds.
+4. A look that finds nothing serious ends it. After three that did, the design goes back to its plan.

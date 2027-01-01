@@ -42,4 +42,4 @@ For example, "40 of 42 sentences, 95%, interval 84% to 99%, hand-written, checks
 
 - Compare two versions on the same items. A lead such as 56 against 52 is noise. Say so.
 - A target is met only when the low end of the interval meets it.
-- If a result turns out wrong, follow "Correct yourself" in `CLAUDE.md`.
+- If a result turns out wrong, follow "Correct yourself" in `docs/testing/TEST-DESIGN.md`.

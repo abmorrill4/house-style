@@ -4,7 +4,7 @@
 # A pull request is judged on what it changes, so it runs the two package audits (osv-scanner and NuGet) only when it
 # changes a dependency manifest or lock file. A newly published advisory shows up on main and in the weekly run, which
 # always run them. gitleaks, zizmor and actionlint run every time.
-# Local commands for each scanner are in the root CLAUDE.md. Each downloaded tool is checked against a fixed SHA-256.
+# Local commands for each scanner are in docs/testing/TEST-DESIGN.md. Each downloaded tool is checked against a fixed SHA-256.
 name: security
 
 on:
