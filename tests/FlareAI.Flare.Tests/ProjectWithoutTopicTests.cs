@@ -73,7 +73,7 @@ namespace FlareAI.Flare.Tests
 
             UiThread.Run(() =>
             {
-                var project = new ClosedProject(ProjectAdapter.For(System.IO.Path.Combine(_root, "proj")));
+                var project = new NotHouseStyle.ClosedProject(ProjectAdapter.For(System.IO.Path.Combine(_root, "proj")));
                 var style = new FlareAI.Core.Style.StyleEngine(new[] { StyleGuideFolder() }, StyleGuideFolder());
                 var runner = new ActionRunner(new ScriptedLlmClient(), PromptBuilder.For(style, project.SourcePath), 1024, style, project.SourcePath);
                 var panel = FindingsPanel.ForProject(runner, project, () => runner, p => null, new List<string> { file }, "Billpay");
@@ -104,29 +104,6 @@ namespace FlareAI.Flare.Tests
             }, 60000);
         }
 
-        /// <summary>A project whose file can't be told any more, as a Flare document answers once it is gone.</summary>
-        private sealed class ClosedProject : IDocumentAdapter
-        {
-            private readonly IDocumentAdapter _p;
-            public bool Gone;
-            public ClosedProject(IDocumentAdapter p) { _p = p; }
-            public string SourcePath { get { if (Gone) throw new NullReferenceException(); return _p.SourcePath; } }
-            public bool IsEditableTopic { get { return _p.IsEditableTopic; } }
-            public TextView TextView { get { return _p.TextView; } }
-            public System.Xml.XmlDocument Document { get { return _p.Document; } }
-            public string SelectionText { get { return _p.SelectionText; } }
-            public IList<System.Xml.XmlNode> SelectionNodes { get { return _p.SelectionNodes; } }
-            public void ReplaceBlocks(string operationName, IList<System.Xml.XmlNode> oldNodes, IList<System.Xml.XmlNode> newNodes) { _p.ReplaceBlocks(operationName, oldNodes, newNodes); }
-            public void InsertBlocks(string operationName, System.Xml.XmlNode parent, int index, IList<System.Xml.XmlNode> newNodes) { _p.InsertBlocks(operationName, parent, index, newNodes); }
-            public bool SelectText(System.Xml.XmlText run, int start, int length) { return _p.SelectText(run, start, length); }
-            public bool SelectNode(System.Xml.XmlNode node) { return _p.SelectNode(node); }
-            public bool InsertVariable(string name) { return _p.InsertVariable(name); }
-            public void Edit(string operationName, Action body) { _p.Edit(operationName, body); }
-            public bool ReplaceSpan(System.Xml.XmlText run, int start, int length, string replacement) { return _p.ReplaceSpan(run, start, length, replacement); }
-            public void ChangeDescription(string operationName, Action<IHeadNodes> change) { _p.ChangeDescription(operationName, change); }
-            public string VariableValue(string qualifiedName) { return _p.VariableValue(qualifiedName); }
-        }
-
         [Fact]
         public void TheReportBeforeABuild_RunsOnTheOpenProject_WithNoTopic()
         {
@@ -151,5 +128,32 @@ namespace FlareAI.Flare.Tests
         {
             foreach (Control k in c.Controls) { yield return k; foreach (var d in All(k)) yield return d; }
         }
+    }
+}
+
+namespace NotHouseStyle
+{
+    /// <summary>A project whose file can't be told any more, as a Flare document answers once it is gone. In a
+    /// namespace of its own, because an error that Flare throws offers the writer no report.</summary>
+    internal sealed class ClosedProject : IDocumentAdapter
+    {
+        private readonly IDocumentAdapter _p;
+        public bool Gone;
+        public ClosedProject(IDocumentAdapter p) { _p = p; }
+        public string SourcePath { get { if (Gone) throw new NullReferenceException(); return _p.SourcePath; } }
+        public bool IsEditableTopic { get { return _p.IsEditableTopic; } }
+        public TextView TextView { get { return _p.TextView; } }
+        public System.Xml.XmlDocument Document { get { return _p.Document; } }
+        public string SelectionText { get { return _p.SelectionText; } }
+        public IList<System.Xml.XmlNode> SelectionNodes { get { return _p.SelectionNodes; } }
+        public void ReplaceBlocks(string operationName, IList<System.Xml.XmlNode> oldNodes, IList<System.Xml.XmlNode> newNodes) { _p.ReplaceBlocks(operationName, oldNodes, newNodes); }
+        public void InsertBlocks(string operationName, System.Xml.XmlNode parent, int index, IList<System.Xml.XmlNode> newNodes) { _p.InsertBlocks(operationName, parent, index, newNodes); }
+        public bool SelectText(System.Xml.XmlText run, int start, int length) { return _p.SelectText(run, start, length); }
+        public bool SelectNode(System.Xml.XmlNode node) { return _p.SelectNode(node); }
+        public bool InsertVariable(string name) { return _p.InsertVariable(name); }
+        public void Edit(string operationName, Action body) { _p.Edit(operationName, body); }
+        public bool ReplaceSpan(System.Xml.XmlText run, int start, int length, string replacement) { return _p.ReplaceSpan(run, start, length, replacement); }
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change) { _p.ChangeDescription(operationName, change); }
+        public string VariableValue(string qualifiedName) { return _p.VariableValue(qualifiedName); }
     }
 }

@@ -11,23 +11,27 @@ function Wait-Until([scriptblock]$Test, [int]$Seconds = 60, [string]$What = "con
 }
 
 function Show-Box([string]$Action, [string]$Buttons = "OK") {
+    $title = "House Style $([char]0x2014) $Action"
     $space = [runspacefactory]::CreateRunspace()
     $space.ApartmentState = "STA"
     $space.Open()
     $shell = [powershell]::Create()
     $shell.Runspace = $space
     [void]$shell.AddScript('param($title, $buttons) Add-Type -AssemblyName System.Windows.Forms; "$([System.Windows.Forms.MessageBox]::Show("The rule was added.", $title, $buttons))"').
-        AddArgument("House Style $([char]0x2014) $Action").AddArgument($Buttons)
-    @{ Shell = $shell; Space = $space; Shown = $shell.BeginInvoke() }
+        AddArgument($title).AddArgument($Buttons)
+    @{ Title = $title; Shell = $shell; Space = $space; Shown = $shell.BeginInvoke() }
 }
 
-# What the box answered, or "still open".
+# What the box answered, or "still open". One left open is closed here, or its thread would keep PowerShell from ending.
 function Read-Box($Box) {
-    try {
-        if (-not $Box.Shown.AsyncWaitHandle.WaitOne(10000)) { return "still open" }
-        "$($Box.Shell.EndInvoke($Box.Shown))"
+    $said = if ($Box.Shown.AsyncWaitHandle.WaitOne(3000)) { "$($Box.Shell.EndInvoke($Box.Shown))" } else { "still open" }
+    $left = [Diagnostics.Stopwatch]::StartNew()
+    while (-not $Box.Shown.AsyncWaitHandle.WaitOne(50) -and $left.Elapsed.TotalSeconds -lt 10) {
+        $h = [E2EWin]::FindWindow("#32770", $Box.Title)
+        foreach ($id in 2, 7) { [void][E2EWin]::PostMessage($h, 0x0111, [IntPtr]$id, [IntPtr]::Zero) }
     }
-    finally { if ($Box.Shown.IsCompleted) { $Box.Shell.Dispose(); $Box.Space.Dispose() } }
+    if ($Box.Shown.IsCompleted) { $Box.Shell.Dispose(); $Box.Space.Dispose() }
+    $said
 }
 
 Describe "Confirm-MessageBox" {

@@ -170,11 +170,40 @@ namespace FlareAI.Flare
             if (string.IsNullOrEmpty(dir)) return;
             Directory.CreateDirectory(dir);
             _on = true;
+            AppDomain.CurrentDomain.FirstChanceException += NoteNull;
             new E2EHook(dir, command, open, main, active)._timer.Start();
             var build = (System.Reflection.AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(typeof(E2EHook).Assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
             File.WriteAllText(Path.Combine(dir, "ready.json"), JsonConvert.SerializeObject(new { version = build == null ? Plugin.Version : build.InformationalVersion }));
             Diagnostics.Log("E2E hook on: " + dir);
         }
+
+        private static readonly List<string> Nulls = new List<string>();
+        [ThreadStatic] private static bool _noting;
+
+        /// <summary>
+        /// Where each NullReferenceException is thrown, caught or not: Flare's own error box names the exception and not its
+        /// place. Each place is kept once, the newest 20 of them, with the thread and the time it was last seen.
+        /// </summary>
+        internal static void NoteNull(object sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs e)
+        {
+            if (_noting || !(e.Exception is NullReferenceException)) return;
+            _noting = true;
+            try
+            {
+                var place = new System.Diagnostics.StackTrace(1, false).ToString();
+                var line = DateTime.Now.ToString("HH:mm:ss.fff") + " thread " + System.Threading.Thread.CurrentThread.ManagedThreadId + "\r\n" + place;
+                lock (Nulls)
+                {
+                    Nulls.RemoveAll(n => n.EndsWith("\r\n" + place, StringComparison.Ordinal));
+                    Nulls.Add(line);
+                    if (Nulls.Count > 20) Nulls.RemoveAt(0);
+                }
+            }
+            catch (Exception) { }   // it runs inside someone else's throw
+            finally { _noting = false; }
+        }
+
+        internal static List<string> NullPlaces() { lock (Nulls) return new List<string>(Nulls); }
 
         private void Poll()
         {
@@ -561,6 +590,7 @@ namespace FlareAI.Flare
                 pane = pane == null ? null : new { panel = pane.E2EState(), buttons = Buttons(pane), size = new { width = pane.ClientSize.Width, height = pane.ClientSize.Height } },
                 editor = Editor(),
                 done = new { edits = _edits, saves = _saves, watches = _watches },
+                nulls = NullPlaces(),
                 clipped = Clipped(pane),
                 dialogs = Application.OpenForms.Cast<Form>().Where(IsOurs).Select(f => new
                 {

@@ -533,6 +533,7 @@ function Wait-PaneDone([int]$Seconds = 180) {
         $script:Run.PaneWidth = [int]$s.pane.size.width
         $script:Run.PaneHeight = [int]$s.pane.size.height
     }
+    if ($s.pane.panel.status -match "couldn't finish showing the issues") { throw "The pane couldn't show what the lint found (the state's nulls say where an error was thrown)" }
     if ($script:Run.Ai -and $s.pane.panel.status -match 'AI review failed') { throw "The AI review failed (status: $($s.pane.panel.status))" }
     return $s
 }

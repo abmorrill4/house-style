@@ -2467,7 +2467,7 @@ namespace FlareAI.Flare.UI
                 else _status.Text = Summary();
                 _cost.Text = AiCost.Session();
             };
-            _worker.RunWorkerCompleted += (s, e) =>
+            _worker.RunWorkerCompleted += (s, e) => ShowLinted("Lint topic", () =>
             {
                 if (IsDisposed) return;
                 RestoreGuidedFilter();
@@ -2510,7 +2510,7 @@ namespace FlareAI.Flare.UI
                 UpdateButtons();
                 UpdateChecklist();
                 GettingStarted.Did(TourEvent.TopicLinted);
-            };
+            });
             _worker.RunWorkerAsync();
         }
 
@@ -2541,7 +2541,7 @@ namespace FlareAI.Flare.UI
             _status.Text = "Linting " + Plural.Of(_files.Count, "file") + "…";
             _worker.DoWork += (s, e) => { _requestNote = _session.CheckRequests(); GuideUpdates.Refresh(Team.Current); e.Result = _runner.LintFiles(_files, (done, total) => _worker.ReportProgress(done * 100 / Math.Max(1, total), done + " of " + total)); };
             _worker.ProgressChanged += (s, e) => { if (!IsDisposed) _status.Text = "Linting " + e.UserState + " files…"; };
-            _worker.RunWorkerCompleted += (s, e) =>
+            _worker.RunWorkerCompleted += (s, e) => ShowLinted("Lint project", () =>
             {
                 if (IsDisposed || e.Cancelled) return;
                 _reviewing = false; _progress.Visible = false;
@@ -2574,8 +2574,26 @@ namespace FlareAI.Flare.UI
                 }
                 UpdateButtons();
                 UpdateChecklist();
-            };
+            });
             _worker.RunWorkerAsync();
+        }
+
+        /// <summary>
+        /// Shows what a lint found. Windows Forms calls this from Flare's message loop, where an error that gets out is shown by
+        /// Flare as its own, and the pane stays at "Linting 252 of 252 files…".
+        /// </summary>
+        private void ShowLinted(string what, Action show)
+        {
+            try { show(); }
+            catch (Exception ex)
+            {
+                Diagnostics.Log(what + ": showing the issues", ex);
+                if (IsDisposed) return;
+                _reviewing = false; _progress.Visible = false; _stop.Visible = false;
+                _recheck.Enabled = true;
+                _status.Text = NotShown;
+                ErrorReporter.Background(this, "House Style couldn't show the issues it found.", ex);
+            }
         }
 
         /// <summary>The writer's first Lint Project starts with the top rules (Show All Rules lists the rest); later ones list every rule.</summary>
