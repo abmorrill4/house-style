@@ -81,7 +81,7 @@ def sort_of(path):
     if path.startswith(RECORDS) or path == LOG: return "record"
     if p.startswith("process/test_"): return "tests"
     if p == "claude.md" or p.endswith("/claude.md") or p.startswith(("process/", ".claude/", ".github/")) or p == "docs/testing/test-design.md": return "process"
-    if p.startswith(("docs/", "docs-site/src/content/", "docs-site/src/assets/", "docs-site/public/", "site/", "changes/")) or p in ("readme.md", "plan.md"): return "product" if p.endswith(CODE_FILE + BINARY + (".html", ".htm")) else "words"
+    if p.startswith(("docs/", "docs-site/src/content/", "docs-site/src/assets/", "docs-site/public/", "site/", "changes/")) or p in ("readme.md", "plan.md"): return "product" if p.endswith(CODE_FILE + BINARY + (".html", ".htm", ".xhtml", ".svg", ".astro", ".jsx", ".tsx", ".psd1", ".hta")) else "words"
     if p.startswith("tests/") and p.endswith("/readme.md"): return "words"
     if p.startswith(("tests/", "corpus/")) or "/test/" in p: return "tests"
     return "product"
@@ -179,18 +179,20 @@ def check(base, head, github=None, rows=None, passes=None, gone=()):
     # cases first, seen failing, and not bent to fit afterwards
     cases = one("Cases"); c = sha(cases) if re.fullmatch(SHA, cases) else None
     named_ok = {x.split(",")[0].strip() for x in f["Case changed"] if x.partition(",")[2].strip()}; excused = {p for p in {*files, *(changed(base, c) if c else ())} if p in named_ok or any(re.search(r"[.-]recordings?/$", x) and p.startswith(x) for x in named_ok)}
-    log = "\n".join(mine.get(LOG, [])); urgent = kind == "release" and re.search(r"^\+Frozen ", log, re.M); reopen = kind == "release" and not urgent and re.search(r"^\+Open again ", log, re.M)
+    log = "\n".join(mine.get(LOG, [])); says = lambda w: kind == "release" and re.search(r"^\+%s " % w, log, re.M); ice = frozen(start); reopen = says("Open again"); urgent = not reopen and (says("Frozen") or ice and kind == "release")
+    if ice and says("Frozen"): say("form", "main is frozen already. Another urgent fix adds no Frozen line and goes back no further")
     back = None                                                                  # an urgent release first goes back to the last one, and "Open again" brings the rest back
-    if urgent: back = last_tag(start) or cant("no v* tag to go back to")
+    if urgent and not ice: back = last_tag(start) or cant("no v* tag to go back to")
     elif reopen:
-        ice = git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", start, "--", LOG).strip() or cant("main was never frozen"); back = sha(ice + "^1"); was = last_tag(back) or cant("no v* tag to go back to")
+        if not ice: cant("main isn’t frozen, so there’s nothing to open again")
+        back = sha(git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", start, "--", LOG).strip() + "^1"); was = last_tag(back) or cant("no v* tag to go back to")
     put_back = lambda commit, p: bool(back) and SHIPPED.match(p) and tree(commit).get(p) == tree(back).get(p)
     if back:
-        now, main = tree(h), tree(start); every = sorted(p for p in {*now, *main, *tree(back)} if SHIPPED.match(p) and not p.startswith("changes/"))
-        left = [p for p in every if now.get(p) != tree(back).get(p) and now.get(p) == main.get(p) and not (reopen and tree(ice).get(p) != tree(was).get(p))]
+        now, main = tree(h), tree(start); every = sorted(p for p in {*now, *main, *tree(back)} if SHIPPED.match(p)); fixed = {p for p in every if reopen and main.get(p) != tree(was).get(p)}
+        left = [p for p in every if now.get(p) != tree(back).get(p) and now.get(p) == main.get(p) and not (p in fixed and tree(back).get(p) == tree(was).get(p))]
         if left: say("form", "%s: %d files, such as %s" % ("still holds work that no release has" if urgent else "doesn’t bring back what the freeze took out", len(left), left[0]))
-        lost = [p for p in every if reopen and now.get(p) == tree(back).get(p) != tree(ice).get(p) and tree(ice).get(p) != tree(was).get(p)]
-        if lost: say("form", "drops the urgent fix again: " + ", ".join(lost[:4]))
+        lost = [p for p in fixed if now.get(p) == tree(back).get(p) != main.get(p)]
+        if lost: say("form", "drops the urgent fix again: " + ", ".join(sorted(lost)[:4]))
     if undo: pass
     elif cases.startswith("none, "):
         if kind in ("feature", "fix") or urgent: say("cases", "a %s needs cases that failed first" % kind)

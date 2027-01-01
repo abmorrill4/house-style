@@ -14,11 +14,13 @@ unreleased but the fix, go straight to step 2.
    since. Check with `git diff --stat <the last tag> -- <those folders>` that nothing is left. Then add the fix. `.github`, `scripts`, `process` and `.claude` stay as they are. It adds
    `Frozen <date>` to `process/log.md`, and from then on `hs.py merge` lets nothing else in until step 4. Its record says `Kind: release` with his
    words, and has failing cases and a `Fault:` line like any fix. The tool leaves out each file that is as it was in the last release, and judges the
-   rest. Its live tests pass on that branch before it merges. This has only been tried on a copy, so look at every file in it.
+   rest. Its live tests pass on that branch before it merges. This has only been tried on a copy, so look at every file in it. A second urgent fix while `main` is frozen is
+   a plain `Kind: release` pull request with no `Frozen` line.
 2. **`powershell.exe -NoProfile -File scripts\release.ps1 -NoAi`** on the PC, from a clean `main`. It runs every live test but the `ai-` ones, and starts the signed release
    only if they all pass. `-NoAi` stays until the log says that Arthur allowed paid AI. It also drops the `ai-` tests that need none, so run those
    first, on the same commit: `tests/e2e/README.md` has the command under "No paid AI". One that fails stops the release. Wait for it to end. Don't start `release.yml` yourself, and never make a tag.
 3. **If a live test fails,** it's a fault. The script allows one more try on that commit. After a second failure, a new commit is needed.
 4. **Urgent, with step 1:** a second pull request, also `Kind: release` with his words, brings the other work back and keeps the fix and its note, and
-   adds `Open again <date>`. The tool leaves out each file that is as it was before the freeze, and refuses when the fix or some of the work is missing. Then merging starts again.
+   adds `Open again <date>`. The tool leaves out each file that is as it was before the freeze, and refuses when the fix or some of the work is missing. In a file that both changed, put both changes together and say so in the brief of
+   the agent that looks. Then merging starts again.
 5. **Look at the release page** and at What's new, and publish any advisory it fixes. Report the version, the commit, the test count, and which `ai-` tests didn't run.
