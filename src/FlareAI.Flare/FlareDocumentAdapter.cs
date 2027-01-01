@@ -73,13 +73,37 @@ namespace FlareAI.Flare
         /// <summary>
         /// Saves (tracked changes stay tracked: Review &gt; Reject still works) and closes the editor. Bulk edits across a
         /// project must not leave one tab per file open: past ~100 tabs Windows runs out of window handles and Flare crashes.
-        /// Throws, and leaves the editor open, when Flare answers that it didn't save changes made here: closing would lose them.
+        /// Throws, and leaves the editor open, when changes made here aren't in the file: closing would lose them, or have Flare
+        /// ask whether to save. Save's answer isn't enough: it is true after Flare's own "Failed to write file" message.
         /// </summary>
         public void SaveAndClose()
         {
-            FlareAI.Core.Editing.SelfSaves.Mark(SourcePath);   // the check-on-save notice is for the writer's own saves
-            if (!_doc.Save() && _changed) throw new IOException("Flare couldn't save " + Path.GetFileName(SourcePath ?? "the topic") + ".");
+            var path = SourcePath;
+            FlareAI.Core.Editing.SelfSaves.Mark(path);   // the check-on-save notice is for the writer's own saves
+            var before = FileStamp(path);
+            var saved = _doc.Save();
+            if (_changed && (!saved || !WasWritten(path, before))) throw new IOException("Flare couldn't save " + Path.GetFileName(path ?? "the topic") + ".");
             _doc.Close();
+        }
+
+        /// <summary>The file is there and isn't as it was before the save, and Flare has nothing left to save.</summary>
+        private bool WasWritten(string path, string before)
+        {
+            var now = FileStamp(path);
+            if (now == null || now == before) return false;
+            try { return !HasUnsavedChanges(path); }
+            catch (Exception ex) { Diagnostics.Log("unsaved changes in " + path, ex); return true; }   // the file itself says it was written
+        }
+
+        /// <summary>When the file was last written and its size, which can be read while another program holds it. Null when there is no file.</summary>
+        private static string FileStamp(string path)
+        {
+            try
+            {
+                var file = new FileInfo(path);
+                return file.Exists ? file.LastWriteTimeUtc.Ticks + " " + file.Length : null;
+            }
+            catch (Exception ex) { Diagnostics.Log("file stamp of " + path, ex); return null; }
         }
 
         /// <summary>Whether Flare itself still counts unsaved changes in a file. Tests put their own answer here.</summary>
