@@ -294,14 +294,10 @@ def kind_for(rows):
     k = {r["Kind"].strip() for r in rows}; return "feature" if "feature" in k else "fix" if "fix" in k else None
 def last_tag(ref): return sha(run("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", ref).stdout.strip() or "no-tag")
 def joined(made, commit, path):
-    """Whether a file both sides changed still has every line that git could merge, in order, and no marker."""
-    text = (show(commit, path) or "").split("\n"); rest = iter(text); inside_ = False
-    if any(re.match(r"(<{7}|={7}|>{7})( |$)", l) for l in text): return False
-    for l in (show(made, path) or "").split("\n"):
-        if l.startswith("<<<<<<< "): inside_ = True
-        elif l.startswith(">>>>>>> "): inside_ = False
-        elif not inside_ and l not in rest: return False
-    return True
+    """Whether a file both sides changed is what git merged, with only the lines they both changed written by hand, and no marker left."""
+    text = (show(commit, path) or "").rstrip("\n"); parts = re.split(r"(?ms)^<{7} .*?^>{7} [^\n]*$", (show(made, path) or "").rstrip("\n"))
+    marks = lambda t: len(re.findall(r"(?m)^(?:<{7} |>{7} |\|{7}|={7}$)", t))
+    return marks(text) <= sum(map(marks, parts)) and bool(re.fullmatch("(?s:.*)".join(map(re.escape, parts)), text))
 def opened(ref):
     """Main before the freeze and main now, merged from the last release on: the tree, and the files where both changed the same lines."""
     before = sha(git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", ref, "--", LOG).strip() + "^1") or cant("can’t find the commit that froze main"); was = last_tag(before) or cant("no v* tag to go back to")
