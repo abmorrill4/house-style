@@ -171,8 +171,22 @@ namespace FlareAI.Core.Editing
         {
             "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "do", "does", "for", "from", "has", "have", "how", "if", "in", "into", "is", "it", "its",
             "no", "not", "of", "on", "or", "so", "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "up", "was", "we", "what", "when",
-            "which", "will", "with", "you", "your", "don", "doesn", "didn", "isn", "aren", "won"
+            "which", "will", "with", "you", "your"
         };
+
+        /// <summary>A word with what follows its apostrophes: Sam's, don't, O'Hara.</summary>
+        private static readonly Regex Word = new Regex(@"\w+(?:['’]\w+)*");
+
+        /// <summary>The words in a text that say something: Sam for "Sam's", you for "you've", O and Hara for "O'Hara", and none for "don't".</summary>
+        private static IEnumerable<string> TellingWords(string text)
+        {
+            foreach (Match m in Word.Matches(text))
+            {
+                if (Regex.IsMatch(m.Value, @"n['’]t$", RegexOptions.IgnoreCase)) continue;
+                foreach (var part in Regex.Replace(m.Value, @"['’](?:s|d|m|ll|re|ve)$", "", RegexOptions.IgnoreCase).Split('\'', '’'))
+                    if (!SmallWords.Contains(part)) yield return part;
+            }
+        }
 
         // The conditions of what the text is in count only inside the nodes given: outside them they are the same for all of it.
         private static void AddWords(XmlNode at, ICollection<string> above, Dictionary<string, HashSet<string>> words)
@@ -186,11 +200,10 @@ namespace FlareAI.Core.Editing
             {
                 if (c.NodeType == XmlNodeType.Element) { AddWords(c, tags, words); continue; }
                 if (!IsText(c) && c.NodeType != XmlNodeType.CDATA) continue;
-                foreach (Match m in Regex.Matches(c.Value, @"(?<!\w['’])\w+|(?<=\w['’])\w{3,}"))   // not the s in Sam's
+                foreach (var word in TellingWords(c.Value))
                 {
-                    if (SmallWords.Contains(m.Value)) continue;
                     HashSet<string> under;
-                    if (!words.TryGetValue(m.Value, out under)) words[m.Value] = under = new HashSet<string>(StringComparer.Ordinal);
+                    if (!words.TryGetValue(word, out under)) words[word] = under = new HashSet<string>(StringComparer.Ordinal);
                     under.Add(key);
                 }
             }
