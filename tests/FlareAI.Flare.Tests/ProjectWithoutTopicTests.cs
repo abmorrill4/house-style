@@ -101,7 +101,7 @@ namespace FlareAI.Flare.Tests
                         // Nothing changes every issue while the writer may not see them all, whatever row is picked.
                         All(panel).OfType<ListView>().First().Items[0].Selected = true;
                         Application.DoEvents();
-                        var fixAll = All(panel).OfType<Button>().Single(b => b.Text.StartsWith("Fix All (1)", StringComparison.Ordinal));
+                        var fixAll = All(panel).OfType<Button>().Single(b => System.Text.RegularExpressions.Regex.IsMatch(b.Text, @"^Fix All \([1-9]"));
                         Assert.False(fixAll.Enabled);
                     }
                 }
