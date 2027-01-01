@@ -20,7 +20,7 @@ unreleased but the fix, go straight to step 2.
    only if they all pass. `-NoAi` stays until the log says that Arthur allowed paid AI. It also drops the `ai-` tests that need none, so run those
    first, on the same commit: `tests/e2e/README.md` has the command under "No paid AI". One that fails stops the release. Wait for it to end. Don't start `release.yml` yourself, and never make a tag.
 3. **If a live test fails,** it's a fault. The script allows one more try on that commit. After a second failure, a new commit is needed.
-4. **Urgent, with step 1:** a second pull request, also `Kind: release` with his words, brings the other work back and keeps the fix and its note, and
-   adds `Open again <date>`. The tool leaves out each file that is as it was before the freeze, and refuses when the fix or some of the work is missing. In a file that both changed, put both changes together and say so in the brief of
-   the agent that looks. Then merging starts again.
+4. **Urgent, with step 1:** a second pull request, also `Kind: release` with his words, brings the other work back. `python3 process/hs.py
+   open-again` merges it with the urgent fixes, prints the one command that puts the result in place, and names each file where both changed the
+   same lines, which you put together by hand. Add `Open again <date>` to the log. The tool works out the same result and refuses any other. Then merging starts again.
 5. **Look at the release page** and at What's new, and publish any advisory it fixes. Report the version, the commit, the test count, and which `ai-` tests didn't run.

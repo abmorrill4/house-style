@@ -9,6 +9,7 @@
   hs.py order  --list work-map.csv                                      how far the work can run side by side
   hs.py watch  [--since COMMIT] [--list FILE] [--flare FILE] [--github api] [--json OUT]   what went wrong since the last look back
   hs.py numbers [--since COMMIT]                                        which checks missed, from the records. measure.py has the rest
+  hs.py open-again                                                      after an urgent release: the command that brings the waiting work back
   hs.py waits  [--head HEAD]                                            how many fixed waits are left, and where
   hs.py note   ITEM stopped|passed on|used TEXT --list work-map.csv     what no commit shows: work dropped and why, or what a task used
 
@@ -179,20 +180,18 @@ def check(base, head, github=None, rows=None, passes=None, gone=()):
     # cases first, seen failing, and not bent to fit afterwards
     cases = one("Cases"); c = sha(cases) if re.fullmatch(SHA, cases) else None
     named_ok = {x.split(",")[0].strip() for x in f["Case changed"] if x.partition(",")[2].strip()}; excused = {p for p in {*files, *(changed(base, c) if c else ())} if p in named_ok or any(re.search(r"[.-]recordings?/$", x) and p.startswith(x) for x in named_ok)}
-    log = "\n".join(mine.get(LOG, [])); says = lambda w: kind == "release" and re.search(r"^\+%s " % w, log, re.M); ice = frozen(start); reopen = says("Open again"); urgent = not reopen and (says("Frozen") or ice and kind == "release")
+    log = "\n".join(mine.get(LOG, [])); says = lambda w: kind == "release" and re.search(r"^\+%s " % w, log, re.M); ice = frozen(base); reopen = says("Open again"); urgent = not reopen and (says("Frozen") or ice and kind == "release")
     if ice and says("Frozen"): say("form", "main is frozen already. Another urgent fix adds no Frozen line and goes back no further")
-    back = None                                                                  # an urgent release first goes back to the last one, and "Open again" brings the rest back
-    if urgent and not ice: back = last_tag(start) or cant("no v* tag to go back to")
+    goal, clash, sides = None, set(), []                                                   # what the shipped folders have to be: the last release, or later the waiting work and the urgent fixes merged
+    if urgent and not ice: goal = last_tag(start) or cant("no v* tag to go back to")
     elif reopen:
-        if not ice: cant("main isn’t frozen, so there’s nothing to open again")
-        back = sha(git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", start, "--", LOG).strip() + "^1"); was = last_tag(back) or cant("no v* tag to go back to")
-    put_back = lambda commit, p: bool(back) and SHIPPED.match(p) and tree(commit).get(p) == tree(back).get(p)
-    if back:
-        now, main = tree(h), tree(start); every = sorted(p for p in {*now, *main, *tree(back)} if SHIPPED.match(p)); fixed = {p for p in every if reopen and main.get(p) != tree(was).get(p)}
-        left = [p for p in every if now.get(p) != tree(back).get(p) and now.get(p) == main.get(p) and not (p in fixed and tree(back).get(p) == tree(was).get(p))]
-        if left: say("form", "%s: %d files, such as %s" % ("still holds work that no release has" if urgent else "doesn’t bring back what the freeze took out", len(left), left[0]))
-        lost = [p for p in fixed if now.get(p) == tree(back).get(p) != main.get(p)]
-        if lost: say("form", "drops the urgent fix again: " + ", ".join(sorted(lost)[:4]))
+        if not frozen(start): cant("main isn’t frozen, so there’s nothing to open again")
+        goal, clash, *sides = opened(start)
+    put_back = lambda commit, p: bool(goal) and p not in clash and SHIPPED.match(p) and tree(commit).get(p) == tree(goal).get(p)
+    if goal:
+        now, main = tree(h), tree(start); every = sorted(p for p in {*now, *main, *tree(goal)} if SHIPPED.match(p) and not (reopen and p in named_ok))
+        wrong = [p for p in every if (now.get(p) in (None, main.get(p), *(tree(x).get(p) for x in (goal, *sides))) if p in clash else now.get(p) != tree(goal).get(p) and (reopen or now.get(p) == main.get(p)))]
+        if wrong: say("form", "%s: %d files, such as %s%s" % ("still holds work that no release has" if urgent else "isn’t the waiting work and the urgent fixes put together", len(wrong), wrong[0], "" if urgent else ". Say why in “Case changed: %s, …” if it has to differ" % wrong[0]))
     if undo: pass
     elif cases.startswith("none, "):
         if kind in ("feature", "fix") or urgent: say("cases", "a %s needs cases that failed first" % kind)
@@ -292,6 +291,10 @@ def kind_for(rows):
     """What a branch's record calls itself, from the kinds of its pieces."""
     k = {r["Kind"].strip() for r in rows}; return "feature" if "feature" in k else "fix" if "fix" in k else None
 def last_tag(ref): return sha(run("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", ref).stdout.strip() or "no-tag")
+def opened(ref):
+    """Main before the freeze and main now, merged from the last release on: the tree, and the files where both changed the same lines."""
+    before = sha(git("log", "--first-parent", "-m", "-G^Frozen ", "-n1", "--format=%H", ref, "--", LOG).strip() + "^1") or cant("can’t find the commit that froze main"); was = last_tag(before) or cant("no v* tag to go back to")
+    out = git("merge-tree", "--write-tree", "--name-only", "--no-messages", "--merge-base=" + was, before, sha(ref), ok=(0, 1)).split("\n"); return out[0], {p for p in out[1:] if p}, before, was
 SHIPPED = re.compile(r"^(src|styleguide|tools|tests|corpus|ref|installer|changes)/|^Directory\.Build\.props$")      # what release-house-style puts back
 def frozen(ref): return (re.findall(r"^(Frozen|Open again) \d{4}-\d\d-\d\d", show(ref, LOG) or "", re.M) or [""])[-1] == "Frozen"
 def paid(ref):
@@ -635,6 +638,9 @@ def main(argv):
     if a.cmd == "check":
         if a.head == "HEAD" and git("status", "--porcelain", "--untracked-files=normal").strip(): cant("there are changes that aren’t committed, and only commits are checked")
         return refuse(check(a.base, a.head, runs_from(a.github, a.repo))[0], "The record holds." if a.github else "The record holds. Whether the cases failed first on GitHub wasn’t read: add --github api")
+    if a.cmd == "open-again":
+        made, clash, *_ = opened(sha(a.base)) if frozen(a.base) else cant("main isn’t frozen"); print("git restore --source=%s --staged --worktree -- src styleguide tools tests corpus ref installer changes Directory.Build.props" % made)
+        [print("Put both changes together by hand: " + p) for p in sorted(clash)]; return 0
     if a.cmd == "waits":
         w = all_waits(sha(a.head) or cant("no such commit")); [print("%4d %s" % (n, p)) for p, n in sorted(w.items(), key=lambda x: (-x[1], x[0]))]; print("%d fixed waits left in %d files" % (sum(w.values()), len(w))); return 0
     if a.cmd == "plan":
